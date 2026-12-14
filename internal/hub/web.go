@@ -50,6 +50,8 @@ func (h *Hub) registerWebHandlers() {
 	h.mux.HandleFunc("/api/v2/web/agents/", h.handleWebAgentControl)
 	h.mux.HandleFunc("/api/v2/web/control/", h.handleWebControl)
 	h.mux.HandleFunc("/api/v2/web/captain/send", h.handleWebCaptainSend)
+	h.mux.HandleFunc("/api/v2/web/dm/send", h.handleWebDMSend)
+	h.mux.HandleFunc("/api/v2/web/drafts", h.handleWebDrafts)
 
 	sub, _ := fs.Sub(staticFiles, "static")
 	h.mux.Handle("/", http.FileServer(http.FS(sub)))
@@ -751,6 +753,53 @@ func (h *Hub) handleWebCaptainSend(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Detect /tugas command - create draft instead of official task
+	if strings.HasPrefix(body, "/tugas ") {
+		now := time.Now().UTC()
+		h.mu.Lock()
+		draftID := h.nextUniqueID("draft")
+		// Use captain thread for drafts
+		threadID := "thr_captain"
+		if existing := h.threads[threadID]; existing != nil && existing.Kind == ThreadCaptain {
+			// thread exists
+		} else {
+			members := map[string]bool{"indra": true}
+			for id := range h.agents {
+				members[id] = true
+			}
+			th := &Thread{
+				ID:            threadID,
+				Kind:          ThreadCaptain,
+				Title:         "Kapten",
+				Members:       members,
+				CreatedAt:     now,
+				LastMessageAt: now,
+			}
+			h.threads[threadID] = th
+		}
+		draft := &TaskDraft{
+			ID:        draftID,
+			ThreadID:  threadID,
+			Body:      body,
+			Status:    "draft",
+			CreatedAt: now,
+			CreatedBy: "indra",
+		}
+		h.taskDrafts[draftID] = draft
+
+		h.appendEventLocked("message.created", threadID, "indra", draftID, now)
+		_ = h.saveStateLocked()
+		h.mu.Unlock()
+
+		h.writeJSON(w, http.StatusOK, map[string]interface{}{
+			"ok":        true,
+			"draft_id":  draftID,
+			"thread_id": threadID,
+			"status":    "draft",
+		})
+		return
+	}
+
 	now := time.Now().UTC()
 	h.mu.Lock()
 	for _, m := range req.Mentions {
@@ -867,6 +916,183 @@ func (h *Hub) handleWebCaptainSend(w http.ResponseWriter, r *http.Request) {
 		"message_id": msgID,
 		"thread_id":  threadID,
 		"deliveries": createdDeliveries,
+	})
+}
+
+func (h *Hub) handleWebDrafts(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	// Require web session cookie (no 401 without session)
+	if _, ok := h.authenticateWebSession(r); !ok {
+		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
+		return
+	}
+
+	h.mu.Lock()
+	out := make([]*TaskDraft, 0, len(h.taskDrafts))
+	for _, d := range h.taskDrafts {
+		out = append(out, d)
+	}
+	h.mu.Unlock()
+
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok":   true,
+		"data": out,
+	})
+}
+
+type dmSendReq struct {
+	AgentID string `json:"agent_id"`
+	Body    string `json:"body"`
+}
+
+func (h *Hub) handleWebDMSend(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	// Require web session cookie
+	if _, ok := h.authenticateWebSession(r); !ok {
+		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
+		return
+	}
+
+	// Require CSRF header
+	if r.Header.Get("X-AgentOps-CSRF") != "1" {
+		h.writeError(w, http.StatusForbidden, "WEB_CSRF_REQUIRED", "missing or invalid X-AgentOps-CSRF header")
+		return
+	}
+
+	var req dmSendReq
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
+		return
+	}
+
+	// Validate body not empty
+	body := strings.TrimSpace(req.Body)
+	if body == "" {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "body cannot be empty")
+		return
+	}
+
+	h.mu.Lock()
+	// Validate agent exists
+	ag, exists := h.agents[req.AgentID]
+	if !exists {
+		h.mu.Unlock()
+		h.writeError(w, http.StatusNotFound, ErrNotFound, "agent not found")
+		return
+	}
+
+	now := time.Now().UTC()
+
+	// Create or reuse DM thread per agent
+	threadID := "dm_" + req.AgentID
+	th := h.threads[threadID]
+	if th == nil {
+		th = &Thread{
+			ID:            threadID,
+			Kind:          ThreadDM,
+			Title:         "DM ke " + ag.Name,
+			Members:       map[string]bool{"indra": true, req.AgentID: true},
+			CreatedAt:     now,
+			LastMessageAt: now,
+		}
+		h.threads[threadID] = th
+	} else {
+		if th.Kind != ThreadDM {
+			h.mu.Unlock()
+			h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid thread kind for dm")
+			return
+		}
+		if !th.Members[req.AgentID] {
+			th.Members[req.AgentID] = true
+		}
+	}
+	th.Members["indra"] = true
+	th.LastMessageAt = now
+
+	// Detect /tugas command
+	if strings.HasPrefix(body, "/tugas ") {
+		// Create draft instead of official task
+		draftID := h.nextUniqueID("draft")
+		draft := &TaskDraft{
+			ID:        draftID,
+			ThreadID:  threadID,
+			Body:      body,
+			Status:    "draft",
+			CreatedAt: now,
+			CreatedBy: "indra",
+		}
+		h.taskDrafts[draftID] = draft
+
+		h.appendEventLocked("message.created", threadID, "indra", draftID, now)
+		_ = h.saveStateLocked()
+		h.mu.Unlock()
+
+		h.writeJSON(w, http.StatusOK, map[string]interface{}{
+			"ok":        true,
+			"draft_id":  draftID,
+			"thread_id": threadID,
+			"status":    "draft",
+		})
+		return
+	}
+
+	// Create message
+	msgID := h.nextUniqueID("msg")
+	msg := Message{
+		ID:         msgID,
+		ThreadID:   threadID,
+		SenderType: "captain",
+		SenderID:   "indra",
+		Kind:       string(KindChatCaptain),
+		Body:       body,
+		Mentions:   []string{},
+		HopCount:   0,
+		CreatedAt:  now,
+	}
+	h.messages[msgID] = msg
+	h.messageOrder = append(h.messageOrder, msgID)
+
+	// Create delivery for specific agent
+	dlvID := h.nextUniqueID("dlv")
+	dlv := &Delivery{
+		ID:        dlvID,
+		MessageID: msgID,
+		ThreadID:  threadID,
+		AgentID:   req.AgentID,
+		Kind:      string(KindChatCaptain),
+		State:     DeliveryQueued,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+	h.deliveries[dlvID] = dlv
+	h.deliveryOrder = append(h.deliveryOrder, dlvID)
+
+	h.appendEventLocked("message.created", threadID, "indra", msgID, now)
+	_ = h.saveStateLocked()
+	h.mu.Unlock()
+
+	// Wake agent if waiting
+	if !ag.Paused && (ag.PathMode == ModeWait || ag.PathMode == ModeShadow) {
+		if wt, ok := h.waiters[req.AgentID]; ok {
+			select {
+			case wt.wakeCh <- struct{}{}:
+			default:
+			}
+		}
+	}
+
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok":         true,
+		"message_id": msgID,
+		"thread_id":  threadID,
 	})
 }
 

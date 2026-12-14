@@ -72,6 +72,7 @@ type Hub struct {
 	shadowObs         []ShadowObservation
 	shadowObservedDlv map[string]map[string]bool
 	idempotency       map[string]idempotencyRecord
+	taskDrafts        map[string]*TaskDraft
 	keepaliveUsage    map[string]map[string]int // agentID -> YYYY-MM-DD -> count
 	wakeWindow        map[string][]time.Time    // agentID -> wake timestamps (1h)
 	reconnectWindow   map[string][]time.Time    // agentID -> wait connect timestamps (1m)
@@ -181,6 +182,7 @@ func NewHub(cfg Config) (*Hub, error) {
 		sessions:          make(map[string]*WebSession),
 		shadowObservedDlv: make(map[string]map[string]bool),
 		idempotency:       make(map[string]idempotencyRecord),
+		taskDrafts:        make(map[string]*TaskDraft),
 		keepaliveUsage:    make(map[string]map[string]int),
 		wakeWindow:        make(map[string][]time.Time),
 		reconnectWindow:   make(map[string][]time.Time),

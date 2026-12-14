@@ -323,6 +323,16 @@ type sseSubscriber struct {
 	ch        chan Event
 }
 
+// TaskDraft represents a /tugas draft (not an official task)
+type TaskDraft struct {
+	ID        string    `json:"draft_id"`
+	ThreadID  string    `json:"thread_id"`
+	Body      string    `json:"body"`
+	Status    string    `json:"status"` // "draft"
+	CreatedAt time.Time `json:"created_at"`
+	CreatedBy string    `json:"created_by"`
+}
+
 type Snapshot struct {
 	Deliveries         map[string]Delivery      `json:"deliveries"`
 	AgentWakeCounts    map[string]int64         `json:"agent_wake_counts"`

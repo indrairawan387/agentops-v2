@@ -76,10 +76,15 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     <!-- Channel / Agent Sidebar -->
     <aside class="card">
       <b class="sm">CHANNEL</b>
-      <div class="line"><b>#umum Kapten</b></div>
-      <div class="line mut">#tugas</div>
-      <div class="line mut">#audit</div>
-      <b class="sm mt" style="display:block">12 AGEN (PRESENCE)</b>
+      <div class="line"><b id="sidebar-current-channel">#umum Kapten</b></div>
+      <div class="row mt" style="gap:6px;flex-wrap:wrap">
+        <button class="btn ghost sm channel-btn" data-channel="kapten" style="padding:6px 10px;min-height:30px">Kapten</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:arlo" style="padding:6px 10px;min-height:30px">DM Arlo</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:grey" style="padding:6px 10px;min-height:30px">DM Grey</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:pixel" style="padding:6px 10px;min-height:30px">DM Pixel</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:camisado" style="padding:6px 10px;min-height:30px">DM Camisado</button>
+      </div>
+      <b class="sm mt" style="display:block">AGEN PILOT (PRESENCE)</b>
       <div id="sidebar-agents"></div>
     </aside>
 
@@ -108,10 +113,10 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
 
     <!-- Right Presence Cards (V-04) -->
     <aside class="card">
-      <b>12 Agen — Presence Jujur</b>
+      <b>Agen Pilot (4 inti) — Presence Jujur</b>
       <div class="sm mut mb-2">Checker hub_wait = nol token.</div>
       <div id="presence-cards-container" class="mt"></div>
-      <div class="banner blue sm mt">Persetujuan menunggu: <b>0</b></div>
+      <div class="banner blue sm mt">Persetujuan: belum fase (V2.4)</div>
     </aside>
   </div>
   <div id="sse-banner" class="banner amber hidden mt">Keadaan putus: <b>Menyambung ulang dengan Last-Event-ID…</b></div>
@@ -390,6 +395,31 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     setInterval(loadPresence, 10000);
   }
 
+  // Channel switching
+  document.querySelectorAll('.channel-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      let channel = btn.dataset.channel;
+      let channelName = btn.textContent;
+
+      // Update UI
+      document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('cyan'));
+      btn.classList.add('cyan');
+      document.getElementById('sidebar-current-channel').textContent = '#' + channelName;
+
+      // Handle channel switching
+      if (channel === 'kapten') {
+        currentThreadID = 'thr_captain';
+      } else if (channel.startsWith('dm:')) {
+        let agentID = channel.split(':')[1];
+        let threadID = 'dm_' + agentID;
+        currentThreadID = threadID;
+      }
+
+      // Load thread messages
+      loadThreadMessages(currentThreadID);
+    });
+  });
+
   async function loadPresence() {
     try {
       let res = await fetch('/api/v2/web/agents/presence');
@@ -559,16 +589,18 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     let text = inp.value.trim();
     if (!text) return;
     try {
-      let res = await fetch('/api/v2/web/captain/send', {
+      // Determine endpoint based on current thread
+      let isDM = currentThreadID.startsWith('dm_');
+      let endpoint = isDM ? '/api/v2/web/dm/send' : '/api/v2/web/captain/send';
+      let body = isDM ? {agent_id: currentThreadID.substring(3), body: text} : {body: text, mentions: extractMentions(text)};
+
+      let res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-AgentOps-CSRF': '1'
         },
-        body: JSON.stringify({
-          body: text,
-          mentions: extractMentions(text)
-        })
+        body: JSON.stringify(body)
       });
       let data = await res.json();
       if (data.ok) {
