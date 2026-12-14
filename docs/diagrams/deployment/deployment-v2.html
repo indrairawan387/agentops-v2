@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Deployment — AgentOps v2</title><style>body{margin:0;background:#050B14;font-family:Inter, system-ui, sans-serif}svg{width:100%;height:auto;display:block}</style></head><body>
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg" role="img">
+<rect width="1280" height="800" fill="#050B14"/>
+<text x="48" y="52" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" letter-spacing="2.5" fill="#19D3E6">AGENTOPS V2 — DEPLOYMENT</text>
+<text x="48" y="90" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#E6F0F8">Deployment — AgentOps v2</text>
+<text x="48" y="118" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#8BA3BA">Container terpisah di VPS; laptop koneksi keluar; sistem lama tetap jalan.</text>
+<defs><marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#8BA3BA"/></marker></defs>
+<line x1="170.0" y1="270.0" x2="475.0" y2="275.0" stroke="#19D3E6" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="322.2377401561712" y="288.49785047355783" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#19D3E6" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">HTTPS+SSE</text>
+<line x1="475.0" y1="275.0" x2="785.0" y2="275.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="630.0" y="291.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">scope gateway</text>
+<line x1="785.0" y1="275.0" x2="1100.0" y2="230.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="944.762741699797" y="268.3391918985787" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">jawab wait ID</text>
+<line x1="1100.0" y1="230.0" x2="1100.0" y2="395.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1084.0" y="312.5" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">bangun</text>
+<line x1="475.0" y1="525.0" x2="475.0" y2="275.0" stroke="#FFB224" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="491.0" y="400.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FFB224" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">sinkron keluar</text>
+<line x1="785.0" y1="275.0" x2="785.0" y2="515.0" stroke="#FFB224" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="769.0" y="395.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FFB224" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">cermin</text>
+<line x1="170.0" y1="525.0" x2="785.0" y2="275.0" stroke="#8BA3BA" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="483.5252649380186" y="414.8221517475258" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">berdampingan</text>
+<rect x="60" y="220" width="220" height="100" rx="10" fill="#0A1524" stroke="#19D3E6" stroke-width="1.4"/>
+<text x="76" y="250" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">HP/desktop Indra</text>
+<text x="76" y="274" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">PWA HTTPS + SSE</text>
+<text x="76" y="293" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">passkey + TOTP</text>
+<rect x="360" y="220" width="230" height="110" rx="10" fill="#0A1524" stroke="#4DA3FF" stroke-width="1.4"/>
+<text x="376" y="250" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Gateway v2 (VPS)</text>
+<text x="376" y="274" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">container terpisah</text>
+<text x="376" y="293" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">sesi, SSE, papan</text>
+<text x="376" y="312" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">SQLite aplikasi</text>
+<rect x="670" y="220" width="230" height="110" rx="10" fill="#0A1524" stroke="#A78BFA" stroke-width="1.4"/>
+<text x="686" y="250" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Hub v2 (VPS)</text>
+<text x="686" y="274" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">wait-registry, delivery</text>
+<text x="686" y="293" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">event log, audit hash</text>
+<text x="686" y="312" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">SQLite hub</text>
+<rect x="980" y="180" width="240" height="100" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="996" y="210" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Checker VM agen</text>
+<text x="996" y="234" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tanpa model, hub_wait</text>
+<text x="996" y="253" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">token scope ID saja</text>
+<rect x="980" y="350" width="240" height="90" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="996" y="380" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Sesi agen Muse</text>
+<text x="996" y="404" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">12 peran pool</text>
+<text x="996" y="423" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">bangun payload ID</text>
+<rect x="360" y="470" width="230" height="110" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="376" y="500" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Laptop Indra</text>
+<text x="376" y="524" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">agentopsd sinkron keluar</text>
+<text x="376" y="543" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">file INBOX/OUTBOX resmi</text>
+<text x="376" y="562" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tanpa koneksi masuk</text>
+<rect x="670" y="470" width="230" height="90" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="686" y="500" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Telegram cermin</text>
+<text x="686" y="524" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">bot agentops</text>
+<text x="686" y="543" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">egress dinyatakan</text>
+<rect x="60" y="470" width="220" height="110" rx="10" fill="#0A1524" stroke="#8BA3BA" stroke-width="1.4"/>
+<text x="76" y="500" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Sistem lama</text>
+<text x="76" y="524" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">hub v1, poll 60 detik</text>
+<text x="76" y="543" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">dashboard lama</text>
+<text x="76" y="562" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tetap jalan migrasi</text>
+<rect x="980" y="540" width="240" height="80" rx="10" fill="#0A1524" stroke="#FF5D6C" stroke-width="1.4"/>
+<text x="996" y="570" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Orbitku</text>
+<text x="996" y="594" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">container terpisah</text>
+<text x="996" y="613" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tanpa volume bersama</text>
+<text x="48" y="772" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA">Rencana saja — bukan izin build. Sumber: diagrams/deployment.md + dokumen v2 Tugas 11.</text>
+</svg>
+</body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Sequence — Hub-Wait + SSE Replay</title><style>body{margin:0;background:#050B14;font-family:Inter, system-ui, sans-serif}svg{width:100%;height:auto;display:block}</style></head><body>
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg" role="img">
+<rect width="1280" height="800" fill="#050B14"/>
+<text x="48" y="52" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" letter-spacing="2.5" fill="#19D3E6">AGENTOPS V2 — SEQUENCE</text>
+<text x="48" y="90" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#E6F0F8">Sequence — Hub-Wait + SSE Replay</text>
+<text x="48" y="118" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#8BA3BA">Checker memblokir nol token; hub menjawab ID seketika; layar replay dari kursor.</text>
+<defs><marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#8BA3BA"/></marker></defs>
+<line x1="160.0" y1="245.0" x2="420.0" y2="245.0" stroke="#19D3E6" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="290.0" y="261.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#19D3E6" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">1 kirim</text>
+<line x1="420.0" y1="245.0" x2="680.0" y2="245.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="550.0" y="261.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">2 pesan</text>
+<line x1="680.0" y1="245.0" x2="940.0" y2="245.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="810.0" y="261.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">3 jawab wait ID</text>
+<line x1="940.0" y1="245.0" x2="940.0" y2="465.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="924.0" y="355.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">4 bangun</text>
+<line x1="940.0" y1="465.0" x2="680.0" y2="245.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="820.3350758634588" y="342.78581943409415" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">5 ack + balas</text>
+<line x1="680.0" y1="245.0" x2="680.0" y2="465.0" stroke="#FFB224" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="664.0" y="355.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FFB224" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">cermin</text>
+<line x1="680.0" y1="245.0" x2="420.0" y2="245.0" stroke="#A78BFA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="550.0" y="229.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#A78BFA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">6 SSE</text>
+<line x1="420.0" y1="245.0" x2="160.0" y2="245.0" stroke="#19D3E6" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="290.0" y="229.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#19D3E6" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">7 panel live</text>
+<rect x="60" y="200" width="200" height="90" rx="10" fill="#0A1524" stroke="#19D3E6" stroke-width="1.4"/>
+<text x="76" y="230" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Indra Kapten</text>
+<text x="76" y="254" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">HP/desktop PWA</text>
+<text x="76" y="273" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">halo @pixel</text>
+<rect x="320" y="200" width="200" height="90" rx="10" fill="#0A1524" stroke="#4DA3FF" stroke-width="1.4"/>
+<text x="336" y="230" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Gateway v2</text>
+<text x="336" y="254" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">sesi + SSE</text>
+<text x="336" y="273" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">gateway_captain_send</text>
+<rect x="580" y="200" width="200" height="90" rx="10" fill="#0A1524" stroke="#A78BFA" stroke-width="1.4"/>
+<text x="596" y="230" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Hub v2</text>
+<text x="596" y="254" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">pesan + delivery</text>
+<text x="596" y="273" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">event_log seq</text>
+<rect x="840" y="200" width="200" height="90" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="856" y="230" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Checker Pixel</text>
+<text x="856" y="254" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tanpa model</text>
+<text x="856" y="273" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">GET /hub/wait memblokir</text>
+<rect x="840" y="420" width="200" height="90" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="856" y="450" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Sesi Pixel</text>
+<text x="856" y="474" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">bangun payload ID</text>
+<text x="856" y="493" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">ack + balas chat_captain</text>
+<rect x="580" y="420" width="200" height="90" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="596" y="450" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Telegram</text>
+<text x="596" y="474" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">cermin saja</text>
+<text x="596" y="493" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">bukan tugas resmi</text>
+<rect x="60" y="560" width="460" height="110" rx="10" fill="#0A1524" stroke="#19D3E6" stroke-width="1.4"/>
+<text x="76" y="590" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Putus layar lalu sambung ulang</text>
+<text x="76" y="614" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">PWA kirim Last-Event-ID seq terakhir</text>
+<text x="76" y="633" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">gateway putar ulang yang terlewat berurutan</text>
+<text x="76" y="652" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">di luar jendela: resync.required + snapshot</text>
+<rect x="580" y="560" width="460" height="110" rx="10" fill="#0A1524" stroke="#FF5D6C" stroke-width="1.4"/>
+<text x="596" y="590" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">Batas jujur</text>
+<text x="596" y="614" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">deteksi seketika, layar live</text>
+<text x="596" y="633" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">bangun sesi agen tidur bisa belasan menit</text>
+<text x="596" y="652" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tidak dijanjikan real time balasan</text>
+<text x="48" y="772" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA">Rencana saja — bukan izin build. Sumber: diagrams/sequence.md + dokumen v2 Tugas 11.</text>
+</svg>
+</body></html>

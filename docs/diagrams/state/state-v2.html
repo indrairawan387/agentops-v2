@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>State — Presence, Delivery, Persetujuan</title><style>body{margin:0;background:#050B14;font-family:Inter, system-ui, sans-serif}svg{width:100%;height:auto;display:block}</style></head><body>
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg" role="img">
+<rect width="1280" height="800" fill="#050B14"/>
+<text x="48" y="52" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" letter-spacing="2.5" fill="#19D3E6">AGENTOPS V2 — STATE</text>
+<text x="48" y="90" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#E6F0F8">State — Presence, Delivery, Persetujuan</text>
+<text x="48" y="118" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#8BA3BA">Presence dari bukti wait/heartbeat/delivery, bukan klaim agen.</text>
+<defs><marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#8BA3BA"/></marker></defs>
+<line x1="165.0" y1="255.0" x2="465.0" y2="255.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="315.0" y="271.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">wait dibuka</text>
+<line x1="465.0" y1="255.0" x2="765.0" y2="255.0" stroke="#FFB224" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="615.0" y="271.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FFB224" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">lease</text>
+<line x1="765.0" y1="255.0" x2="465.0" y2="255.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="615.0" y="239.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">selesai</text>
+<line x1="465.0" y1="255.0" x2="465.0" y2="445.0" stroke="#4DA3FF" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="449.0" y="350.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#4DA3FF" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">wait tutup</text>
+<line x1="465.0" y1="445.0" x2="165.0" y2="255.0" stroke="#FF5D6C" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="323.5608332989495" y="336.48289479113237" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FF5D6C" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">&gt;90 dtk</text>
+<line x1="160.0" y1="620.0" x2="430.0" y2="620.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="295.0" y="636.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">wait menjawab</text>
+<line x1="430.0" y1="620.0" x2="700.0" y2="620.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="565.0" y="636.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">ack + balas</text>
+<line x1="430.0" y1="620.0" x2="970.0" y2="620.0" stroke="#FF5D6C" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="700.0" y="636.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FF5D6C" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">habis</text>
+<rect x="60" y="210" width="210" height="90" rx="10" fill="#0A1524" stroke="#FF5D6C" stroke-width="1.4"/>
+<text x="76" y="240" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">offline</text>
+<text x="76" y="264" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">heartbeat &gt; 90 detik</text>
+<text x="76" y="283" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tidak ada wait</text>
+<rect x="360" y="210" width="210" height="90" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="376" y="240" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">listening</text>
+<text x="376" y="264" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">koneksi hub_wait terbuka</text>
+<text x="376" y="283" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">nol token menunggu</text>
+<rect x="660" y="210" width="210" height="90" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="676" y="240" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">working</text>
+<text x="676" y="264" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">delivery ter-lease / ack</text>
+<text x="676" y="283" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">belum dibalas</text>
+<rect x="360" y="400" width="210" height="90" rx="10" fill="#0A1524" stroke="#4DA3FF" stroke-width="1.4"/>
+<text x="376" y="430" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">idle</text>
+<text x="376" y="454" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">checker hidup</text>
+<text x="376" y="473" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tidak menunggu/bekerja</text>
+<rect x="60" y="580" width="200" height="80" rx="10" fill="#0A1524" stroke="#8BA3BA" stroke-width="1.4"/>
+<text x="76" y="610" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">delivery queued</text>
+<text x="76" y="634" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">pesan masuk</text>
+<rect x="330" y="580" width="200" height="80" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="346" y="610" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">leased -&gt; received</text>
+<text x="346" y="634" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">lease 5 menit</text>
+<rect x="600" y="580" width="200" height="80" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="616" y="610" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">replied</text>
+<text x="616" y="634" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">balasan terkirim</text>
+<rect x="870" y="580" width="200" height="80" rx="10" fill="#0A1524" stroke="#FF5D6C" stroke-width="1.4"/>
+<text x="886" y="610" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">failed / expired</text>
+<text x="886" y="634" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">maks 5 percobaan</text>
+<rect x="960" y="210" width="260" height="130" rx="10" fill="#0A1524" stroke="#A78BFA" stroke-width="1.4"/>
+<text x="976" y="240" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">persetujuan</text>
+<text x="976" y="264" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">pending -&gt; approved</text>
+<text x="976" y="283" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">pending -&gt; rejected</text>
+<text x="976" y="302" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">pending -&gt; expired 30 mnt</text>
+<text x="976" y="321" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">hash sekali pakai</text>
+<text x="48" y="772" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA">Rencana saja — bukan izin build. Sumber: diagrams/state.md + dokumen v2 Tugas 11.</text>
+</svg>
+</body></html>

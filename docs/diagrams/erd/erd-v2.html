@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>ERD — AgentOps v2</title><style>body{margin:0;background:#050B14;font-family:Inter, system-ui, sans-serif}svg{width:100%;height:auto;display:block}</style></head><body>
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg" role="img">
+<rect width="1280" height="800" fill="#050B14"/>
+<text x="48" y="52" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" letter-spacing="2.5" fill="#19D3E6">AGENTOPS V2 — ERD</text>
+<text x="48" y="90" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#E6F0F8">ERD — AgentOps v2</text>
+<text x="48" y="118" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#8BA3BA">Hub: agen, wait, delivery, event log. Web: sesi, channel, persetujuan.</text>
+<defs><marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#8BA3BA"/></marker></defs>
+<line x1="180.0" y1="225.0" x2="180.0" y2="390.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="164.0" y="307.5" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">punya</text>
+<line x1="180.0" y1="225.0" x2="180.0" y2="550.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="164.0" y="387.5" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">menunggu</text>
+<line x1="545.0" y1="225.0" x2="545.0" y2="395.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="529.0" y="310.0" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">memuat</text>
+<line x1="545.0" y1="395.0" x2="545.0" y2="560.0" stroke="#2FE07F" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="529.0" y="477.5" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#2FE07F" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">dikirim ke</text>
+<line x1="180.0" y1="225.0" x2="545.0" y2="560.0" stroke="#8BA3BA" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="351.68109589252316" y="404.2877611917285" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">menerima</text>
+<line x1="545.0" y1="395.0" x2="900.0" y2="220.0" stroke="#A78BFA" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="729.5744524476294" y="321.85103210804823" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#A78BFA" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">kejadian</text>
+<line x1="900.0" y1="550.0" x2="545.0" y2="225.0" stroke="#19D3E6" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="733.3040650750298" y="375.6986366103521" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#19D3E6" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">channel menunjuk</text>
+<line x1="1150.0" y1="385.0" x2="900.0" y2="550.0" stroke="#FFB224" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="1016.1865246667082" y="454.1462494950124" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#FFB224" text-anchor="middle" paint-order="stroke" stroke="#050B14" stroke-width="5">keputusan</text>
+<rect x="60" y="170" width="240" height="110" rx="10" fill="#0A1524" stroke="#19D3E6" stroke-width="1.4"/>
+<text x="76" y="200" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">agents</text>
+<text x="76" y="224" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">agent_id PK</text>
+<text x="76" y="243" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">name, role</text>
+<text x="76" y="262" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">path_mode poll|shadow|wait</text>
+<rect x="60" y="340" width="240" height="100" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="76" y="370" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">agent_credentials</text>
+<text x="76" y="394" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">kind agent|checker</text>
+<text x="76" y="413" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">token_hash saja</text>
+<text x="76" y="432" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">scope, revoked_at</text>
+<rect x="60" y="500" width="240" height="100" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="76" y="530" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">wait_sessions+presence</text>
+<text x="76" y="554" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">satu wait aktif per agen</text>
+<text x="76" y="573" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">last_heartbeat_at</text>
+<text x="76" y="592" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">state dari bukti hub</text>
+<rect x="420" y="170" width="250" height="110" rx="10" fill="#0A1524" stroke="#4DA3FF" stroke-width="1.4"/>
+<text x="436" y="200" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">threads + members</text>
+<text x="436" y="224" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">kind group|dm|captain</text>
+<text x="436" y="243" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">anggota indra|agent</text>
+<text x="436" y="262" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">task_id rujukan INBOX</text>
+<rect x="420" y="340" width="250" height="110" rx="10" fill="#0A1524" stroke="#4DA3FF" stroke-width="1.4"/>
+<text x="436" y="370" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">messages</text>
+<text x="436" y="394" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">kind, body maks 16 KiB</text>
+<text x="436" y="413" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">task_block_hash</text>
+<text x="436" y="432" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">idempotency_key unik</text>
+<rect x="420" y="510" width="250" height="100" rx="10" fill="#0A1524" stroke="#2FE07F" stroke-width="1.4"/>
+<text x="436" y="540" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">deliveries</text>
+<text x="436" y="564" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">state queued..replied</text>
+<text x="436" y="583" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">lease 5 menit, maks 5x</text>
+<text x="436" y="602" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">unik message+agent</text>
+<rect x="790" y="170" width="220" height="100" rx="10" fill="#0A1524" stroke="#A78BFA" stroke-width="1.4"/>
+<text x="806" y="200" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">event_log</text>
+<text x="806" y="224" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">seq monoton PK</text>
+<text x="806" y="243" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">sumber replay SSE</text>
+<text x="806" y="262" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">retensi 7 hari (Q5 terkunci)</text>
+<rect x="790" y="330" width="220" height="100" rx="10" fill="#0A1524" stroke="#FF5D6C" stroke-width="1.4"/>
+<text x="806" y="360" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">audit_events</text>
+<text x="806" y="384" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">rantai prev_hash/hash</text>
+<text x="806" y="403" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">retensi 1 tahun</text>
+<text x="806" y="422" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">tanpa rahasia</text>
+<rect x="790" y="490" width="220" height="120" rx="10" fill="#0A1524" stroke="#19D3E6" stroke-width="1.4"/>
+<text x="806" y="520" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">DB aplikasi web</text>
+<text x="806" y="544" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">users/sessions/devices</text>
+<text x="806" y="563" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">channels, approvals</text>
+<text x="806" y="582" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">calendar/file/search</text>
+<rect x="1060" y="330" width="180" height="110" rx="10" fill="#0A1524" stroke="#FFB224" stroke-width="1.4"/>
+<text x="1076" y="360" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="700" fill="#E6F0F8">sync_commands</text>
+<text x="1076" y="384" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">daftar putih saja</text>
+<text x="1076" y="403" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">nonce anti-replay</text>
+<text x="1076" y="422" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#8BA3BA">kedaluwarsa 15 mnt</text>
+<text x="48" y="772" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#8BA3BA">Rencana saja — bukan izin build. Sumber: diagrams/erd.md + dokumen v2 Tugas 11.</text>
+</svg>
+</body></html>
