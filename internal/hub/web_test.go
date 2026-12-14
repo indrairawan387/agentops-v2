@@ -307,3 +307,23 @@ func TestThreadPanel_Max50AndHTMLEscape(t *testing.T) {
 		t.Errorf("expected total 60, got %d", parsed.Data.Total)
 	}
 }
+
+func TestUIEmbed_PasskeyRegistrationElements(t *testing.T) {
+	_, srv := setupWebTestHub(t)
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, raw := doReq(t, client, http.MethodGet, srv.URL+"/", "", nil, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("root status = %d", resp.StatusCode)
+	}
+	htmlContent := string(raw)
+	requiredSubstrings := []string{
+		"bootstrap-code",
+		"btn-register-passkey",
+		"Daftarkan Passkey",
+	}
+	for _, sub := range requiredSubstrings {
+		if !strings.Contains(htmlContent, sub) {
+			t.Errorf("expected embedded HTML to contain %q", sub)
+		}
+	}
+}

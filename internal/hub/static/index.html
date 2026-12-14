@@ -46,6 +46,11 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     <div id="login-error" class="banner red sm hidden"></div>
     <div id="passkey-login-box">
       <button id="btn-passkey" class="btn" style="width:100%">Masuk dengan Passkey (P-256)</button>
+      <div class="mt" style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px">
+        <label class="sm mut">Kode Bootstrap untuk Pendaftaran Passkey</label>
+        <input type="password" id="bootstrap-code" placeholder="Masukkan kode bootstrap…" class="mono mt" autocomplete="off">
+        <button id="btn-register-passkey" class="btn ghost mt" style="width:100%">Daftarkan Passkey</button>
+      </div>
       <p style="text-align:center;margin-top:12px"><a href="#" id="link-totp" style="color:var(--cyan)">Pakai kode TOTP cadangan (terbatas)</a></p>
     </div>
     <div id="totp-login-box" class="hidden">
@@ -183,11 +188,116 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     }
   });
 
-  function showLoginError(msg) {
+  function showLoginMessage(msg, isError) {
     let errBox = el('login-error');
     errBox.textContent = msg;
-    errBox.classList.remove('hidden');
+    errBox.className = 'banner sm ' + (isError ? 'red' : 'blue');
+    if (msg) {
+      errBox.classList.remove('hidden');
+    } else {
+      errBox.classList.add('hidden');
+    }
   }
+
+  function showLoginError(msg) {
+    showLoginMessage(msg, true);
+  }
+
+  // Passkey Registration
+  el('btn-register-passkey').addEventListener('click', async () => {
+    showLoginMessage('', false);
+    let bCode = el('bootstrap-code').value.trim();
+    el('bootstrap-code').value = ''; // Nilai kode tidak dilog/ditampilkan ulang
+
+    if (!bCode) {
+      showLoginError('Kode bootstrap wajib diisi');
+      return;
+    }
+
+    try {
+      let bsRes = await fetch('/api/v2/web/auth/passkey/bootstrap', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({bootstrap_code: bCode})
+      });
+      let bsData = await bsRes.json();
+      if (!bsData.ok) {
+        showLoginError(bsData.error ? bsData.error.message : 'Kode bootstrap salah atau kedaluwarsa');
+        return;
+      }
+
+      let regBeginRes = await fetch('/api/v2/web/auth/passkey/register/begin', {method: 'POST'});
+      let regBeginData = await regBeginRes.json();
+      if (!regBeginData.ok) {
+        showLoginError(regBeginData.error ? regBeginData.error.message : 'Gagal memulai registrasi passkey');
+        return;
+      }
+      let chalData = regBeginData.data;
+
+      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+        showLoginError('Browser tidak mendukung Passkey');
+        return;
+      }
+
+      let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      let userIdBuf = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+
+      let createOpt = {
+        publicKey: {
+          challenge: challengeBuf,
+          rp: { name: "AgentOps v2", id: chalData.rp_id },
+          user: {
+            id: userIdBuf,
+            name: "indra",
+            displayName: "Indra"
+          },
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 } // ES256
+          ],
+          authenticatorSelection: {
+            userVerification: "required"
+          },
+          attestation: "none"
+        }
+      };
+
+      let cred;
+      try {
+        cred = await navigator.credentials.create(createOpt);
+      } catch (createErr) {
+        if (createErr.name === 'NotAllowedError' || createErr.name === 'AbortError' || (createErr.message && createErr.message.toLowerCase().includes('cancel'))) {
+          showLoginError('Pendaftaran dibatalkan pengguna');
+        } else {
+          showLoginError('Pendaftaran passkey gagal: ' + createErr.message);
+        }
+        return;
+      }
+
+      let attObj = cred.response.attestationObject ? btoa(String.fromCharCode(...new Uint8Array(cred.response.attestationObject))) : '';
+      let clientData = cred.response.clientDataJSON ? btoa(String.fromCharCode(...new Uint8Array(cred.response.clientDataJSON))) : '';
+      let credID = cred.rawId ? btoa(String.fromCharCode(...new Uint8Array(cred.rawId))) : '';
+
+      let regFinRes = await fetch('/api/v2/web/auth/passkey/register/finish', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          credential_id: credID,
+          client_data_json: clientData,
+          attestation_object: attObj,
+          challenge: chalData.challenge
+        })
+      });
+      let regFinData = await regFinRes.json();
+      if (regFinData.ok) {
+        showLoginMessage('Passkey berhasil didaftarkan! Silakan masuk dengan Passkey.', false);
+      } else {
+        showLoginError(regFinData.error ? regFinData.error.message : 'Pendaftaran passkey gagal diselesaikan');
+      }
+
+    } catch (err) {
+      showLoginError('Terjadi kesalahan: ' + err.message);
+    }
+  });
 
   // Passkey Real Login
   el('btn-passkey').addEventListener('click', async () => {
