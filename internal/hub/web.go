@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"html"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -114,7 +115,7 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		Value:    sessID,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   false, // set true in production / TLS
+		Secure:   cookieSecure(r),
 		SameSite: http.SameSiteLaxMode,
 	})
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{
@@ -164,7 +165,7 @@ func (h *Hub) handleWebTOTP(w http.ResponseWriter, r *http.Request) {
 		Value:    sessID,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   cookieSecure(r),
 		SameSite: http.SameSiteLaxMode,
 	})
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{
@@ -404,4 +405,16 @@ func (h *Hub) handleWebControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "message": "control executed"})
+}
+
+// cookieSecure: Secure cookie on TLS, behind https proxy, or when
+// AGENTOPS_WEB_COOKIE_SECURE=1 (production deploy sets it).
+func cookieSecure(r *http.Request) bool {
+	if os.Getenv("AGENTOPS_WEB_COOKIE_SECURE") == "1" {
+		return true
+	}
+	if r.TLS != nil {
+		return true
+	}
+	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }

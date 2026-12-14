@@ -86,7 +86,10 @@ func TestWebAuth_PasskeyAndLimitedTOTPRiskyActions(t *testing.T) {
 	// Test logout with limited TOTP (cabut sesi -> rejected with WEB_SENSITIVE_FORBIDDEN)
 	reqLogout, _ := http.NewRequest(http.MethodPost, srv.URL+"/api/v2/web/auth/logout", nil)
 	reqLogout.AddCookie(&http.Cookie{Name: "agentops_v2_session", Value: totpSessID})
-	respLogout, _ := client.Do(reqLogout)
+	respLogout, err := client.Do(reqLogout)
+	if err != nil {
+		t.Fatalf("logout request: %v", err)
+	}
 	defer respLogout.Body.Close()
 	bodyLogout, _ := io.ReadAll(respLogout.Body)
 	if respLogout.StatusCode != http.StatusForbidden || !strings.Contains(string(bodyLogout), "WEB_SENSITIVE_FORBIDDEN") {
@@ -97,7 +100,10 @@ func TestWebAuth_PasskeyAndLimitedTOTPRiskyActions(t *testing.T) {
 	reqTotpMode, _ := http.NewRequest(http.MethodPost, srv.URL+"/api/v2/web/agents/pixel/path-mode", strings.NewReader(`{"mode":"wait","reason":"test"}`))
 	reqTotpMode.Header.Set("Content-Type", "application/json")
 	reqTotpMode.AddCookie(&http.Cookie{Name: "agentops_v2_session", Value: totpSessID})
-	respTotpMode, _ := client.Do(reqTotpMode)
+	respTotpMode, err := client.Do(reqTotpMode)
+	if err != nil {
+		t.Fatalf("path-mode request: %v", err)
+	}
 	defer respTotpMode.Body.Close()
 	bodyTotpMode, _ := io.ReadAll(respTotpMode.Body)
 	if respTotpMode.StatusCode != http.StatusForbidden || !strings.Contains(string(bodyTotpMode), "WEB_SENSITIVE_FORBIDDEN") {
