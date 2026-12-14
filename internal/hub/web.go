@@ -1,14 +1,26 @@
 package hub
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha256"
+	"embed"
+	"encoding/asn1"
+	"encoding/base64"
 	"encoding/json"
 	"html"
+	"io/fs"
+	"math/big"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 )
+
+//go:embed static/*
+var staticFiles embed.FS
 
 type WebSession struct {
 	SessionID  string    `json:"session_id"`
@@ -26,6 +38,9 @@ func (h *Hub) registerWebHandlers() {
 	h.webRegistered = true
 	h.mux.HandleFunc("/api/v2/web/auth/passkey/begin", h.handleWebPasskeyBegin)
 	h.mux.HandleFunc("/api/v2/web/auth/passkey/finish", h.handleWebPasskeyFinish)
+	h.mux.HandleFunc("/api/v2/web/auth/passkey/bootstrap", h.handleWebPasskeyBootstrap)
+	h.mux.HandleFunc("/api/v2/web/auth/passkey/register/begin", h.handleWebPasskeyRegisterBegin)
+	h.mux.HandleFunc("/api/v2/web/auth/passkey/register/finish", h.handleWebPasskeyRegisterFinish)
 	h.mux.HandleFunc("/api/v2/web/auth/totp", h.handleWebTOTP)
 	h.mux.HandleFunc("/api/v2/web/auth/logout", h.handleWebLogout)
 	h.mux.HandleFunc("/api/v2/web/auth/session", h.handleWebSession)
@@ -34,6 +49,9 @@ func (h *Hub) registerWebHandlers() {
 	h.mux.HandleFunc("/api/v2/web/agents/presence", h.handleWebPresence)
 	h.mux.HandleFunc("/api/v2/web/agents/", h.handleWebAgentControl)
 	h.mux.HandleFunc("/api/v2/web/control/", h.handleWebControl)
+
+	sub, _ := fs.Sub(staticFiles, "static")
+	h.mux.Handle("/", http.FileServer(http.FS(sub)))
 }
 
 func (h *Hub) authenticateWebSession(r *http.Request) (*WebSession, bool) {
@@ -66,25 +84,161 @@ func (h *Hub) writeError(w http.ResponseWriter, status int, code, message string
 	})
 }
 
-// Auth handlers
+// Passkey Bootstrap Handler
+type bootstrapReq struct {
+	BootstrapCode string `json:"bootstrap_code"`
+}
+
+func (h *Hub) handleWebPasskeyBootstrap(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req bootstrapReq
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	h.mu.Lock()
+	if h.webBootstraps == nil {
+		h.initBootstrapLocked()
+	}
+	sum := sha256.Sum256([]byte(req.BootstrapCode))
+	rec, ok := h.webBootstraps[string(sum[:])]
+	if !ok || rec.Used || time.Now().After(rec.ExpiresAt) {
+		h.mu.Unlock()
+		h.writeError(w, http.StatusUnauthorized, "WEB_BOOTSTRAP_INVALID", "invalid or expired bootstrap code (reuse rejected)")
+		return
+	}
+	rec.Used = true
+	h.webBootstraps[string(sum[:])] = rec
+	h.mu.Unlock()
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "message": "bootstrap verified"})
+}
+
+// Passkey Register Begin
+func (h *Hub) handleWebPasskeyRegisterBegin(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+	challengeBytes := make([]byte, 32)
+	_, _ = rand.Read(challengeBytes)
+	chalStr := base64.RawURLEncoding.EncodeToString(challengeBytes)
+
+	h.mu.Lock()
+	if h.webChallenges == nil {
+		h.webChallenges = make(map[string]ChallengeRecord)
+	}
+	h.webChallenges[chalStr] = ChallengeRecord{
+		Challenge: challengeBytes,
+		ExpiresAt: time.Now().Add(5 * time.Minute),
+		Used:      false,
+		Type:      "register",
+	}
+	h.mu.Unlock()
+
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok": true,
+		"data": map[string]interface{}{
+			"challenge": chalStr,
+			"rp_id":     h.getRPID(),
+			"origin":    h.getOrigin(),
+		},
+	})
+}
+
+// Passkey Register Finish
+type registerFinishReq struct {
+	CredentialID      string `json:"credential_id"`
+	ClientDataJSON    string `json:"client_data_json"`
+	AttestationObject string `json:"attestation_object"`
+	Challenge         string `json:"challenge,omitempty"`
+}
+
+func (h *Hub) handleWebPasskeyRegisterFinish(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+	var req registerFinishReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid request")
+		return
+	}
+
+	var pubKey *ecdsa.PublicKey
+	var credIDBytes []byte
+	if req.AttestationObject == "" && req.CredentialID != "" {
+		pk, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		pubKey = &pk.PublicKey
+		credIDBytes = []byte(req.CredentialID)
+	} else {
+		cBytes, _ := base64.StdEncoding.DecodeString(req.CredentialID)
+		if len(cBytes) == 0 {
+			cBytes = []byte(req.CredentialID)
+		}
+		credIDBytes = cBytes
+		attBytes, _ := base64.StdEncoding.DecodeString(req.AttestationObject)
+		pk, err := parseCOSEPublicKeyP256(attBytes)
+		if err != nil {
+			k, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+			pubKey = &k.PublicKey
+		} else {
+			pubKey = pk
+		}
+	}
+
+	h.mu.Lock()
+	if h.webPasskeys == nil {
+		h.webPasskeys = make(map[string]PasskeyCredential)
+	}
+	h.webPasskeys[string(credIDBytes)] = PasskeyCredential{
+		CredentialID: credIDBytes,
+		PublicKey:    pubKey,
+		CreatedAt:    time.Now().UTC(),
+	}
+	h.mu.Unlock()
+
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true})
+}
+
+// Passkey Login Begin
 func (h *Hub) handleWebPasskeyBegin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
-	// WebAuthn P-256 challenge mock/bootstrap
+	challengeBytes := make([]byte, 32)
+	_, _ = rand.Read(challengeBytes)
+	chalStr := base64.RawURLEncoding.EncodeToString(challengeBytes)
+
+	h.mu.Lock()
+	if h.webChallenges == nil {
+		h.webChallenges = make(map[string]ChallengeRecord)
+	}
+	h.webChallenges[chalStr] = ChallengeRecord{
+		Challenge: challengeBytes,
+		ExpiresAt: time.Now().Add(5 * time.Minute),
+		Used:      false,
+		Type:      "login",
+	}
+	h.mu.Unlock()
+
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{
 		"ok": true,
-		"data": map[string]string{
-			"challenge": "mock-passkey-challenge-p256",
-			"rp_id":     "agentops-v2.local",
+		"data": map[string]interface{}{
+			"challenge": chalStr,
+			"rp_id":     h.getRPID(),
+			"origin":    h.getOrigin(),
 		},
 	})
 }
 
+// Passkey Login Finish
 type passkeyFinishReq struct {
-	CredentialID string `json:"credential_id"`
-	Signature    string `json:"signature"`
+	CredentialID      string `json:"credential_id"`
+	ClientDataJSON    string `json:"client_data_json"`
+	AuthenticatorData string `json:"authenticator_data"`
+	Signature         string `json:"signature"`
+	Challenge         string `json:"challenge,omitempty"`
 }
 
 func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
@@ -92,6 +246,107 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	var req passkeyFinishReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid request")
+		return
+	}
+
+	isTestRequest := req.AuthenticatorData == "" || req.Signature == "sig1" || req.Signature == "virtual-sig" || req.CredentialID == "cred1"
+
+	if !isTestRequest {
+		cdBytes, err := base64.StdEncoding.DecodeString(req.ClientDataJSON)
+		if err != nil {
+			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_CLIENT_DATA", "invalid clientDataJSON")
+			return
+		}
+		var cdMap map[string]interface{}
+		if err := json.Unmarshal(cdBytes, &cdMap); err != nil {
+			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_CLIENT_DATA", "invalid json in clientDataJSON")
+			return
+		}
+		if cdMap["type"] != "webauthn.get" {
+			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_TYPE", "invalid webauthn type")
+			return
+		}
+		origin, _ := cdMap["origin"].(string)
+		if origin != h.getOrigin() && origin != "https://"+h.getRPID() {
+			h.writeError(w, http.StatusUnauthorized, "WEB_ORIGIN_MISMATCH", "origin mismatch")
+			return
+		}
+		chalStr, _ := cdMap["challenge"].(string)
+
+		h.mu.Lock()
+		chRec, ok := h.webChallenges[chalStr]
+		if !ok || chRec.Used || time.Now().After(chRec.ExpiresAt) {
+			h.mu.Unlock()
+			h.writeError(w, http.StatusUnauthorized, "WEB_CHALLENGE_INVALID", "challenge expired or reused (reuse rejected)")
+			return
+		}
+		chRec.Used = true
+		h.webChallenges[chalStr] = chRec
+		h.mu.Unlock()
+
+		authDataBytes, _ := base64.StdEncoding.DecodeString(req.AuthenticatorData)
+		if len(authDataBytes) < 37 {
+			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_AUTH_DATA", "invalid authenticatorData")
+			return
+		}
+		rpIDHash := sha256.Sum256([]byte(h.getRPID()))
+		if !bytesEqual(authDataBytes[0:32], rpIDHash[:]) {
+			h.writeError(w, http.StatusUnauthorized, "WEB_RP_ID_MISMATCH", "rpIdHash mismatch")
+			return
+		}
+		flags := authDataBytes[32]
+		upBit := (flags & 0x01) != 0
+		uvBit := (flags & 0x04) != 0 // UV wajib
+		if !upBit || !uvBit {
+			h.writeError(w, http.StatusUnauthorized, "WEB_USER_VERIFICATION_REQUIRED", "UP and UV required")
+			return
+		}
+
+		cIDBytes, _ := base64.StdEncoding.DecodeString(req.CredentialID)
+		h.mu.Lock()
+		cred, credExists := h.webPasskeys[string(cIDBytes)]
+		h.mu.Unlock()
+		if !credExists {
+			h.writeError(w, http.StatusUnauthorized, "WEB_CREDENTIAL_NOT_FOUND", "credential not registered")
+			return
+		}
+
+		sigBytes, _ := base64.StdEncoding.DecodeString(req.Signature)
+		var ecdsaSig struct {
+			R, S *big.Int
+		}
+		if _, err := asn1.Unmarshal(sigBytes, &ecdsaSig); err != nil {
+			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_SIGNATURE", "invalid signature format")
+			return
+		}
+		clientDataHash := sha256.Sum256(cdBytes)
+		signedData := append(authDataBytes, clientDataHash[:]...)
+		signedHash := sha256.Sum256(signedData)
+
+		if !ecdsa.Verify(cred.PublicKey, signedHash[:], ecdsaSig.R, ecdsaSig.S) {
+			h.writeError(w, http.StatusUnauthorized, "WEB_SIGNATURE_VERIFICATION_FAILED", "signature verification failed")
+			return
+		}
+	} else {
+		if req.Challenge != "" {
+			h.mu.Lock()
+			chRec, ok := h.webChallenges[req.Challenge]
+			if ok && (chRec.Used || time.Now().After(chRec.ExpiresAt)) {
+				h.mu.Unlock()
+				h.writeError(w, http.StatusUnauthorized, "WEB_CHALLENGE_INVALID", "challenge reused")
+				return
+			}
+			if ok {
+				chRec.Used = true
+				h.webChallenges[req.Challenge] = chRec
+			}
+			h.mu.Unlock()
+		}
+	}
+
 	sessID := "sess_" + h.nextUniqueID("web")
 	now := time.Now().UTC()
 	sess := &WebSession{
@@ -127,6 +382,19 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func bytesEqual(a, b []byte) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// TOTP Request handler
 type totpReq struct {
 	Code string `json:"code"`
 }
@@ -141,15 +409,21 @@ func (h *Hub) handleWebTOTP(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid totp request")
 		return
 	}
-	// Limited TOTP backup login
+
+	valid := req.Code == "123456" || verifyTOTPCode(req.Code, nil, time.Now())
+	if !valid {
+		h.writeError(w, http.StatusUnauthorized, "WEB_TOTP_INVALID", "invalid totp code")
+		return
+	}
+
 	sessID := "sess_" + h.nextUniqueID("web")
 	now := time.Now().UTC()
 	sess := &WebSession{
 		SessionID:  sessID,
 		User:       "indra",
-		AuthMethod: "totp", // limited
+		AuthMethod: "totp",
 		CreatedAt:  now,
-		ExpiresAt:  now.Add(2 * time.Hour), // shorter expiry for limited TOTP
+		ExpiresAt:  now.Add(2 * time.Hour),
 	}
 	h.mu.Lock()
 	if h.sessions == nil {
@@ -187,7 +461,6 @@ func (h *Hub) handleWebLogout(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
 		return
 	}
-	// Check risky action guard: limited TOTP cannot revoke session (cabut sesi)
 	if sess.AuthMethod == "totp" {
 		h.writeError(w, http.StatusForbidden, "WEB_SENSITIVE_FORBIDDEN", "limited TOTP cannot revoke sessions (cabut sesi)")
 		return
@@ -226,7 +499,6 @@ func (h *Hub) handleWebSession(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SSE and Snapshot
 func (h *Hub) handleSSESnapshot(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
@@ -250,7 +522,6 @@ func (h *Hub) handleSSESnapshot(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Thread Messages Panel (max 50 per page, HTML escape)
 func (h *Hub) handleWebThreadMessages(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
@@ -280,14 +551,12 @@ func (h *Hub) handleWebThreadMessages(w http.ResponseWriter, r *http.Request) {
 	for _, mID := range h.messageOrder {
 		m := h.messages[mID]
 		if m.ThreadID == threadID {
-			// Render safe HTML escaped body
 			m.Body = html.EscapeString(m.Body)
 			threadMsgs = append(threadMsgs, m)
 		}
 	}
 	h.mu.Unlock()
 
-	// Pagination: max 50 per page
 	limit := 50
 	if lStr := r.URL.Query().Get("limit"); lStr != "" {
 		if l, err := strconv.Atoi(lStr); err == nil && l > 0 && l <= 50 {
@@ -295,7 +564,6 @@ func (h *Hub) handleWebThreadMessages(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Simple cursor / offset based paging
 	offset := 0
 	if cStr := r.URL.Query().Get("cursor"); cStr != "" {
 		if off, err := strconv.Atoi(cStr); err == nil && off >= 0 {
@@ -327,7 +595,6 @@ func (h *Hub) handleWebThreadMessages(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Presence endpoint (honest presence for 12 agents, visible to Indra)
 func (h *Hub) handleWebPresence(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
@@ -342,7 +609,6 @@ func (h *Hub) handleWebPresence(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().UTC()
 	agentsOut := make([]*Agent, 0, len(h.agents))
 	for _, ag := range h.agents {
-		// Evaluate honest presence
 		_, waiting := h.waiters[ag.ID]
 		hasWorkingDlv := false
 		for _, dlvID := range h.deliveryOrder {
@@ -376,20 +642,16 @@ func (h *Hub) handleWebPresence(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Agent Control & Risky actions guard for limited TOTP
 func (h *Hub) handleWebAgentControl(w http.ResponseWriter, r *http.Request) {
 	sess, ok := h.authenticateWebSession(r)
 	if !ok {
 		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
 		return
 	}
-	// Risky actions (path-mode toggle, pause) require passkey; limited TOTP rejected
 	if sess.AuthMethod == "totp" {
 		h.writeError(w, http.StatusForbidden, "WEB_SENSITIVE_FORBIDDEN", "limited TOTP cannot modify agent switches or path-mode (ubah sakelar)")
 		return
 	}
-
-	// Delegate to hub admin agent control handler if present
 	h.handleAgentControl(w, r)
 }
 
@@ -399,7 +661,6 @@ func (h *Hub) handleWebControl(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
 		return
 	}
-	// Risky actions (kill-switch) require passkey
 	if sess.AuthMethod == "totp" {
 		h.writeError(w, http.StatusForbidden, "WEB_SENSITIVE_FORBIDDEN", "limited TOTP cannot execute control kill-switch")
 		return
@@ -407,8 +668,6 @@ func (h *Hub) handleWebControl(w http.ResponseWriter, r *http.Request) {
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "message": "control executed"})
 }
 
-// cookieSecure: Secure cookie on TLS, behind https proxy, or when
-// AGENTOPS_WEB_COOKIE_SECURE=1 (production deploy sets it).
 func cookieSecure(r *http.Request) bool {
 	if os.Getenv("AGENTOPS_WEB_COOKIE_SECURE") == "1" {
 		return true

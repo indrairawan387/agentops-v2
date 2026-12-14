@@ -64,6 +64,9 @@ type Hub struct {
 	sseSubs           map[uint64]*sseSubscriber
 	sessions          map[string]*WebSession
 	webRegistered     bool
+	webBootstraps     map[string]BootstrapRecord
+	webChallenges     map[string]ChallengeRecord
+	webPasskeys       map[string]PasskeyCredential
 	events            []Event
 	audits            []AuditEvent
 	shadowObs         []ShadowObservation
