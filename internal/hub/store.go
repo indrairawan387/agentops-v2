@@ -37,9 +37,16 @@ type persistedState struct {
 	ApprovalOrder  []string                   `json:"approval_order,omitempty"`
 	CalendarEvents map[string]*CalendarEvent  `json:"calendar_events,omitempty"`
 	CalendarOrder  []string                   `json:"calendar_order,omitempty"`
-	NextSeq        int64                      `json:"next_seq"`
-	NextID         uint64                     `json:"next_id"`
-	Passkeys       []persistedPasskey         `json:"passkeys,omitempty"`
+	Rollout        map[string]*RolloutState   `json:"rollout,omitempty"`
+
+	WarmKeepingEnabled   bool      `json:"warm_keeping_enabled"`
+	WarmKeepingChangedAt time.Time `json:"warm_keeping_changed_at,omitempty"`
+	WarmKeepingChangedBy string    `json:"warm_keeping_changed_by,omitempty"`
+	WarmKeepingReason    string    `json:"warm_keeping_reason,omitempty"`
+
+	NextSeq  int64              `json:"next_seq"`
+	NextID   uint64             `json:"next_id"`
+	Passkeys []persistedPasskey `json:"passkeys,omitempty"`
 }
 
 // stateFilePath returns the configured state file path. An explicit StateFile
@@ -183,9 +190,14 @@ func (h *Hub) saveStateLocked() error {
 		ApprovalOrder:  h.approvalOrder,
 		CalendarEvents: h.calendarEvents,
 		CalendarOrder:  h.calendarOrder,
+		Rollout:        h.rollout,
 		NextSeq:        h.nextSeq,
 		NextID:         h.nextID,
 	}
+	st.WarmKeepingEnabled = h.warmKeepingEnabled
+	st.WarmKeepingChangedAt = h.warmKeepingChangedAt
+	st.WarmKeepingChangedBy = h.warmKeepingChangedBy
+	st.WarmKeepingReason = h.warmKeepingReason
 	b, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {
 		return err
@@ -284,6 +296,13 @@ func (h *Hub) loadFromDiskLocked() error {
 	if st.CalendarOrder != nil {
 		h.calendarOrder = st.CalendarOrder
 	}
+	if st.Rollout != nil {
+		h.rollout = st.Rollout
+	}
+	h.warmKeepingEnabled = st.WarmKeepingEnabled
+	h.warmKeepingChangedAt = st.WarmKeepingChangedAt
+	h.warmKeepingChangedBy = st.WarmKeepingChangedBy
+	h.warmKeepingReason = st.WarmKeepingReason
 	for kHex, cred := range st.Tokens {
 		b, err := hex.DecodeString(kHex)
 		if err == nil && len(b) == 32 {

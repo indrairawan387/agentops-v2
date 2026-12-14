@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -27,6 +28,8 @@ func main() {
 		maxConnsPerIP     = flag.Int("max-conns-per-ip", 24, "Maximum concurrent connections per IP")
 		trustProxy        = flag.Bool("trust-proxy", false, "Trust X-Forwarded-For from reverse proxy")
 		pilotInit         = flag.Bool("pilot-init", true, "Initialize 4 core pilot agents in poll mode if missing")
+		maxBodyBytes      = flag.Int("max-body-bytes", 4<<20, "Maximum request body size for write endpoints (env AGENTOPS_HUB_MAX_BODY_BYTES)")
+		loginRatePerMin   = flag.Int("login-rate-per-min", 20, "Login/bootstrap attempts per IP per minute (env AGENTOPS_HUB_LOGIN_RATE_PER_MIN)")
 	)
 	flag.Parse()
 
@@ -47,6 +50,31 @@ func main() {
 	cfg.MaxGlobalConns = *maxGlobalConns
 	cfg.MaxConnsPerIP = *maxConnsPerIP
 	cfg.TrustProxyHeaders = *trustProxy
+	cfg.MaxRequestBodyBytes = *maxBodyBytes
+	cfg.LoginRateLimitPerMin = *loginRatePerMin
+
+	if v := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_MAX_BODY_BYTES")); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.MaxRequestBodyBytes = n
+		}
+	}
+	if v := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_LOGIN_RATE_PER_MIN")); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.LoginRateLimitPerMin = n
+		}
+	}
+
+	// Bootstrap/TOTP secrets are deployment inputs, never compiled-in defaults.
+	cfg.BootstrapCode = strings.TrimSpace(os.Getenv("AGENTOPS_WEB_BOOTSTRAP_CODE"))
+	if secret := strings.TrimSpace(os.Getenv("AGENTOPS_WEB_TOTP_SECRET")); secret != "" {
+		cfg.TOTPSecret = []byte(secret)
+	}
+	if cfg.BootstrapCode == "" {
+		log.Printf("bootstrap code not configured; a random one-time code will be generated (persisted to <data-dir>/bootstrap_code.txt when data-dir is set)")
+	}
+	if len(cfg.TOTPSecret) == 0 {
+		log.Printf("WARNING: AGENTOPS_WEB_TOTP_SECRET is empty; TOTP login is disabled (passkey remains)")
+	}
 
 	if pepper := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PEPPER")); pepper != "" {
 		cfg.TokenPepper = []byte(pepper)
@@ -94,11 +122,13 @@ func main() {
 		Addr:              *listenAddr,
 		Handler:           h,
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
 		// WriteTimeout must stay 0: it is an absolute deadline for the whole
 		// response, which would kill long-lived SSE streams after 45s. Slow
 		// clients are bounded by IdleTimeout/heartbeats and the connection caps.
-		WriteTimeout: 0,
-		IdleTimeout:  120 * time.Second,
+		WriteTimeout:   0,
+		IdleTimeout:    120 * time.Second,
+		MaxHeaderBytes: 1 << 20,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -111,7 +141,7 @@ func main() {
 		_ = srv.Shutdown(shutCtx)
 	}()
 
-	fmt.Printf("agentops hub v2.1 listening on %s (min_checker_version=%s)\n", *listenAddr, cfg.MinCheckerVersion)
+	fmt.Printf("agentops hub v2.6 readiness listening on %s (min_checker_version=%s)\n", *listenAddr, cfg.MinCheckerVersion)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("hub server failed: %v", err)
 	}

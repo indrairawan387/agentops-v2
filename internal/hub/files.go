@@ -49,6 +49,10 @@ func isSecretFileName(name string) bool {
 	if strings.Contains(n, "token") || strings.Contains(n, "secret") {
 		return true
 	}
+	// The generated bootstrap code must never be previewable as a text file.
+	if strings.Contains(n, "bootstrap") {
+		return true
+	}
 	if strings.HasSuffix(n, ".pem") || strings.HasSuffix(n, ".key") {
 		return true
 	}

@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
 </head>
 <body>
 <header class="top">
-  <div><span class="tag">AGENTOPS V2.5</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
+  <div><span class="tag">AGENTOPS V2.6</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
   <div id="auth-status" class="sm mut">Memeriksa sesi…</div>
 </header>
 
@@ -87,6 +87,10 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     <a href="#panel-calendar" class="chip" style="color:var(--cyan);text-decoration:none">Kalender</a>
     <a href="#panel-search" class="chip" style="color:var(--cyan);text-decoration:none">Cari</a>
     <a href="#panel-report" class="chip" style="color:var(--cyan);text-decoration:none">Laporan</a>
+    <a href="#panel-rollout" class="chip" style="color:var(--cyan);text-decoration:none">Rollout 12</a>
+    <a href="#panel-warm" class="chip" style="color:var(--cyan);text-decoration:none">Warm-keeping</a>
+    <a href="#panel-backup" class="chip" style="color:var(--cyan);text-decoration:none">Backup</a>
+    <a href="#panel-audit-export" class="chip" style="color:var(--cyan);text-decoration:none">Audit</a>
     <span class="grow"></span>
     <button id="btn-logout" class="btn ghost sm">Keluar (Cabut)</button>
   </div>
@@ -113,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     <div>
       <div class="msg kapten">
         <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span></div>
-        <p id="chat-intro-text">Selamat datang di Wadah V2.5. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf. Panel File, Kalender, Cari, dan Laporan ada di bawah.</p>
+        <p id="chat-intro-text">Selamat datang di Wadah V2.6. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf. Panel Rollout 12, Warm-keeping, Backup/Restore, dan Audit ada di bawah; label rollout jujur: 4 inti aktif, 8 menunggu rollout nyata.</p>
       </div>
       <div class="thread">
         <div class="row">
@@ -282,6 +286,90 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       <p class="sm mut">Ringkasan Kapten + per agen dari pesan/draf/persetujuan hari itu (batas hari <b>WIB</b>). Hanya hitungan — tanpa isi rahasia.</p>
       <div id="report-summary" class="mt"></div>
       <div id="report-agents" class="mt"></div>
+    </section>
+
+    <!-- Panel Rollout 12 Agen (V2.6 readiness) -->
+    <section id="panel-rollout" class="frame">
+      <div class="row">
+        <h2>Rollout 12 Agen — Kesiapan</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-rollout" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <div id="rollout-summary" class="banner blue sm">Memuat status rollout…</div>
+      <p class="sm mut">4 agen inti sudah aktif nyata. 8 agen sisa <b>menunggu rollout nyata</b> per kelompok Q6. Status di panel ini hanya <b>label kesiapan</b>; mengubah status TIDAK mendaftarkan token dan TIDAK menghidupkan wait — aktivasi nyata tetap di gerbang terpisah (Indra + Arlo/R.A.V.E.N.).</p>
+      <div id="rollout-feedback" class="banner sm hidden"></div>
+      <div id="rollout-groups" class="mt"></div>
+      <div id="rollout-agents" class="mt"></div>
+      <div class="card mt">
+        <b class="sm">Ubah Status Kesiapan (Passkey + CSRF)</b>
+        <div class="row mt">
+          <select id="rollout-agent-select" aria-label="Pilih agen rollout" style="width:auto;flex:1"></select>
+          <select id="rollout-status-select" aria-label="Pilih status kesiapan" style="width:auto;flex:1">
+            <option value="belum">belum</option>
+            <option value="bayangan">bayangan</option>
+            <option value="aktif">aktif (kesiapan, bukan aktivasi)</option>
+            <option value="rollback">rollback</option>
+          </select>
+        </div>
+        <input id="rollout-reason" class="mt" placeholder="Alasan perubahan kesiapan…" aria-label="Alasan perubahan rollout">
+        <button id="btn-set-rollout" class="btn mt">Simpan Status Kesiapan</button>
+      </div>
+    </section>
+
+    <!-- Panel Warm-keeping (V2.6 readiness) -->
+    <section id="panel-warm" class="frame">
+      <div class="row">
+        <h2>Warm-keeping — Bawaan Mati</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-warm" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <div id="warm-summary" class="banner amber sm">Memuat status warm-keeping…</div>
+      <p class="sm mut">Q7 terkunci: <b>mati bawaan</b>. Rem <b>40 bangun/agen/hari WIB</b> tidak bisa dilonggarkan dari chat atau panel ini. Panel ini hanya sakelar kesiapan dan penghitung — <b>tidak membangunkan agen</b>.</p>
+      <div id="warm-feedback" class="banner sm hidden"></div>
+      <div class="row mt">
+        <button id="btn-warm-on" class="btn sm">Setel ON (Passkey)</button>
+        <button id="btn-warm-off" class="btn ghost sm">Setel OFF (Passkey)</button>
+      </div>
+      <div id="warm-counts" class="mt"></div>
+      <div id="warm-agents" class="mt"></div>
+    </section>
+
+    <!-- Panel Backup / Restore (V2.6) -->
+    <section id="panel-backup" class="frame">
+      <div class="row">
+        <h2>Backup / Restore State</h2>
+        <span class="grow"></span>
+        <button id="btn-export-backup" class="btn ghost sm">Ekspor Cadangan</button>
+      </div>
+      <p class="sm mut">Ekspor berisi draf, persetujuan, kalender, dan status kesiapan — <b>tanpa token/passkey/sesi/rahasia</b>. Setiap paket disertai hash SHA-256. Restore menolak hash yang salah dan mewajibkan konfirmasi.</p>
+      <div id="backup-feedback" class="banner sm hidden"></div>
+      <div id="backup-meta" class="row sm mut mt"></div>
+      <textarea id="backup-payload" rows="4" class="mono sm mt" placeholder="Payload cadangan (JSON) muncul di sini…" aria-label="Payload cadangan"></textarea>
+      <div class="row mt">
+        <input id="backup-sha" class="mono" placeholder="SHA-256 cadangan…" aria-label="Hash cadangan" style="width:auto;flex:1">
+        <button id="btn-copy-backup" class="btn ghost sm">Salin Payload</button>
+      </div>
+      <div class="card mt">
+        <b class="sm">Pulihkan dari Unggahan</b>
+        <input type="file" id="backup-file" accept=".json,application/json" class="mt" aria-label="Berkas cadangan">
+        <div class="row mt">
+          <input id="backup-file-sha" class="mono" placeholder="SHA-256 berkas (wajib)…" aria-label="Hash berkas cadangan" style="width:auto;flex:1">
+          <label class="sm"><input type="checkbox" id="backup-confirm" style="width:auto"> Saya paham draf/kalender akan diganti</label>
+        </div>
+        <button id="btn-restore-backup" class="btn danger mt">Restore (Passkey + CSRF)</button>
+      </div>
+    </section>
+
+    <!-- Panel Audit Hash-Chain Export (V2.6) -->
+    <section id="panel-audit-export" class="frame">
+      <div class="row">
+        <h2>Audit — Rantai Hash</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-audit-export" class="btn ghost sm">Muat Audit</button>
+      </div>
+      <p class="sm mut">Ekspor audit dengan verifikasi rantai SHA-256 di server. Rantai utuh ditandai hijau; ubahan satu event membuat verifikasi gagal dan ditampilkan jujur.</p>
+      <div id="audit-export-summary" class="banner sm hidden"></div>
+      <div id="audit-export-list" class="mt"></div>
     </section>
   </div>
 </section>
@@ -537,21 +625,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
           showLoginError(finishData.error ? finishData.error.message : 'Verifikasi passkey gagal');
         }
       } else {
-        let finishRes = await fetch('/api/v2/web/auth/passkey/finish', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            credential_id: "default-cred",
-            challenge: chalData.challenge,
-            signature: "virtual-sig"
-          })
-        });
-        let finishData = await finishRes.json();
-        if (finishData.ok) {
-          checkSession();
-        } else {
-          showLoginError('Passkey gagal: ' + (finishData.error ? finishData.error.message : 'tidak sah'));
-        }
+        showLoginError('Browser tidak mendukung Passkey. Gunakan TOTP cadangan atau browser modern.');
       }
     } catch(err) {
       showLoginError('Passkey error: ' + err.message);
@@ -595,6 +669,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       el('report-date').value = todayWIB();
     }
     loadDailyReport();
+    loadRollout();
+    loadWarmKeeping();
+    loadAuditExport();
     startSSE();
     if (!appInitialized) {
       appInitialized = true;
@@ -1558,6 +1635,355 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
   }
 
   el('btn-refresh-report').addEventListener('click', loadDailyReport);
+
+  // ---------- V2.6: Rollout readiness (label-only, never activates) ----------
+  let cachedRollout = null;
+
+  async function loadRollout() {
+    try {
+      let res = await fetch('/api/v2/web/rollout');
+      let data = await res.json();
+      if (data.ok && data.data) {
+        cachedRollout = data.data;
+        renderRollout(cachedRollout);
+      }
+    } catch(e) {}
+  }
+
+  function rolloutStatusText(as) {
+    if (as.core) {
+      return 'aktif nyata (inti) · label kesiapan: ' + as.status;
+    }
+    if (as.status === 'aktif') return 'aktif kesiapan — belum aktivasi nyata';
+    if (as.status === 'bayangan') return 'bayangan (kesiapan)';
+    if (as.status === 'rollback') return 'rollback (kesiapan)';
+    return 'belum rollout';
+  }
+
+  function renderRollout(d) {
+    let summary = el('rollout-summary');
+    summary.className = 'banner blue sm';
+    summary.textContent = 'Rollout jujur: ' + d.core_active + ' agen inti aktif nyata · ' +
+      d.pending_real_rollout + ' agen menunggu rollout nyata · ' + d.readiness_active +
+      ' status kesiapan "aktif". Bukan klaim 12 aktif.';
+
+    let groups = el('rollout-groups');
+    groups.innerHTML = '';
+    (d.q6_groups || []).forEach(g => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+      let b = document.createElement('b');
+      b.className = 'sm';
+      b.textContent = g.name;
+      card.appendChild(b);
+      let p = document.createElement('div');
+      p.className = 'sm mut mt';
+      p.textContent = 'Urutan Q6 terkunci: ' + (g.order || []).join(' → ');
+      card.appendChild(p);
+      groups.appendChild(card);
+    });
+
+    let host = el('rollout-agents');
+    host.innerHTML = '';
+    let table = document.createElement('table');
+    let thead = document.createElement('thead');
+    let hr = document.createElement('tr');
+    ['Agen', 'Peran', 'Kelompok', 'Status kesiapan', 'Aktif nyata', 'Diubah'].forEach(t => {
+      let th = document.createElement('th');
+      th.textContent = t;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    let tbody = document.createElement('tbody');
+    (d.agents || []).forEach(as => {
+      let tr = document.createElement('tr');
+      let cells = [
+        as.name + ' (' + as.agent_id + ')',
+        as.role,
+        as.core ? 'Inti' : (as.group_name || ('Kelompok ' + as.group)),
+        rolloutStatusText(as),
+        as.real_active ? 'ya (inti)' : 'tidak — menunggu rollout nyata',
+        as.updated_at ? fmtTime(as.updated_at) : '—'
+      ];
+      cells.forEach(v => {
+        let td = document.createElement('td');
+        td.textContent = String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    host.appendChild(table);
+
+    let sel = el('rollout-agent-select');
+    if (sel && sel.options.length !== (d.agents || []).length) {
+      sel.innerHTML = '';
+      (d.agents || []).forEach(as => {
+        let opt = document.createElement('option');
+        opt.value = as.agent_id;
+        opt.textContent = as.name + ' — ' + (as.core ? 'inti' : 'menunggu rollout');
+        sel.appendChild(opt);
+      });
+    }
+    if (sel) {
+      let current = (d.agents || []).find(as => as.agent_id === sel.value);
+      if (current) el('rollout-status-select').value = current.status;
+    }
+  }
+
+  el('btn-refresh-rollout').addEventListener('click', loadRollout);
+  el('rollout-agent-select').addEventListener('change', () => {
+    let as = (cachedRollout && cachedRollout.agents || []).find(a => a.agent_id === el('rollout-agent-select').value);
+    if (as) el('rollout-status-select').value = as.status;
+  });
+  el('btn-set-rollout').addEventListener('click', async () => {
+    let body = {
+      agent_id: el('rollout-agent-select').value,
+      status: el('rollout-status-select').value,
+      reason: el('rollout-reason').value.trim()
+    };
+    try {
+      let res = await fetch('/api/v2/web/rollout/status', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
+        body: JSON.stringify(body)
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('rollout-feedback', 'Status kesiapan disimpan. Token/wait nyata tidak diaktifkan.', 'green');
+        if (data.data) { cachedRollout = data.data; renderRollout(data.data); }
+      } else {
+        showBanner('rollout-feedback', data.error ? data.error.message : 'Gagal menyimpan status', 'red');
+      }
+    } catch(e) {
+      showBanner('rollout-feedback', 'Gagal menyimpan status kesiapan', 'red');
+    }
+  });
+
+  // ---------- V2.6: Warm-keeping readiness (default off, 40/day WIB) ----------
+  async function loadWarmKeeping() {
+    try {
+      let res = await fetch('/api/v2/web/warm-keeping');
+      let data = await res.json();
+      if (data.ok && data.data) renderWarmKeeping(data.data);
+    } catch(e) {}
+  }
+
+  function renderWarmKeeping(d) {
+    let s = el('warm-summary');
+    s.className = 'banner ' + (d.enabled ? 'amber' : 'blue') + ' sm';
+    s.textContent = (d.enabled ? 'ON — sakelar kesiapan menyala' : 'OFF — bawaan terkunci Q7') +
+      ' · rem ' + d.limit_per_agent_per_day + ' bangun/agen/hari (WIB) · tidak membangunkan agen.';
+
+    let counts = el('warm-counts');
+    counts.innerHTML = '';
+    let card = document.createElement('div');
+    card.className = 'card';
+    let lines = [
+      'Tanggal WIB: ' + d.date_wib,
+      'Total bangun hari ini: ' + d.total_wakes_today,
+      'Estimasi biaya: ' + d.estimated_cost_idr + ' IDR (tarif ' + d.cost_per_wake_idr + ' IDR/bangun)',
+      'Catatan biaya: ' + d.cost_note
+    ];
+    lines.forEach(t => {
+      let p = document.createElement('div');
+      p.className = 'sm mut';
+      p.textContent = t;
+      card.appendChild(p);
+    });
+    counts.appendChild(card);
+
+    let host = el('warm-agents');
+    host.innerHTML = '';
+    let table = document.createElement('table');
+    let thead = document.createElement('thead');
+    let hr = document.createElement('tr');
+    ['Agen', 'Bangun hari ini', 'Sisa kuota', 'Estimasi biaya IDR'].forEach(t => {
+      let th = document.createElement('th');
+      th.textContent = t;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    let tbody = document.createElement('tbody');
+    (d.agents || []).forEach(a => {
+      let tr = document.createElement('tr');
+      [a.name + ' (' + a.agent_id + ')', a.wakes_today + ' / ' + a.limit_per_day,
+        String(a.remaining), String(a.estimated_cost_idr)].forEach(v => {
+        let td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    host.appendChild(table);
+  }
+
+  async function setWarmKeeping(enabled) {
+    try {
+      let res = await fetch('/api/v2/web/warm-keeping', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
+        body: JSON.stringify({enabled: enabled, reason: 'dari panel warm-keeping'})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('warm-feedback', enabled ? 'Warm-keeping ON (kesiapan). Tidak ada agen dibangunkan.' : 'Warm-keeping OFF. Tidak ada agen dibangunkan.', 'green');
+        if (data.data) renderWarmKeeping(data.data);
+      } else {
+        showBanner('warm-feedback', data.error ? data.error.message : 'Gagal mengubah warm-keeping', 'red');
+      }
+    } catch(e) {
+      showBanner('warm-feedback', 'Gagal mengubah warm-keeping', 'red');
+    }
+  }
+
+  el('btn-refresh-warm').addEventListener('click', loadWarmKeeping);
+  el('btn-warm-on').addEventListener('click', () => setWarmKeeping(true));
+  el('btn-warm-off').addEventListener('click', () => setWarmKeeping(false));
+
+  // ---------- V2.6: Backup / restore ----------
+  async function exportBackup() {
+    try {
+      let res = await fetch('/api/v2/web/backup/export');
+      let data = await res.json();
+      if (!data.ok) {
+        showBanner('backup-feedback', data.error ? data.error.message : 'Gagal mengekspor cadangan', 'red');
+        return;
+      }
+      let d = data.data;
+      el('backup-payload').value = JSON.stringify(d.payload, null, 2);
+      el('backup-sha').value = d.sha256;
+      el('backup-file-sha').value = d.sha256;
+      el('backup-meta').textContent = 'Dibuat ' + fmtTime(d.created_at) + ' · draf=' +
+        (d.counts ? d.counts.task_drafts : 0) + ' · persetujuan=' +
+        (d.counts ? d.counts.approvals : 0) + ' · kalender=' +
+        (d.counts ? d.counts.calendar_events : 0) + ' · tanpa token/rahasia.';
+      showBanner('backup-feedback', 'Cadangan diekspor. Simpan payload dan hash SHA-256 bersama.', 'green');
+    } catch(e) {
+      showBanner('backup-feedback', 'Gagal mengekspor cadangan', 'red');
+    }
+  }
+
+  el('btn-export-backup').addEventListener('click', exportBackup);
+  el('btn-copy-backup').addEventListener('click', async () => {
+    let txt = el('backup-payload').value;
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showBanner('backup-feedback', 'Payload cadangan disalin.', 'blue');
+    } catch(e) {
+      el('backup-payload').select();
+      showBanner('backup-feedback', 'Salin manual: payload sudah dipilih.', 'amber');
+    }
+  });
+
+  el('btn-restore-backup').addEventListener('click', async () => {
+    if (!el('backup-confirm').checked) {
+      showBanner('backup-feedback', 'Centang konfirmasi sebelum restore.', 'red');
+      return;
+    }
+    let sha = (el('backup-file-sha').value || el('backup-sha').value).trim();
+    if (!sha) {
+      showBanner('backup-feedback', 'Hash SHA-256 wajib diisi.', 'red');
+      return;
+    }
+    let file = el('backup-file').files[0];
+    try {
+      let res;
+      if (file) {
+        let fd = new FormData();
+        fd.append('backup', file);
+        fd.append('sha256', sha);
+        fd.append('confirm', 'true');
+        res = await fetch('/api/v2/web/backup/restore', {
+          method: 'POST',
+          headers: {'X-AgentOps-CSRF': '1'},
+          body: fd
+        });
+      } else {
+        let payloadText = el('backup-payload').value.trim();
+        if (!payloadText) {
+          showBanner('backup-feedback', 'Pilih berkas atau tempel payload cadangan.', 'red');
+          return;
+        }
+        let parsed;
+        try { parsed = JSON.parse(payloadText); } catch(e) {
+          showBanner('backup-feedback', 'Payload bukan JSON yang sah.', 'red');
+          return;
+        }
+        res = await fetch('/api/v2/web/backup/restore', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
+          body: JSON.stringify({confirm: true, sha256: sha, backup: parsed})
+        });
+      }
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('backup-feedback', 'Restore berhasil. Draf/kalender dipulihkan setelah hash cocok.', 'green');
+        loadBoard();
+        loadCalendar();
+      } else {
+        showBanner('backup-feedback', data.error ? data.error.message : 'Restore ditolak', 'red');
+      }
+    } catch(e) {
+      showBanner('backup-feedback', 'Restore gagal', 'red');
+    }
+  });
+
+  // ---------- V2.6: Audit hash-chain export ----------
+  async function loadAuditExport() {
+    try {
+      let res = await fetch('/api/v2/web/audit/export');
+      let data = await res.json();
+      if (!data.ok || !data.data) return;
+      renderAuditExport(data.data);
+    } catch(e) {}
+  }
+
+  function renderAuditExport(d) {
+    let box = el('audit-export-summary');
+    box.classList.remove('hidden');
+    if (d.chain_verified) {
+      box.className = 'banner green sm';
+      box.textContent = 'Rantai hash UTUH · ' + d.count + ' event · head ' + (d.head_hash || '—').slice(0, 16) +
+        '… · ekspor SHA-256 ' + (d.export_sha256 || '—').slice(0, 16) + '…';
+    } else {
+      box.className = 'banner red sm';
+      box.textContent = 'Rantai hash GAGAL diverifikasi: ' + (d.chain_error || 'ubahan terdeteksi') +
+        '. Jangan anggap audit ini sah.';
+    }
+    let host = el('audit-export-list');
+    host.innerHTML = '';
+    let list = (d.events || []).slice().reverse().slice(0, 50);
+    let table = document.createElement('table');
+    let thead = document.createElement('thead');
+    let hr = document.createElement('tr');
+    ['Waktu', 'Aktor', 'Aksi', 'Target', 'Hash'].forEach(t => {
+      let th = document.createElement('th');
+      th.textContent = t;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    let tbody = document.createElement('tbody');
+    list.forEach(ev => {
+      let tr = document.createElement('tr');
+      [fmtTime(ev.created_at), (ev.actor_type || '') + ':' + (ev.actor_id || ''),
+        ev.action, ev.target, (ev.hash || '').slice(0, 16) + '…'].forEach(v => {
+        let td = document.createElement('td');
+        td.textContent = String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    host.appendChild(table);
+  }
+
+  el('btn-refresh-audit-export').addEventListener('click', loadAuditExport);
 
   // --- SSE Stabil (biarkan reconnect bawaan EventSource, jangan buat EventSource baru di onerror) ---
   function startSSE() {

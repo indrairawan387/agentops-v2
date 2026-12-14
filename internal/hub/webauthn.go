@@ -8,8 +8,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"math/big"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -51,10 +53,14 @@ func (h *Hub) initBootstrapLocked() {
 	if h.webBootstraps == nil {
 		h.webBootstraps = make(map[string]BootstrapRecord)
 	}
-	// Default bootstrap code for initial setup / testing: "bootstrap-v2-secret"
-	code := os.Getenv("AGENTOPS_WEB_BOOTSTRAP_CODE")
+	// Bootstrap is never a hardcoded production secret. Operators either set
+	// AGENTOPS_WEB_BOOTSTRAP_CODE or a random one-time code is generated and
+	// written to <data-dir>/bootstrap_code.txt with mode 0600.
+	code := strings.TrimSpace(h.cfg.BootstrapCode)
+	generated := false
 	if code == "" {
-		code = "bootstrap-v2-secret"
+		code = hex.EncodeToString(randomBytes(32))
+		generated = true
 	}
 	sum := sha256.Sum256([]byte(code))
 	h.webBootstraps[string(sum[:])] = BootstrapRecord{
@@ -62,6 +68,34 @@ func (h *Hub) initBootstrapLocked() {
 		ExpiresAt: time.Now().Add(15 * time.Minute),
 		Used:      false,
 	}
+	if generated {
+		path := h.writeBootstrapCodeFileLocked(code)
+		detail := "generated random bootstrap code"
+		if path != "" {
+			detail += " path=" + path
+		}
+		h.appendAuditLocked("hub", "bootstrap", "web.bootstrap.generated", "bootstrap", detail, time.Now().UTC())
+	}
+}
+
+// writeBootstrapCodeFileLocked persists a generated bootstrap code for the
+// operator without ever returning the value through an API.
+func (h *Hub) writeBootstrapCodeFileLocked(code string) string {
+	dir := strings.TrimSpace(h.cfg.DataDir)
+	if dir == "" && strings.TrimSpace(h.cfg.StateFile) != "" {
+		dir = filepath.Dir(h.cfg.StateFile)
+	}
+	if dir == "" {
+		return ""
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ""
+	}
+	path := filepath.Join(dir, "bootstrap_code.txt")
+	if err := os.WriteFile(path, []byte(code+"\n"), 0o600); err != nil {
+		return ""
+	}
+	return path
 }
 
 // Helper to verify or register passkey / bootstrap
@@ -265,10 +299,11 @@ type apiErrorImpl struct{ msg string }
 
 func (e *apiErrorImpl) Error() string { return e.msg }
 
-// TOTP RFC6238 verification
+// TOTP RFC6238 verification. A zero-length secret never verifies: the old
+// built-in fallback secret was a production backdoor and has been removed.
 func verifyTOTPCode(code string, secret []byte, t time.Time) bool {
 	if len(secret) == 0 {
-		secret = []byte("AGENTOPS_V2_DEFAULT_TOTP_SECRET_KEY")
+		return false
 	}
 	counter := t.Unix() / 30
 	// Check window of +/- 1 time step (30s)

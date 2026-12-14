@@ -613,11 +613,16 @@ func TestUIEmbed_V25PanelsAndSafeText(t *testing.T) {
 	}
 	htmlStr := string(raw)
 	for _, want := range []string{
-		"AGENTOPS V2.5",
+		"AGENTOPS V2.6",
 		"panel-files",
 		"panel-calendar",
 		"panel-search",
 		"panel-report",
+		"panel-rollout",
+		"panel-warm",
+		"panel-backup",
+		"panel-audit-export",
+		"4 agen inti sudah aktif nyata",
 		"file-preview",
 		"calendar-start",
 		"search-input",

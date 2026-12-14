@@ -116,6 +116,16 @@ type Config struct {
 	CalendarMaxEvents         int
 	TokenPepper               []byte
 	RemoteAddrSalt            []byte
+
+	// V2.6 readiness/hardening knobs. These do not activate agents by
+	// themselves; the rollout endpoint only records readiness labels.
+	MaxRequestBodyBytes    int
+	LoginRateLimitPerMin   int
+	LoginRateWindow        time.Duration
+	BootstrapCode          string
+	TOTPSecret             []byte
+	AllowTestAuth          bool
+	WarmKeepCostPerWakeIDR int64
 }
 
 func DefaultConfig() Config {
@@ -146,6 +156,9 @@ func DefaultConfig() Config {
 		FilePreviewMaxBytes:       256 * 1024,
 		SearchLimit:               20,
 		CalendarMaxEvents:         1000,
+		MaxRequestBodyBytes:       4 << 20, // 4 MiB for every write endpoint
+		LoginRateLimitPerMin:      20,
+		LoginRateWindow:           time.Minute,
 	}
 }
 
@@ -156,6 +169,10 @@ func TestConfig(dataDir string) Config {
 	cfg.DataDir = dataDir
 	cfg.TokenPepper = []byte("test-local-nonprod-pepper-only")
 	cfg.RemoteAddrSalt = []byte("test-local-nonprod-salt-only")
+	// Explicit opt-in for the legacy test-only auth shortcut. Production
+	// DefaultConfig leaves this false, so a virtual signature is never
+	// accepted outside tests.
+	cfg.AllowTestAuth = true
 	return cfg
 }
 

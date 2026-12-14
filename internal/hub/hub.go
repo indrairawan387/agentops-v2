@@ -52,35 +52,41 @@ type Hub struct {
 	cfg Config
 	mu  sync.Mutex
 
-	tokens            map[[32]byte]TokenCredential
-	agents            map[string]*Agent
-	threads           map[string]*Thread
-	messages          map[string]Message
-	messageOrder      []string
-	deliveries        map[string]*Delivery
-	deliveryOrder     []string
-	waiters           map[string]*waiter
-	waitSessions      map[string]WaitSession
-	sseSubs           map[uint64]*sseSubscriber
-	sessions          map[string]*WebSession
-	webRegistered     bool
-	webBootstraps     map[string]BootstrapRecord
-	webChallenges     map[string]ChallengeRecord
-	webPasskeys       map[string]PasskeyCredential
-	events            []Event
-	audits            []AuditEvent
-	shadowObs         []ShadowObservation
-	shadowObservedDlv map[string]map[string]bool
-	idempotency       map[string]idempotencyRecord
-	taskDrafts        map[string]*TaskDraft
-	approvals         map[string]*Approval
-	approvalOrder     []string
-	calendarEvents    map[string]*CalendarEvent
-	calendarOrder     []string
-	keepaliveUsage    map[string]map[string]int // agentID -> YYYY-MM-DD -> count
-	wakeWindow        map[string][]time.Time    // agentID -> wake timestamps (1h)
-	reconnectWindow   map[string][]time.Time    // agentID -> wait connect timestamps (1m)
-	replacedWindow    map[string][]time.Time    // agentID -> replaced timestamps (10m)
+	tokens               map[[32]byte]TokenCredential
+	agents               map[string]*Agent
+	threads              map[string]*Thread
+	messages             map[string]Message
+	messageOrder         []string
+	deliveries           map[string]*Delivery
+	deliveryOrder        []string
+	waiters              map[string]*waiter
+	waitSessions         map[string]WaitSession
+	sseSubs              map[uint64]*sseSubscriber
+	sessions             map[string]*WebSession
+	webRegistered        bool
+	webBootstraps        map[string]BootstrapRecord
+	webChallenges        map[string]ChallengeRecord
+	webPasskeys          map[string]PasskeyCredential
+	events               []Event
+	audits               []AuditEvent
+	shadowObs            []ShadowObservation
+	shadowObservedDlv    map[string]map[string]bool
+	idempotency          map[string]idempotencyRecord
+	taskDrafts           map[string]*TaskDraft
+	approvals            map[string]*Approval
+	approvalOrder        []string
+	calendarEvents       map[string]*CalendarEvent
+	calendarOrder        []string
+	rollout              map[string]*RolloutState
+	keepaliveUsage       map[string]map[string]int // agentID -> WIB YYYY-MM-DD -> count
+	warmKeepingEnabled   bool
+	warmKeepingChangedAt time.Time
+	warmKeepingChangedBy string
+	warmKeepingReason    string
+	loginAttempts        map[string][]time.Time // login endpoint|IP -> attempt timestamps
+	wakeWindow           map[string][]time.Time // agentID -> wake timestamps (1h)
+	reconnectWindow      map[string][]time.Time // agentID -> wait connect timestamps (1m)
+	replacedWindow       map[string][]time.Time // agentID -> replaced timestamps (10m)
 
 	activeGlobal     int
 	activeSSEGlobal  int
@@ -170,6 +176,15 @@ func NewHub(cfg Config) (*Hub, error) {
 	if cfg.CalendarMaxEvents <= 0 {
 		cfg.CalendarMaxEvents = 1000
 	}
+	if cfg.MaxRequestBodyBytes <= 0 {
+		cfg.MaxRequestBodyBytes = 4 << 20
+	}
+	if cfg.LoginRateLimitPerMin <= 0 {
+		cfg.LoginRateLimitPerMin = 20
+	}
+	if cfg.LoginRateWindow <= 0 {
+		cfg.LoginRateWindow = time.Minute
+	}
 	if cfg.MinCheckerVersion != "" {
 		if _, err := ParseSemver(cfg.MinCheckerVersion); err != nil {
 			return nil, fmt.Errorf("invalid MinCheckerVersion: %w", err)
@@ -198,7 +213,9 @@ func NewHub(cfg Config) (*Hub, error) {
 		taskDrafts:        make(map[string]*TaskDraft),
 		approvals:         make(map[string]*Approval),
 		calendarEvents:    make(map[string]*CalendarEvent),
+		rollout:           make(map[string]*RolloutState),
 		keepaliveUsage:    make(map[string]map[string]int),
+		loginAttempts:     make(map[string][]time.Time),
 		wakeWindow:        make(map[string][]time.Time),
 		reconnectWindow:   make(map[string][]time.Time),
 		replacedWindow:    make(map[string][]time.Time),
@@ -213,6 +230,7 @@ func NewHub(cfg Config) (*Hub, error) {
 		h.mu.Unlock()
 		return nil, err
 	}
+	h.ensureRolloutLocked()
 	h.mu.Unlock()
 
 	h.registerWebHandlers()
@@ -230,10 +248,30 @@ func NewHub(cfg Config) (*Hub, error) {
 	h.mux.HandleFunc("/api/v2/hub/admin/min-checker-version", h.handleMinCheckerVersion)
 	h.mux.HandleFunc("/api/v2/web/events/stream", h.handleSSE)
 
+	// V2.6 readiness: rollout registry, warm-keeping, backup/restore, audit export.
+	h.mux.HandleFunc("/api/v2/web/rollout", h.handleWebRollout)
+	h.mux.HandleFunc("/api/v2/web/rollout/status", h.handleWebRollout)
+	h.mux.HandleFunc("/api/v2/web/warm-keeping", h.handleWebWarmKeeping)
+	h.mux.HandleFunc("/api/v2/web/warm-keeping/status", h.handleWebWarmKeeping)
+	h.mux.HandleFunc("/api/v2/web/backup/export", h.handleWebBackupExport)
+	h.mux.HandleFunc("/api/v2/web/backup/restore", h.handleWebBackupRestore)
+	h.mux.HandleFunc("/api/v2/web/audit/export", h.handleWebAuditExport)
+
 	return h, nil
 }
 
 func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	h.applySecurityHeaders(w, r)
+	if isWriteMethod(r.Method) && r.Body != nil {
+		limit := int64(h.cfg.MaxRequestBodyBytes)
+		if limit > 0 {
+			if r.ContentLength > limit {
+				writeError(w, http.StatusRequestEntityTooLarge, "HUB_BODY_TOO_LARGE", "request body exceeds size limit")
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, limit)
+		}
+	}
 	h.mux.ServeHTTP(w, r)
 }
 
@@ -360,11 +398,22 @@ func (h *Hub) SetMinCheckerVersion(minVer, actorID, reason string) error {
 	return nil
 }
 
-// AllowKeepaliveWake enforces the 40 wakes/agent/day keepalive cap in hub state (kecil 3).
+// AllowKeepaliveWake enforces the 40 wakes/agent/day WIB keepalive cap. It is
+// the raw brake and deliberately does not wake anything; callers such as
+// TryWarmKeepWake still need the warm-keeping switch to be on.
 func (h *Hub) AllowKeepaliveWake(agentID string, now time.Time) (bool, int) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	day := now.UTC().Format("2006-01-02")
+	ok, used := h.allowKeepaliveWakeLocked(agentID, now)
+	if ok {
+		_ = h.saveStateLocked()
+	}
+	return ok, used
+}
+
+func (h *Hub) allowKeepaliveWakeLocked(agentID string, now time.Time) (bool, int) {
+	// The quota resets at midnight Asia/Jakarta (WIB), not UTC.
+	day := now.In(wibLocation).Format("2006-01-02")
 	perDay := h.keepaliveUsage[agentID]
 	if perDay == nil {
 		perDay = make(map[string]int)
@@ -373,11 +422,10 @@ func (h *Hub) AllowKeepaliveWake(agentID string, now time.Time) (bool, int) {
 	used := perDay[day]
 	if used >= h.cfg.KeepaliveDailyLimit {
 		h.appendAuditLocked("hub", "keepalive", "keepalive.limit_reached", agentID,
-			fmt.Sprintf("day=%s used=%d limit=%d", day, used, h.cfg.KeepaliveDailyLimit), now)
+			fmt.Sprintf("day_wib=%s used=%d limit=%d", day, used, h.cfg.KeepaliveDailyLimit), now)
 		return false, used
 	}
 	perDay[day] = used + 1
-	_ = h.saveStateLocked()
 	return true, used + 1
 }
 

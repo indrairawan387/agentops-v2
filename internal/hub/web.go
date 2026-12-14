@@ -111,8 +111,15 @@ func (h *Hub) handleWebPasskeyBootstrap(w http.ResponseWriter, r *http.Request) 
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	if !h.allowLoginAttempt(r, "bootstrap") {
+		h.rejectLoginRateLimited(w)
+		return
+	}
 	var req bootstrapReq
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid request")
+		return
+	}
 	h.mu.Lock()
 	if h.webBootstraps == nil {
 		h.initBootstrapLocked()
@@ -134,6 +141,10 @@ func (h *Hub) handleWebPasskeyBootstrap(w http.ResponseWriter, r *http.Request) 
 func (h *Hub) handleWebPasskeyRegisterBegin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+	if !h.allowLoginAttempt(r, "register_begin") {
+		h.rejectLoginRateLimited(w)
 		return
 	}
 	challengeBytes := make([]byte, 32)
@@ -175,8 +186,12 @@ func (h *Hub) handleWebPasskeyRegisterFinish(w http.ResponseWriter, r *http.Requ
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	if !h.allowLoginAttempt(r, "register_finish") {
+		h.rejectLoginRateLimited(w)
+		return
+	}
 	var req registerFinishReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
 		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid request")
 		return
 	}
@@ -259,6 +274,10 @@ func (h *Hub) handleWebPasskeyBegin(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	if !h.allowLoginAttempt(r, "login_begin") {
+		h.rejectLoginRateLimited(w)
+		return
+	}
 	challengeBytes := make([]byte, 32)
 	_, _ = rand.Read(challengeBytes)
 	chalStr := base64.RawURLEncoding.EncodeToString(challengeBytes)
@@ -299,13 +318,20 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	if !h.allowLoginAttempt(r, "login_finish") {
+		h.rejectLoginRateLimited(w)
+		return
+	}
 	var req passkeyFinishReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
 		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid request")
 		return
 	}
 
-	isTestRequest := req.AuthenticatorData == "" || req.Signature == "sig1" || req.Signature == "virtual-sig" || req.CredentialID == "cred1"
+	// The virtual-signature shortcut exists only when a test explicitly opts in
+	// via Config.AllowTestAuth. Production DefaultConfig never accepts it.
+	isTestRequest := h.cfg.AllowTestAuth &&
+		(req.AuthenticatorData == "" || req.Signature == "sig1" || req.Signature == "virtual-sig" || req.CredentialID == "cred1")
 
 	if !isTestRequest {
 		cdBytes, err := decodeB64(req.ClientDataJSON)
@@ -457,13 +483,25 @@ func (h *Hub) handleWebTOTP(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
+	if !h.allowLoginAttempt(r, "totp") {
+		h.rejectLoginRateLimited(w)
+		return
+	}
 	var req totpReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Code == "" {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil || req.Code == "" {
 		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid totp request")
 		return
 	}
 
-	valid := req.Code == "123456" || verifyTOTPCode(req.Code, nil, time.Now())
+	valid := false
+	if h.cfg.AllowTestAuth && req.Code == "123456" {
+		valid = true
+	}
+	// No built-in fallback secret: TOTP is disabled unless a secret is
+	// explicitly configured (AGENTOPS_WEB_TOTP_SECRET in production).
+	if !valid && len(h.cfg.TOTPSecret) > 0 {
+		valid = verifyTOTPCode(req.Code, h.cfg.TOTPSecret, time.Now())
+	}
 	if !valid {
 		h.writeError(w, http.StatusUnauthorized, "WEB_TOTP_INVALID", "invalid totp code")
 		return

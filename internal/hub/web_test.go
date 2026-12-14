@@ -12,9 +12,12 @@ import (
 	"time"
 )
 
+const testBootstrapCode = "test-bootstrap-code-nonprod"
+
 func setupWebTestHub(t *testing.T) (*Hub, *httptest.Server) {
 	t.Helper()
 	cfg := TestConfig(t.TempDir())
+	cfg.BootstrapCode = testBootstrapCode
 	h, err := NewHub(cfg)
 	if err != nil {
 		t.Fatalf("NewHub: %v", err)
@@ -105,7 +108,7 @@ func TestWebAuthn_RealAuthenticatorAndSecurityConstraints(t *testing.T) {
 
 	// 1. Test Bootstrap: valid code succeeds once, reuse is rejected.
 	respBs1, rawBs1 := doReq(t, client, http.MethodPost, srv.URL+"/api/v2/web/auth/passkey/bootstrap", "", map[string]string{
-		"bootstrap_code": "bootstrap-v2-secret",
+		"bootstrap_code": testBootstrapCode,
 	}, nil)
 	if respBs1.StatusCode != http.StatusOK {
 		t.Errorf("bootstrap failed: %d (%s)", respBs1.StatusCode, string(rawBs1))
@@ -113,7 +116,7 @@ func TestWebAuthn_RealAuthenticatorAndSecurityConstraints(t *testing.T) {
 
 	// Reuse bootstrap code should be rejected
 	respBs2, _ := doReq(t, client, http.MethodPost, srv.URL+"/api/v2/web/auth/passkey/bootstrap", "", map[string]string{
-		"bootstrap_code": "bootstrap-v2-secret",
+		"bootstrap_code": testBootstrapCode,
 	}, nil)
 	if respBs2.StatusCode != http.StatusUnauthorized {
 		t.Errorf("bootstrap reuse not rejected: status=%d", respBs2.StatusCode)
