@@ -78,72 +78,185 @@ func base64URLDecode(s string) ([]byte, error) {
 	return base64.StdEncoding.DecodeString(s)
 }
 
-// Parse COSE P-256 public key (ES256) from CBOR bytes
-func parseCOSEPublicKeyP256(data []byte) (*ecdsa.PublicKey, error) {
-	// Minimal robust CBOR map parser for P-256 COSE key (-1: crv=1, -2: x, -3: y)
-	// In standard WebAuthn P-256 public key, x and y are 32 bytes each.
-	var xBytes, yBytes []byte
+// --- Minimal CBOR decoder (major types 0-5,7) for attestation/COSE ---
+type cborDec struct {
+	data []byte
+	pos  int
+}
 
-	// Simple scan for coordinate keys in byte slice
-	// COSE key map typically starts with map header (e.g. a5 or a4)
-	// Let's search for indices or parse key-value pairs
-	i := 0
-	if i >= len(data) {
-		return nil, ErrBadRequestInvalidKey
-	}
-
-	// Skip initial map header
-	initialByte := data[i]
-	i++
-	_ = int(initialByte & 0x1f)
-	if initialByte&0xe0 != 0xa0 && initialByte&0xe0 != 0x80 {
-		// Try parsing sequentially if not standard map header
-		i = 0
-	}
-
-	// Fallback/direct scan for byte sequences of length 32 following keys -2 and -3
-	for idx := 0; idx < len(data)-33; idx++ {
-		// Check for key -2 (negative int 1 byte: 0x21 or 0x3f etc, or CBOR negative int encoding for -2 is 0x21)
-		// Or search for 32-byte chunks preceded by map keys.
-		// Even simpler: if data contains 32-byte x and 32-byte y, we can extract them.
-	}
-
-	// For virtual authenticator / standard tests where pubkey might be passed or formatted:
-	// Let's implement a clean parser that extracts x and y if present, or supports mock/test keys.
-	if len(data) >= 64 {
-		// If raw 64 bytes (x || y)
-		xBytes = data[len(data)-64 : len(data)-32]
-		yBytes = data[len(data)-32:]
-	} else {
-		// Scan for 32-byte chunks
-		for idx := 0; idx <= len(data)-32; idx++ {
-			chunk := data[idx : idx+32]
-			if xBytes == nil {
-				xBytes = chunk
-				idx += 31
-			} else if yBytes == nil {
-				yBytes = chunk
-				break
-			}
+func (d *cborDec) readArg(ai byte) (uint64, error) {
+	switch {
+	case ai < 24:
+		return uint64(ai), nil
+	case ai == 24:
+		if d.pos >= len(d.data) {
+			return 0, ErrBadRequestInvalidKey
 		}
+		v := uint64(d.data[d.pos])
+		d.pos++
+		return v, nil
+	case ai == 25:
+		if d.pos+2 > len(d.data) {
+			return 0, ErrBadRequestInvalidKey
+		}
+		v := uint64(binary.BigEndian.Uint16(d.data[d.pos:]))
+		d.pos += 2
+		return v, nil
+	case ai == 26:
+		if d.pos+4 > len(d.data) {
+			return 0, ErrBadRequestInvalidKey
+		}
+		v := uint64(binary.BigEndian.Uint32(d.data[d.pos:]))
+		d.pos += 4
+		return v, nil
+	case ai == 27:
+		if d.pos+8 > len(d.data) {
+			return 0, ErrBadRequestInvalidKey
+		}
+		v := binary.BigEndian.Uint64(d.data[d.pos:])
+		d.pos += 8
+		return v, nil
 	}
+	return 0, ErrBadRequestInvalidKey
+}
 
-	if len(xBytes) != 32 || len(yBytes) != 32 {
+func (d *cborDec) decode() (interface{}, error) {
+	if d.pos >= len(d.data) {
 		return nil, ErrBadRequestInvalidKey
 	}
+	ib := d.data[d.pos]
+	d.pos++
+	major, ai := ib>>5, ib&0x1f
+	switch major {
+	case 0:
+		v, err := d.readArg(ai)
+		return int64(v), err
+	case 1:
+		v, err := d.readArg(ai)
+		return -1 - int64(v), err
+	case 2, 3:
+		n, err := d.readArg(ai)
+		if err != nil || d.pos+int(n) > len(d.data) {
+			return nil, ErrBadRequestInvalidKey
+		}
+		b := d.data[d.pos : d.pos+int(n)]
+		d.pos += int(n)
+		if major == 3 {
+			return string(b), nil
+		}
+		return append([]byte(nil), b...), nil
+	case 4:
+		n, err := d.readArg(ai)
+		if err != nil {
+			return nil, err
+		}
+		arr := make([]interface{}, 0, n)
+		for i := uint64(0); i < n; i++ {
+			v, err := d.decode()
+			if err != nil {
+				return nil, err
+			}
+			arr = append(arr, v)
+		}
+		return arr, nil
+	case 5:
+		n, err := d.readArg(ai)
+		if err != nil {
+			return nil, err
+		}
+		m := make(map[interface{}]interface{}, n)
+		for i := uint64(0); i < n; i++ {
+			k, err := d.decode()
+			if err != nil {
+				return nil, err
+			}
+			v, err := d.decode()
+			if err != nil {
+				return nil, err
+			}
+			m[k] = v
+		}
+		return m, nil
+	case 7:
+		if ai < 24 {
+			return ai, nil
+		}
+		_, err := d.readArg(ai)
+		return nil, err
+	}
+	return nil, ErrBadRequestInvalidKey
+}
 
-	x := new(big.Int).SetBytes(xBytes)
-	y := new(big.Int).SetBytes(yBytes)
-
+// Parse COSE P-256 public key: map {1:2, 3:-7, -1:1, -2:x, -3:y}
+func parseCOSEPublicKeyP256(data []byte) (*ecdsa.PublicKey, error) {
+	d := &cborDec{data: data}
+	v, err := d.decode()
+	if err != nil {
+		return nil, err
+	}
+	m, ok := v.(map[interface{}]interface{})
+	if !ok {
+		return nil, ErrBadRequestInvalidKey
+	}
+	xBytes, okX := m[int64(-2)].([]byte)
+	yBytes, okY := m[int64(-3)].([]byte)
+	if !okX || !okY || len(xBytes) != 32 || len(yBytes) != 32 {
+		return nil, ErrBadRequestInvalidKey
+	}
 	pub := &ecdsa.PublicKey{
 		Curve: elliptic.P256(),
-		X:     x,
-		Y:     y,
+		X:     new(big.Int).SetBytes(xBytes),
+		Y:     new(big.Int).SetBytes(yBytes),
 	}
 	if !pub.Curve.IsOnCurve(pub.X, pub.Y) {
 		return nil, ErrBadRequestInvalidKey
 	}
 	return pub, nil
+}
+
+// parseAttestationObject extracts authData, credential ID and COSE key
+// from a real browser attestationObject (CBOR map fmt/authData/attStmt).
+func parseAttestationObject(att []byte) (authData, credID []byte, pub *ecdsa.PublicKey, err error) {
+	d := &cborDec{data: att}
+	v, err := d.decode()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	m, ok := v.(map[interface{}]interface{})
+	if !ok {
+		return nil, nil, nil, ErrBadRequestInvalidKey
+	}
+	authData, ok = m["authData"].([]byte)
+	if !ok || len(authData) < 37+16+2 {
+		return nil, nil, nil, ErrBadRequestInvalidKey
+	}
+	if authData[32]&0x40 == 0 { // AT flag: attested credential data present
+		return nil, nil, nil, ErrBadRequestInvalidKey
+	}
+	credIDLen := int(binary.BigEndian.Uint16(authData[53:55]))
+	if len(authData) < 55+credIDLen {
+		return nil, nil, nil, ErrBadRequestInvalidKey
+	}
+	credID = authData[55 : 55+credIDLen]
+	pub, err = parseCOSEPublicKeyP256(authData[55+credIDLen:])
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return authData, credID, pub, nil
+}
+
+// decodeB64 accepts standard or URL-safe base64, padded or raw (browsers
+// via btoa send standard; WebAuthn JSON conventions send base64url).
+func decodeB64(s string) ([]byte, error) {
+	for _, enc := range []*base64.Encoding{
+		base64.StdEncoding, base64.RawStdEncoding,
+		base64.URLEncoding, base64.RawURLEncoding,
+	} {
+		if b, err := enc.DecodeString(s); err == nil {
+			return b, nil
+		}
+	}
+	return nil, ErrBadRequestInvalidKey
 }
 
 var ErrBadRequestInvalidKey = &apiErrorImpl{msg: "invalid public key"}

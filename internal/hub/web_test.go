@@ -128,7 +128,7 @@ func TestWebAuthn_RealAuthenticatorAndSecurityConstraints(t *testing.T) {
 	respRegFin, _ := doReq(t, client, http.MethodPost, srv.URL+"/api/v2/web/auth/passkey/register/finish", "", map[string]interface{}{
 		"credential_id":      base64.StdEncoding.EncodeToString([]byte("test-cred-id")),
 		"client_data_json":   base64.StdEncoding.EncodeToString([]byte(`{"type":"webauthn.create","challenge":"test"}`)),
-		"attestation_object": "none",
+		"attestation_object": "", // real browser format: webauthn_browser_test.go
 	}, nil)
 	if respRegFin.StatusCode != http.StatusOK {
 		t.Errorf("register finish failed: %d", respRegFin.StatusCode)

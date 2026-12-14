@@ -2,14 +2,25 @@ package hub
 
 import (
 	"bufio"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"time"
 )
+
+type persistedPasskey struct {
+	CredentialID string    `json:"credential_id"`
+	X            string    `json:"x"`
+	Y            string    `json:"y"`
+	CreatedAt    time.Time `json:"created_at"`
+}
 
 type persistedState struct {
 	Agents         map[string]*Agent          `json:"agents"`
@@ -23,6 +34,7 @@ type persistedState struct {
 	Tokens         map[string]TokenCredential `json:"tokens"`
 	NextSeq        int64                      `json:"next_seq"`
 	NextID         uint64                     `json:"next_id"`
+	Passkeys       []persistedPasskey         `json:"passkeys,omitempty"`
 }
 
 func computeAuditHash(ev AuditEvent) string {
@@ -109,6 +121,18 @@ func (h *Hub) saveStateLocked() error {
 	for k, v := range h.tokens {
 		toks[hex.EncodeToString(k[:])] = v
 	}
+	var pks []persistedPasskey
+	for _, c := range h.webPasskeys {
+		if c.PublicKey == nil {
+			continue
+		}
+		pks = append(pks, persistedPasskey{
+			CredentialID: base64.StdEncoding.EncodeToString(c.CredentialID),
+			X:            base64.StdEncoding.EncodeToString(c.PublicKey.X.Bytes()),
+			Y:            base64.StdEncoding.EncodeToString(c.PublicKey.Y.Bytes()),
+			CreatedAt:    c.CreatedAt,
+		})
+	}
 	st := persistedState{
 		Agents:         h.agents,
 		Threads:        h.threads,
@@ -117,6 +141,7 @@ func (h *Hub) saveStateLocked() error {
 		Deliveries:     h.deliveries,
 		DeliveryOrder:  h.deliveryOrder,
 		WaitSessions:   h.waitSessions,
+		Passkeys:       pks,
 		KeepaliveUsage: h.keepaliveUsage,
 		Tokens:         toks,
 		NextSeq:        h.nextSeq,
@@ -210,6 +235,26 @@ func (h *Hub) loadFromDiskLocked() error {
 			var arr [32]byte
 			copy(arr[:], b)
 			h.tokens[arr] = cred
+		}
+	}
+	for _, pk := range st.Passkeys {
+		credID, err1 := base64.StdEncoding.DecodeString(pk.CredentialID)
+		xb, err2 := base64.StdEncoding.DecodeString(pk.X)
+		yb, err3 := base64.StdEncoding.DecodeString(pk.Y)
+		if err1 != nil || err2 != nil || err3 != nil {
+			continue
+		}
+		if h.webPasskeys == nil {
+			h.webPasskeys = make(map[string]PasskeyCredential)
+		}
+		h.webPasskeys[string(credID)] = PasskeyCredential{
+			CredentialID: credID,
+			PublicKey: &ecdsa.PublicKey{
+				Curve: elliptic.P256(),
+				X:     new(big.Int).SetBytes(xb),
+				Y:     new(big.Int).SetBytes(yb),
+			},
+			CreatedAt: pk.CreatedAt,
 		}
 	}
 	if st.NextSeq > h.nextSeq {

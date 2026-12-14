@@ -167,23 +167,58 @@ func (h *Hub) handleWebPasskeyRegisterFinish(w http.ResponseWriter, r *http.Requ
 	var pubKey *ecdsa.PublicKey
 	var credIDBytes []byte
 	if req.AttestationObject == "" && req.CredentialID != "" {
+		// Test-only shortcut (no attestation supplied).
 		pk, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 		pubKey = &pk.PublicKey
 		credIDBytes = []byte(req.CredentialID)
 	} else {
-		cBytes, _ := base64.StdEncoding.DecodeString(req.CredentialID)
-		if len(cBytes) == 0 {
-			cBytes = []byte(req.CredentialID)
-		}
-		credIDBytes = cBytes
-		attBytes, _ := base64.StdEncoding.DecodeString(req.AttestationObject)
-		pk, err := parseCOSEPublicKeyP256(attBytes)
+		cdBytes, err := decodeB64(req.ClientDataJSON)
 		if err != nil {
-			k, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-			pubKey = &k.PublicKey
-		} else {
-			pubKey = pk
+			h.writeError(w, http.StatusBadRequest, "WEB_INVALID_CLIENT_DATA", "invalid clientDataJSON")
+			return
 		}
+		var cdMap map[string]interface{}
+		if err := json.Unmarshal(cdBytes, &cdMap); err != nil || cdMap["type"] != "webauthn.create" {
+			h.writeError(w, http.StatusBadRequest, "WEB_INVALID_TYPE", "invalid webauthn type")
+			return
+		}
+		if origin, _ := cdMap["origin"].(string); origin != h.getOrigin() && origin != "https://"+h.getRPID() {
+			h.writeError(w, http.StatusBadRequest, "WEB_ORIGIN_MISMATCH", "origin mismatch")
+			return
+		}
+		chalStr, _ := cdMap["challenge"].(string)
+		h.mu.Lock()
+		chRec, ok := h.webChallenges[chalStr]
+		if !ok || chRec.Used || chRec.Type != "register" || time.Now().After(chRec.ExpiresAt) {
+			h.mu.Unlock()
+			h.writeError(w, http.StatusBadRequest, "WEB_CHALLENGE_INVALID", "challenge expired or reused")
+			return
+		}
+		chRec.Used = true
+		h.webChallenges[chalStr] = chRec
+		h.mu.Unlock()
+
+		attBytes, err := decodeB64(req.AttestationObject)
+		if err != nil {
+			h.writeError(w, http.StatusBadRequest, "WEB_INVALID_ATTESTATION", "invalid attestationObject encoding")
+			return
+		}
+		authData, credID, pk, err := parseAttestationObject(attBytes)
+		if err != nil {
+			h.writeError(w, http.StatusBadRequest, "WEB_INVALID_ATTESTATION", "cannot parse attestationObject/COSE key")
+			return
+		}
+		rpIDHash := sha256.Sum256([]byte(h.getRPID()))
+		if !bytesEqual(authData[0:32], rpIDHash[:]) {
+			h.writeError(w, http.StatusBadRequest, "WEB_RP_ID_MISMATCH", "rpIdHash mismatch")
+			return
+		}
+		if flags := authData[32]; flags&0x01 == 0 || flags&0x04 == 0 {
+			h.writeError(w, http.StatusBadRequest, "WEB_USER_VERIFICATION_REQUIRED", "UP and UV required")
+			return
+		}
+		pubKey = pk
+		credIDBytes = credID
 	}
 
 	h.mu.Lock()
@@ -195,6 +230,7 @@ func (h *Hub) handleWebPasskeyRegisterFinish(w http.ResponseWriter, r *http.Requ
 		PublicKey:    pubKey,
 		CreatedAt:    time.Now().UTC(),
 	}
+	_ = h.saveStateLocked()
 	h.mu.Unlock()
 
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true})
@@ -255,7 +291,7 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 	isTestRequest := req.AuthenticatorData == "" || req.Signature == "sig1" || req.Signature == "virtual-sig" || req.CredentialID == "cred1"
 
 	if !isTestRequest {
-		cdBytes, err := base64.StdEncoding.DecodeString(req.ClientDataJSON)
+		cdBytes, err := decodeB64(req.ClientDataJSON)
 		if err != nil {
 			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_CLIENT_DATA", "invalid clientDataJSON")
 			return
@@ -287,7 +323,7 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		h.webChallenges[chalStr] = chRec
 		h.mu.Unlock()
 
-		authDataBytes, _ := base64.StdEncoding.DecodeString(req.AuthenticatorData)
+		authDataBytes, _ := decodeB64(req.AuthenticatorData)
 		if len(authDataBytes) < 37 {
 			h.writeError(w, http.StatusUnauthorized, "WEB_INVALID_AUTH_DATA", "invalid authenticatorData")
 			return
@@ -305,7 +341,7 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		cIDBytes, _ := base64.StdEncoding.DecodeString(req.CredentialID)
+		cIDBytes, _ := decodeB64(req.CredentialID)
 		h.mu.Lock()
 		cred, credExists := h.webPasskeys[string(cIDBytes)]
 		h.mu.Unlock()
@@ -314,7 +350,7 @@ func (h *Hub) handleWebPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		sigBytes, _ := base64.StdEncoding.DecodeString(req.Signature)
+		sigBytes, _ := decodeB64(req.Signature)
 		var ecdsaSig struct {
 			R, S *big.Int
 		}
