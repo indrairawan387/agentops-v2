@@ -1,0 +1,338 @@
+package hub
+
+import (
+	"sync"
+	"time"
+)
+
+type PathMode string
+
+const (
+	ModePoll   PathMode = "poll"
+	ModeShadow PathMode = "shadow"
+	ModeWait   PathMode = "wait"
+)
+
+type PresenceState string
+
+const (
+	PresenceListening PresenceState = "listening"
+	PresenceWorking   PresenceState = "working"
+	PresenceIdle      PresenceState = "idle"
+	PresenceOffline   PresenceState = "offline"
+)
+
+type DeliveryState string
+
+const (
+	DeliveryQueued   DeliveryState = "queued"
+	DeliveryLeased   DeliveryState = "leased"
+	DeliveryReceived DeliveryState = "received"
+	DeliveryReplied  DeliveryState = "replied"
+	DeliveryFailed   DeliveryState = "failed"
+	DeliveryExpired  DeliveryState = "expired"
+)
+
+type MessageKind string
+
+const (
+	KindMessage      MessageKind = "message"
+	KindTask         MessageKind = "task"
+	KindChatCaptain  MessageKind = "chat_captain"
+	KindResult       MessageKind = "result"
+	KindVerification MessageKind = "verification"
+	KindAnnouncement MessageKind = "announcement"
+	KindSystem       MessageKind = "system"
+)
+
+type ThreadKind string
+
+const (
+	ThreadGroup   ThreadKind = "group"
+	ThreadDM      ThreadKind = "dm"
+	ThreadCaptain ThreadKind = "captain"
+	ThreadTask    ThreadKind = "task"
+	ThreadAudit   ThreadKind = "audit"
+)
+
+type TokenScope string
+
+const (
+	ScopeHubWait            TokenScope = "hub_wait"
+	ScopeAgent              TokenScope = "agent"
+	ScopeGatewayRead        TokenScope = "gateway_read"
+	ScopeGatewayCaptainSend TokenScope = "gateway_captain_send"
+	ScopeGatewayControl     TokenScope = "gateway_control"
+	ScopeSync               TokenScope = "sync"
+	ScopeBot                TokenScope = "bot"
+	ScopeAdmin              TokenScope = "admin"
+)
+
+const (
+	ErrUnauthenticated     = "HUB_UNAUTHENTICATED"
+	ErrForbiddenScope      = "HUB_FORBIDDEN_SCOPE"
+	ErrCheckerVersion      = "HUB_CHECKER_VERSION"
+	ErrWaitReplaced        = "HUB_WAIT_REPLACED"
+	ErrModePoll            = "HUB_MODE_POLL"
+	ErrLeaseExpired        = "HUB_LEASE_EXPIRED"
+	ErrIdempotencyConflict = "HUB_IDEMPOTENCY_CONFLICT"
+	ErrPaused              = "HUB_PAUSED"
+	ErrRateLimited         = "HUB_RATE_LIMITED"
+	ErrWaitCapacity        = "HUB_WAIT_CAPACITY"
+	ErrNotFound            = "HUB_NOT_FOUND"
+	ErrBadRequest          = "HUB_BAD_REQUEST"
+	ErrMethodNotAllowed    = "HUB_METHOD_NOT_ALLOWED"
+)
+
+type Config struct {
+	DefaultWaitTimeout        time.Duration
+	MinWaitTimeout            time.Duration
+	MaxWaitTimeout            time.Duration
+	LeaseDuration             time.Duration
+	MaxAttempts               int
+	HeartbeatIdleTTL          time.Duration
+	SSEHeartbeatPeriod        time.Duration
+	MaxGlobalConns            int
+	MaxWaitPerAgent           int
+	MaxConnsPerIP             int
+	MaxWaitReconnectPerMin    int
+	MaxSSEGlobal              int
+	MaxSSEPerSession          int
+	ReplaceExistingWait       bool
+	WaitReplacedWarnThreshold int
+	WaitReplacedWarnWindow    time.Duration
+	RetryAfterSeconds         int
+	TrustProxyHeaders         bool
+	EventRetention            int
+	KeepaliveDailyLimit       int
+	MinCheckerVersion         string
+	RequireVersionOnWait      bool
+	RequireIdempotencyKey     bool
+	DataDir                   string
+	TokenPepper               []byte
+	RemoteAddrSalt            []byte
+}
+
+func DefaultConfig() Config {
+	return Config{
+		DefaultWaitTimeout:        25 * time.Second,
+		MinWaitTimeout:            5 * time.Second,
+		MaxWaitTimeout:            30 * time.Second,
+		LeaseDuration:             5 * time.Minute,
+		MaxAttempts:               5,
+		HeartbeatIdleTTL:          90 * time.Second,
+		SSEHeartbeatPeriod:        15 * time.Second,
+		MaxGlobalConns:            48,
+		MaxWaitPerAgent:           1,
+		MaxConnsPerIP:             24,
+		MaxWaitReconnectPerMin:    30,
+		MaxSSEGlobal:              16,
+		MaxSSEPerSession:          3,
+		ReplaceExistingWait:       true,
+		WaitReplacedWarnThreshold: 5,
+		WaitReplacedWarnWindow:    10 * time.Minute,
+		RetryAfterSeconds:         2,
+		TrustProxyHeaders:         false,
+		EventRetention:            4096,
+		KeepaliveDailyLimit:       40,
+		MinCheckerVersion:         "2.1.0",
+		RequireVersionOnWait:      false,
+		RequireIdempotencyKey:     true,
+	}
+}
+
+// TestConfig returns a Config tuned for fast deterministic local tests (no prod secrets).
+func TestConfig(dataDir string) Config {
+	cfg := DefaultConfig()
+	cfg.MinWaitTimeout = 10 * time.Millisecond
+	cfg.DataDir = dataDir
+	cfg.TokenPepper = []byte("test-local-nonprod-pepper-only")
+	cfg.RemoteAddrSalt = []byte("test-local-nonprod-salt-only")
+	return cfg
+}
+
+type Agent struct {
+	ID                string        `json:"agent_id"`
+	Name              string        `json:"name"`
+	Role              string        `json:"role"`
+	PathMode          PathMode      `json:"path_mode"`
+	PathModeChangedBy string        `json:"path_mode_changed_by,omitempty"`
+	PathModeChangedAt time.Time     `json:"path_mode_changed_at,omitempty"`
+	PathModeReason    string        `json:"path_mode_reason,omitempty"`
+	Paused            bool          `json:"paused"`
+	Presence          PresenceState `json:"presence"`
+	LastHeartbeatAt   time.Time     `json:"last_heartbeat_at,omitempty"`
+	LastWaitAt        time.Time     `json:"last_wait_at,omitempty"`
+	LastChangedAt     time.Time     `json:"last_changed_at"`
+	CheckerVersion    string        `json:"checker_version,omitempty"`
+	CheckerBinaryHash string        `json:"checker_binary_hash,omitempty"`
+	WakeCount         int64         `json:"wake_count"`
+	ShadowCount       int64         `json:"shadow_count"`
+}
+
+type Thread struct {
+	ID            string          `json:"thread_id"`
+	Kind          ThreadKind      `json:"kind"`
+	Title         string          `json:"title"`
+	ProjectID     string          `json:"project_id,omitempty"`
+	TaskID        string          `json:"task_id,omitempty"`
+	Members       map[string]bool `json:"members"`
+	CreatedAt     time.Time       `json:"created_at"`
+	LastMessageAt time.Time       `json:"last_message_at"`
+}
+
+type Message struct {
+	ID               string    `json:"message_id"`
+	ThreadID         string    `json:"thread_id"`
+	SenderType       string    `json:"sender_type"`
+	SenderID         string    `json:"sender_id"`
+	Kind             string    `json:"kind"`
+	Body             string    `json:"body"`
+	Mentions         []string  `json:"mentions"`
+	TaskID           string    `json:"task_id,omitempty"`
+	TaskBlockHash    string    `json:"task_block_hash,omitempty"`
+	ReplyToMessageID string    `json:"reply_to_message_id,omitempty"`
+	HopCount         int       `json:"hop_count"`
+	IdempotencyKey   string    `json:"idempotency_key,omitempty"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+type Delivery struct {
+	ID             string        `json:"delivery_id"`
+	MessageID      string        `json:"message_id"`
+	ThreadID       string        `json:"thread_id"`
+	AgentID        string        `json:"agent_id"`
+	Kind           string        `json:"kind"`
+	State          DeliveryState `json:"state"`
+	AttemptCount   int           `json:"attempt_count"`
+	LeaseExpiresAt time.Time     `json:"lease_expires_at,omitempty"`
+	ReceivedAt     time.Time     `json:"received_at,omitempty"`
+	RepliedAt      time.Time     `json:"replied_at,omitempty"`
+	CreatedAt      time.Time     `json:"created_at"`
+	UpdatedAt      time.Time     `json:"updated_at"`
+}
+
+// WaitItem strictly contains IDs and lease expiry only — never message body.
+type WaitItem struct {
+	DeliveryID     string    `json:"delivery_id"`
+	MessageID      string    `json:"message_id"`
+	ThreadID       string    `json:"thread_id"`
+	Kind           string    `json:"kind"`
+	LeaseExpiresAt time.Time `json:"lease_expires_at"`
+}
+
+type ShadowObservation struct {
+	DeliveryID         string    `json:"delivery_id"`
+	MessageID          string    `json:"message_id"`
+	ThreadID           string    `json:"thread_id"`
+	Kind               string    `json:"kind"`
+	MessageCreatedAt   time.Time `json:"message_created_at"`
+	ObservedAt         time.Time `json:"observed_at"`
+	DetectionLatencyNs int64     `json:"detection_latency_ns"`
+}
+
+type WaitResponseData struct {
+	Items              []WaitItem          `json:"items"`
+	Shadow             bool                `json:"shadow,omitempty"`
+	WakeAgent          bool                `json:"wake_agent"`
+	ShadowObservations []ShadowObservation `json:"shadow_observations,omitempty"`
+	ServerTime         time.Time           `json:"server_time"`
+}
+
+type WaitSession struct {
+	AgentID           string    `json:"agent_id"`
+	ConnectedAt       time.Time `json:"connected_at"`
+	LastHeartbeatAt   time.Time `json:"last_heartbeat_at,omitempty"`
+	CheckerVersion    string    `json:"checker_version,omitempty"`
+	CheckerBinaryHash string    `json:"checker_binary_hash,omitempty"`
+	RemoteAddrHash    string    `json:"remote_addr_hash,omitempty"`
+}
+
+type Event struct {
+	Seq       int64     `json:"seq"`
+	Type      string    `json:"type"`
+	ThreadID  string    `json:"thread_id,omitempty"`
+	AgentID   string    `json:"agent_id,omitempty"`
+	Summary   string    `json:"summary"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type AuditEvent struct {
+	AuditID   string    `json:"audit_id"`
+	ActorType string    `json:"actor_type"`
+	ActorID   string    `json:"actor_id"`
+	Action    string    `json:"action"`
+	Target    string    `json:"target"`
+	Detail    string    `json:"detail"`
+	PrevHash  string    `json:"prev_hash"`
+	Hash      string    `json:"hash"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type APIError struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+type APIResponse struct {
+	OK    bool        `json:"ok"`
+	Data  interface{} `json:"data,omitempty"`
+	Error *APIError   `json:"error,omitempty"`
+}
+
+type TokenCredential struct {
+	CredentialID string     `json:"credential_id"`
+	TokenHash    [32]byte   `json:"token_hash"`
+	Scope        TokenScope `json:"scope"`
+	SubjectID    string     `json:"subject_id"`
+	CreatedAt    time.Time  `json:"created_at"`
+	RevokedAt    time.Time  `json:"revoked_at,omitempty"`
+}
+
+type idempotencyRecord struct {
+	RequestHash [32]byte
+	Message     Message
+	Deliveries  []Delivery
+}
+
+type waiter struct {
+	id         uint64
+	agentID    string
+	wakeCh     chan struct{}
+	closeCh    chan struct{}
+	closeCode  string
+	closeHTTP  int
+	closeMsg   string
+	closeOnce  sync.Once
+	registered time.Time
+	ownsSlot   bool
+}
+
+func (w *waiter) closeWith(status int, code, msg string) {
+	w.closeOnce.Do(func() {
+		w.closeHTTP = status
+		w.closeCode = code
+		w.closeMsg = msg
+		close(w.closeCh)
+	})
+}
+
+type sseSubscriber struct {
+	id        uint64
+	sessionID string
+	ch        chan Event
+}
+
+type Snapshot struct {
+	Deliveries         map[string]Delivery      `json:"deliveries"`
+	AgentWakeCounts    map[string]int64         `json:"agent_wake_counts"`
+	AgentShadowCounts  map[string]int64         `json:"agent_shadow_counts"`
+	AgentPresences     map[string]PresenceState `json:"agent_presences"`
+	AgentPathModes     map[string]PathMode      `json:"agent_path_modes"`
+	EventCount         int                      `json:"event_count"`
+	AuditCount         int                      `json:"audit_count"`
+	ShadowObservations int                      `json:"shadow_observations"`
+	ActiveGlobalConns  int                      `json:"active_global_conns"`
+	ActiveWaiters      int                      `json:"active_waiters"`
+	ActiveSSE          int                      `json:"active_sse"`
+}

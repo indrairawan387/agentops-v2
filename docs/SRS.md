@@ -132,3 +132,54 @@ hub → Telegram cermin. Kontrak rinci API-CONTRACT.md.
 
 Desain visual/Stitch (R.A.S.Y.A), kode build, perubahan project lama,
 produksi kantor, aplikasi native HP, multi-pengguna publik.
+
+## 8. Kebutuhan penutupan R.A.V.E.N. Tugas 10 (Tugas 13)
+
+- **FR-V2.22 (S1)** Wait dan SSE berjalan di luar mutex permintaan hub;
+  mutex hanya transaksi state singkat. Batas koneksi: wait global maks 48,
+  per agen 1 aktif + reconnect 30/menit, per IP maks 24; SSE global maks
+  16, per sesi maks 3. Penuh: wait baru `503 HUB_WAIT_CAPACITY` +
+  `Retry-After`, checker backoff, API non-wait tidak ikut ditolak. Proxy
+  jalur wait/stream timeout lebih dari 25 detik (wait minimal 35 detik,
+  stream idle minimal 120 detik + heartbeat SSE 15 detik); jalur lain
+  tetap ketat. Terbukti spike lokal Grey Tugas 39; teruji ulang saat deploy.
+- **FR-V2.23 (S2)** Mode `shadow` tidak mengubah state delivery, tidak
+  mengambil lease, tidak menaikkan attempt, tidak membangunkan; hanya
+  mencatat metrik kapan wait akan menjawab. Perubahan `path_mode` hanya
+  kredensial admin tercatat di laptop, bukan gateway/checker/agen, wajib
+  alasan, diaudit (aktor, mode lama→baru, alasan, waktu). Rollback per
+  agen memutus wait agen itu saja.
+- **FR-V2.24 (S3)** Subdomain v2 = RP ID passkey baru: bootstrap passkey v2
+  kode sekali pakai 15 menit dari laptop, passkey subdomain lama tidak
+  berlaku di v2. Cookie host-only per subdomain tanpa atribut Domain. Dua
+  pintu login hanya masa migrasi; login subdomain lama dimatikan dan
+  sesinya dicabut paling lambat 14 hari sesudah rollout penuh V2.6, kecuali
+  Indra memperpanjang tercatat.
+- **FR-V2.25 (S4)** Binary checker dari saluran rilis berversi project v2;
+  manifest SHA-256 bertanda tangan diverifikasi sebelum pasang/update,
+  gagal verifikasi = tidak dipasang. Heartbeat melaporkan versi + hash
+  binary; hub menolak versi di bawah minimum `403 HUB_CHECKER_VERSION`.
+  Token checker hanya file rahasia VM izin 0600 atau secret store VM,
+  tidak di argumen proses/log. Rollback ke binary versi sebelumnya teruji.
+- **FR-V2.26 (S5)** Kursor SSE `seq` bukan otorisasi: replay dan snapshot
+  resync hanya kejadian dalam hak sesi Indra yang sama; sesudah sesi
+  dicabut replay ditolak. Payload event ringkasan + ID saja, tanpa isi
+  pesan penuh. Endpoint presence hanya untuk sesi Indra lewat gateway,
+  bukan publik dan bukan token agen/checker.
+- **FR-V2.27 (S6)** Kind lengkap `message|task|chat_captain|result|
+  verification|announcement|system` dengan matriks kind × pengirim ×
+  jenis thread di API-CONTRACT Bab 7; `result` dari agen pelaksana,
+  `verification` hanya Arlo, kind terlarang `403 HUB_FORBIDDEN_SCOPE`
+  diaudit.
+- **FR-V2.28 (kecil 1–2)** Kejadian wait `replaced` diaudit; lebih dari
+  5 kali per agen dalam 10 menit memicu peringatan ke Kapten/Camisado.
+  `remote_addr_hash` memakai garam berotasi dan retensi maks 30 hari,
+  bukan sidik IP permanen.
+- **FR-V2.29 (kecil 3–4)** Rem jaga hangat 40 bangun/agen/hari ditegakkan
+  hub juga, bukan hanya aplikasi web; hitungan persisten di database dan
+  tahan restart; tidak ada jalur bangun jaga hangat lewat hub/checker yang
+  melewati rem. Panel thread maks 50 pesan per halaman kursor; markdown
+  dan tautan tidak dieksekusi, diuji di gerbang V2.3.
+- **NFR-V2.10 Spike V2.0 tercatat jujur**: latensi loopback lokal p50
+  1,31 ms/p95 3,73 ms (Grey Tugas 39, `38241ae`) bukan angka jaringan
+  nyata; target p95 <2 detik jaringan nyata tetap gerbang V2.1.

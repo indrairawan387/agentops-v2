@@ -1,0 +1,222 @@
+package hub
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+type persistedState struct {
+	Agents         map[string]*Agent          `json:"agents"`
+	Threads        map[string]*Thread         `json:"threads"`
+	Messages       map[string]Message         `json:"messages"`
+	MessageOrder   []string                   `json:"message_order"`
+	Deliveries     map[string]*Delivery       `json:"deliveries"`
+	DeliveryOrder  []string                   `json:"delivery_order"`
+	WaitSessions   map[string]WaitSession     `json:"wait_sessions"`
+	KeepaliveUsage map[string]map[string]int  `json:"keepalive_usage"`
+	Tokens         map[string]TokenCredential `json:"tokens"`
+	NextSeq        int64                      `json:"next_seq"`
+	NextID         uint64                     `json:"next_id"`
+}
+
+func computeAuditHash(ev AuditEvent) string {
+	payload := fmt.Sprintf("%s|%s|%s|%s|%s|%s|%s|%s",
+		ev.PrevHash,
+		ev.AuditID,
+		ev.ActorType,
+		ev.ActorID,
+		ev.Action,
+		ev.Target,
+		ev.Detail,
+		ev.CreatedAt.UTC().Format(time.RFC3339Nano),
+	)
+	sum := sha256.Sum256([]byte(payload))
+	return hex.EncodeToString(sum[:])
+}
+
+// VerifyAuditChain checks the SHA-256 hash chain integrity of all recorded audit events.
+func VerifyAuditChain(events []AuditEvent) error {
+	prev := "GENESIS"
+	for i, ev := range events {
+		if ev.PrevHash != prev {
+			return fmt.Errorf("audit event %d (%s): prev_hash mismatch: got %q want %q", i, ev.AuditID, ev.PrevHash, prev)
+		}
+		expected := computeAuditHash(ev)
+		if ev.Hash != expected {
+			return fmt.Errorf("audit event %d (%s): hash mismatch: got %q want %q", i, ev.AuditID, ev.Hash, expected)
+		}
+		prev = ev.Hash
+	}
+	return nil
+}
+
+func (h *Hub) appendAuditLocked(actorType, actorID, action, target, detail string, now time.Time) AuditEvent {
+	prev := "GENESIS"
+	if n := len(h.audits); n > 0 {
+		prev = h.audits[n-1].Hash
+	}
+	ev := AuditEvent{
+		AuditID:   h.nextUniqueID("aud"),
+		ActorType: actorType,
+		ActorID:   actorID,
+		Action:    action,
+		Target:    target,
+		Detail:    detail,
+		PrevHash:  prev,
+		CreatedAt: now.UTC(),
+	}
+	ev.Hash = computeAuditHash(ev)
+	h.audits = append(h.audits, ev)
+
+	if h.cfg.DataDir != "" {
+		_ = h.appendAuditFileLocked(ev)
+	}
+	return ev
+}
+
+func (h *Hub) appendAuditFileLocked(ev AuditEvent) error {
+	if err := os.MkdirAll(h.cfg.DataDir, 0o700); err != nil {
+		return err
+	}
+	p := filepath.Join(h.cfg.DataDir, "audit_events.jsonl")
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	b, err := json.Marshal(ev)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(append(b, '\n'))
+	return err
+}
+
+func (h *Hub) saveStateLocked() error {
+	if h.cfg.DataDir == "" {
+		return nil
+	}
+	if err := os.MkdirAll(h.cfg.DataDir, 0o700); err != nil {
+		return err
+	}
+	toks := make(map[string]TokenCredential, len(h.tokens))
+	for k, v := range h.tokens {
+		toks[hex.EncodeToString(k[:])] = v
+	}
+	st := persistedState{
+		Agents:         h.agents,
+		Threads:        h.threads,
+		Messages:       h.messages,
+		MessageOrder:   h.messageOrder,
+		Deliveries:     h.deliveries,
+		DeliveryOrder:  h.deliveryOrder,
+		WaitSessions:   h.waitSessions,
+		KeepaliveUsage: h.keepaliveUsage,
+		Tokens:         toks,
+		NextSeq:        h.nextSeq,
+		NextID:         h.nextID,
+	}
+	b, err := json.MarshalIndent(st, "", "  ")
+	if err != nil {
+		return err
+	}
+	target := filepath.Join(h.cfg.DataDir, "state.json")
+	tmp := target + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, target)
+}
+
+func (h *Hub) loadFromDiskLocked() error {
+	if h.cfg.DataDir == "" {
+		return nil
+	}
+	auditPath := filepath.Join(h.cfg.DataDir, "audit_events.jsonl")
+	if f, err := os.Open(auditPath); err == nil {
+		defer f.Close()
+		sc := bufio.NewScanner(f)
+		sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+		for sc.Scan() {
+			line := sc.Bytes()
+			if len(line) == 0 {
+				continue
+			}
+			var ev AuditEvent
+			if err := json.Unmarshal(line, &ev); err != nil {
+				return fmt.Errorf("corrupt audit_events.jsonl: %w", err)
+			}
+			h.audits = append(h.audits, ev)
+		}
+		if err := sc.Err(); err != nil {
+			return err
+		}
+		if err := VerifyAuditChain(h.audits); err != nil {
+			return err
+		}
+	}
+
+	statePath := filepath.Join(h.cfg.DataDir, "state.json")
+	raw, err := os.ReadFile(statePath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	var st persistedState
+	if err := json.Unmarshal(raw, &st); err != nil {
+		return fmt.Errorf("corrupt state.json: %w", err)
+	}
+	if st.Agents != nil {
+		h.agents = st.Agents
+		// On restart, nobody holds an active long-poll socket yet.
+		for _, ag := range h.agents {
+			if ag.Presence == PresenceListening {
+				ag.Presence = PresenceIdle
+			}
+		}
+	}
+	if st.Threads != nil {
+		h.threads = st.Threads
+	}
+	if st.Messages != nil {
+		h.messages = st.Messages
+	}
+	if st.MessageOrder != nil {
+		h.messageOrder = st.MessageOrder
+	}
+	if st.Deliveries != nil {
+		h.deliveries = st.Deliveries
+	}
+	if st.DeliveryOrder != nil {
+		h.deliveryOrder = st.DeliveryOrder
+	}
+	if st.WaitSessions != nil {
+		h.waitSessions = st.WaitSessions
+	}
+	if st.KeepaliveUsage != nil {
+		h.keepaliveUsage = st.KeepaliveUsage
+	}
+	for kHex, cred := range st.Tokens {
+		b, err := hex.DecodeString(kHex)
+		if err == nil && len(b) == 32 {
+			var arr [32]byte
+			copy(arr[:], b)
+			h.tokens[arr] = cred
+		}
+	}
+	if st.NextSeq > h.nextSeq {
+		h.nextSeq = st.NextSeq
+	}
+	if st.NextID > h.nextID {
+		h.nextID = st.NextID
+	}
+	return nil
+}

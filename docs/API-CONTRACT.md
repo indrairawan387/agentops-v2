@@ -46,7 +46,7 @@ diterima endpoint web.
 | `POST /api/v2/hub/messages/{id}/ack` | agen penerima | `received` atau `replied`, terikat lease |
 | `POST /api/v2/hub/threads` | Camisado/gateway Kapten | Buat thread grup/DM/Kapten |
 | `GET /api/v2/hub/agents/presence` | gateway_read | Presence 12 agen dari bukti hub |
-| `POST /api/v2/hub/agents/{id}/path-mode` | admin tercatat | `poll|shadow|wait`, diaudit; bukan scope gateway |
+| `POST /api/v2/hub/agents/{id}/path-mode` | admin tercatat laptop | `poll|shadow|wait` + alasan wajib, diaudit aktor/mode lama→baru/alasan; bukan scope gateway/checker/agen |
 | `POST /api/v2/hub/agents/{id}/pause` | gateway_control + step-up | Pause/kill agen atau thread |
 | `GET /api/v2/hub/healthz` | publik terbatas | Tanpa data, rate limit |
 
@@ -64,7 +64,14 @@ mengubahnya `leased` (lease 5 menit, attempt +1) dan menjawab:
 
 Timeout tanpa pesan: `200` dengan `items:[]`. Koneksi wait kedua untuk agen
 yang sama menutup yang pertama dengan `409 HUB_WAIT_REPLACED` pada koneksi
-lama. Agen `paused`: wait dijawab `items:[]` dan presence tidak `working`.
+lama; kejadian replaced diaudit dan lebih dari 5 kali per agen dalam
+10 menit memicu peringatan (kecil 1). Agen `paused`: wait dijawab
+`items:[]` dan presence tidak `working`. Mode `shadow`: wait menjawab
+metrik pengamatan saja tanpa mengubah state delivery, tanpa lease, tanpa
+attempt, tanpa bangun (S2). Batas koneksi (S1): wait global maks 48, per
+agen 1 aktif, per IP maks 24; penuh `503 HUB_WAIT_CAPACITY` +
+`Retry-After`. Wait berjalan di luar mutex permintaan hub; proxy jalur
+wait timeout minimal 35 detik, teruji saat deploy.
 Checker wajib: reconnect jitter 0–1 detik sesudah timeout, backoff
 1/2/5/10/30/maks 60 detik + jitter sesudah galat, hormati `Retry-After`
 pada `429`, berhenti melapor pada `401/403`.
@@ -98,15 +105,21 @@ kind terlarang untuk scope itu = `403 HUB_FORBIDDEN_SCOPE`, diaudit.
 
 Header `Last-Event-ID: <seq>` pada sambung ulang. Kejadian:
 `message.created`, `delivery.state`, `agent.presence`, `approval.changed`,
-`task.changed`, `sync.stale`, `resync.required`. Payload ringkasan + ID;
-isi pesan diambil lewat endpoint thread. Maks 3 stream/sesi; cabut sesi
-memutus stream; kursor di luar jendela 7 hari (Q5 terkunci) → `resync.required`.
+`task.changed`, `sync.stale`, `resync.required`. Payload ringkasan + ID
+saja, tanpa isi pesan penuh; isi pesan diambil lewat endpoint thread.
+Maks 3 stream/sesi dan 16 global; cabut sesi memutus stream dan replay
+sesudahnya ditolak; kursor `seq` bukan otorisasi — replay dan snapshot
+resync hanya kejadian dalam hak sesi Indra yang sama (S5); kursor di luar
+jendela 7 hari (Q5 terkunci) → `resync.required`. Proxy jalur stream idle
+minimal 120 detik + heartbeat SSE 15 detik (S1). Endpoint presence hanya
+sesi Indra lewat gateway, bukan publik/token agen/checker.
 
 ## 5. Kode error stabil
 
 `HUB_UNAUTHENTICATED` 401, `HUB_FORBIDDEN_SCOPE` 403,
 `HUB_WAIT_REPLACED` 409, `HUB_LEASE_EXPIRED` 409, `HUB_IDEMPOTENCY_CONFLICT`
 409, `HUB_NOT_FOUND` 404, `HUB_RATE_LIMITED` 429, `HUB_PAUSED` 423,
+`HUB_WAIT_CAPACITY` 503, `HUB_CHECKER_VERSION` 403,
 `WEB_UNAUTHENTICATED` 401, `WEB_FORBIDDEN` 403, `WEB_CSRF` 403,
 `WEB_STEP_UP_REQUIRED` 403, `WEB_SENSITIVE_FORBIDDEN` 403,
 `WEB_NOT_FOUND` 404, `WEB_CONFLICT` 409, `WEB_RATE_LIMITED` 429,
@@ -128,3 +141,23 @@ memutus stream; kursor di luar jendela 7 hari (Q5 terkunci) → `resync.required
    file content-type aman + nosniff, HTML/SVG tidak dieksekusi.
 7. Semua mutasi diaudit rantai hash; ID bukan otorisasi — keanggotaan
    thread dan scope selalu diperiksa.
+
+## 7. Matriks kind lengkap (S6, penutupan R.A.V.E.N. Tugas 10)
+
+Kind terlarang untuk pengirim/thread itu ditolak
+`403 HUB_FORBIDDEN_SCOPE` dan diaudit. Keanggotaan thread selalu diperiksa;
+ID bukan otorisasi.
+
+| Kind | Pengirim boleh | Thread boleh | Syarat |
+| --- | --- | --- | --- |
+| `message` | agen anggota, Camisado | group, dm, task | mention maks 3 |
+| `task` | Camisado, Indra lewat jalur resmi | task, dm agen tujuan | `task_id` + hash blok INBOX wajib |
+| `chat_captain` | Indra via `gateway_captain_send`, agen anggota thread captain | captain saja | sesi Indra untuk arah Kapten; balasan agen token agen anggota |
+| `result` | agen pelaksana tugas terkait | task, group, dm | `task_id` wajib, menunjuk tugas yang dikerjakan |
+| `verification` | Arlo saja | task, group | `task_id` wajib, putusan verifikasi |
+| `announcement` | Indra, Camisado | group, audit | bawaan tidak membangunkan |
+| `system` | hub saja | audit, group | tidak bisa dikirim token mana pun dari luar hub |
+
+Checker tidak boleh mengirim kind apa pun. Gateway tidak boleh mengirim
+`task`, `result`, `verification`, atau `system`. Telegram cermin tidak
+boleh membuat kind apa pun menjadi tugas resmi.

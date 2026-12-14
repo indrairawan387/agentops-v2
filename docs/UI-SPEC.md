@@ -89,3 +89,16 @@ Kebutuhan layar di atas, urutan prioritas panel thread + kartu presence,
 tata letak HP/desktop, keadaan UI Bab 5, dan batas jujur Bab 4. Gaya
 visual, token warna, tipografi, dan Stitch prompt pack adalah pekerjaan
 R.A.S.Y.A berikutnya, bukan dokumen ini.
+
+## 8. Penutupan R.A.V.E.N. Tugas 10 di layar (Tugas 13)
+
+- Panel thread maks 50 pesan per halaman kursor; markdown dan tautan tidak
+  dieksekusi, ditampilkan teks aman — diuji di gerbang V2.3 (kecil 4).
+- Layar login subdomain v2 menyatakan bootstrap passkey v2 bila belum
+  terdaftar di subdomain ini; sesi subdomain lama tidak dianggap login v2
+  (S3). Pengaturan menampilkan subdomain aktif dan status pintu login lama
+  selama masa migrasi.
+- Presence dan replay hanya untuk sesi Indra; sesudah sesi dicabut layar
+  tidak memutar ulang kejadian dan meminta login lagi (S5).
+- Kartu agen menampilkan jalur `poll/shadow/wait` dan versi checker dari
+  heartbeat, supaya mode dan binary lama terlihat Kapten (S2, S4).

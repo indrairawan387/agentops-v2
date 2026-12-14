@@ -88,15 +88,17 @@
 
 ## 5. Matriks Pembuktian (7 Poin Spike) & Cara Menjalankan Lokal
 
-| # | Kriteria Pembuktian | Test / Implementasi | Target / Ekspektasi | Hasil Eksekusi Sesi Ini |
-| --- | --- | --- | --- | --- |
-| 1 | 12 koneksi wait bersamaan + SSE tidak memblokir API lain | `Test12ConcurrentWaitsAndSSEDoNotBlockHealthzOrSend` | `healthz` & `POST /messages` `< 50ms` saat 12 wait + 2 SSE menggantung | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 2 | Wait di luar mutex permintaan (konkurensi + `-race`) | `TestWaitDoesNotHoldGlobalMutexUnderConcurrency` | 200 op paralel across 20 goroutine `< 1s` saat 12 wait 3s menggantung; 0 data race | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 3 | Batas koneksi global, per agen, per IP + pulih | `TestConnectionLimits_GlobalPerAgentPerIP_AndRecovery`, `TestWaitReplaceMode_409` | `503`/`429` + `Retry-After` saat penuh; `200` setelah koneksi lepas | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 4 | Latensi deteksi nyata (`>= 50` sampel, ukur p50/p95) | `TestDetectionLatency_AtLeast50Samples` (60 sampel) & `cmd/spike-cli` | p50 `< 1s`, p95 `< 2s` (NFR-V2.01); angka p50/p95 tercatat | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 5 | Nol bangun palsu (timeout bersih + heartbeat tidak bangun) | `TestZeroFalseWakeups_TimeoutAndHeartbeat` | `items: []`, `wake_agent: false`, `wake_count == 0` | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 6 | Shadow mode tidak ubah delivery/attempt & tidak bangun (S2) | `TestShadowMode_S2_NoLeaseNoAttemptNoWake` | `state=queued`, `attempt_count=0`, `wake_count=0`, poll tetap bisa lease | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
-| 7 | Rollback sakelar per agen (`pause` & `poll`), agen lain tetap jalan | `TestPerAgentRollbackAndPause_OtherAgentsUnaffected` | Wait agen dimatikan putus (`423`/`409`), agen lain `200`, nyala lagi pulih | *Belum dijalankan di sesi ini (izin `go` diblokir)* |
+> **Catatan sumber angka:** Angka pada kolom *Hasil Grey (38241ae, Loopback Lokal)* diambil dari catatan terverifikasi commit `38241ae` dan `docs/PRD.md` Bab 12 (Grey Tugas 39). Angka tersebut adalah **pengukuran loopback lokal**, bukan latensi jaringan nyata VPS ↔ VM. Untuk **kolom Hasil Verifikasi Arlo**, tidak ada angka verifikasi Arlo di dokumen repo saat ini sehingga dinyatakan **belum terisi**.
+
+| # | Kriteria Pembuktian | Test / Implementasi | Target / Ekspektasi | Hasil Grey (`38241ae`, Loopback Lokal) | Hasil Verifikasi Arlo |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 12 koneksi wait bersamaan + SSE tidak memblokir API lain | `Test12ConcurrentWaitsAndSSEDoNotBlockHealthzOrSend` | `healthz` & `POST /messages` `< 50ms` saat 12 wait + 2 SSE menggantung | Lulus: `healthz` maks `1,83 ms`, kirim pesan `2,88 ms` | **Belum terisi** |
+| 2 | Wait di luar mutex permintaan (konkurensi + `-race`) | `TestWaitDoesNotHoldGlobalMutexUnderConcurrency` | 200 op paralel across 20 goroutine `< 1s` saat 12 wait 3s menggantung; 0 data race | Lulus `-race`: 200 operasi konkurensi `78 ms`, 0 race | **Belum terisi** |
+| 3 | Batas koneksi global, per agen, per IP + pulih | `TestConnectionLimits_GlobalPerAgentPerIP_AndRecovery`, `TestWaitReplaceMode_409` | `503`/`429` + `Retry-After` saat penuh; `200` setelah koneksi lepas | Lulus: `503`/`429` + pulih setelah lepas; `409 HUB_WAIT_REPLACED` | **Belum terisi** |
+| 4 | Latensi deteksi (`>= 50` sampel, ukur p50/p95) | `TestDetectionLatency_AtLeast50Samples` (60 sampel) & `cmd/spike-cli` | p50 `< 1s`, p95 `< 2s` (NFR-V2.01; wajib diukur ulang di jaringan nyata V2.1) | Lulus loopback (60 sampel): `p50 1,31 ms`, `p95 3,73 ms`, `maks 6,39 ms` *(lokal, bukan jaringan nyata)* | **Belum terisi** |
+| 5 | Nol bangun palsu (timeout bersih + heartbeat tidak bangun) | `TestZeroFalseWakeups_TimeoutAndHeartbeat` | `items: []`, `wake_agent: false`, `wake_count == 0` | Lulus: nol bangun palsu pada timeout dan heartbeat | **Belum terisi** |
+| 6 | Shadow mode tidak ubah delivery/attempt & tidak bangun (S2) | `TestShadowMode_S2_NoLeaseNoAttemptNoWake` | `state=queued`, `attempt_count=0`, `wake_count=0`, poll tetap bisa lease | Lulus: tanpa lease/attempt/bangun, poll tetap lease normal | **Belum terisi** |
+| 7 | Rollback sakelar per agen (`pause` & `poll`), agen lain tetap jalan | `TestPerAgentRollbackAndPause_OtherAgentsUnaffected` | Wait agen dimatikan putus (`423`/`409`), agen lain `200`, nyala lagi pulih | Lulus: wait agen target putus bersih, agen lain tetap `200` | **Belum terisi** |
 
 ### Perintah Verifikasi Lokal (Jalankan di `projects/agentops-v2/`)
 
@@ -107,4 +109,4 @@ go test -v -race ./...
 go run ./cmd/spike-cli
 ```
 
-Setelah dijalankan, tempelkan output `p50`/`p95` dari `TestDetectionLatency_AtLeast50Samples` dan `cmd/spike-cli` ke tabel di atas sebagai angka gerbang V2.0 untuk review R.A.V.E.N. sebelum masuk fase V2.1.
+Lihat syarat deploy V2.1 dan kebijakan kunci penandatangan manifest checker di `docs/DEPLOY-V2-1.md`.

@@ -66,6 +66,24 @@ file INBOX/OUTBOX/STATUS = resmi                        |
    (Bab 6), bukan dari klaim agen.
 6. Sakelar per agen `poll|wait|shadow`: `shadow` mencatat kapan wait akan
    menjawab tanpa membangunkan, untuk bukti latensi sebelum pindah jalur.
+   Shadow tegas tidak mengubah state delivery, tidak mengambil lease, tidak
+   menaikkan attempt (S2, terbukti spike Grey Tugas 39). Perubahan mode
+   hanya kredensial admin tercatat di laptop — bukan gateway, checker,
+   atau agen — wajib alasan dan diaudit aktor/mode lama→baru/alasan/waktu;
+   rollback per agen memutus wait agen itu saja.
+7. Wait berjalan **di luar mutex permintaan hub** (S1): mutex hanya
+   transaksi state singkat saat mendaftarkan wait dan saat menjawab
+   delivery, tidak ditahan selama koneksi menggantung. Batas koneksi:
+   wait global maks 48, per agen 1 aktif + reconnect 30/menit, per IP maks
+   24; penuh berarti wait baru `503 HUB_WAIT_CAPACITY` + `Retry-After` dan
+   checker backoff, API non-wait tidak ikut ditolak. Spike lokal membuktikan
+   12 wait + SSE tidak memblokir API lain (healthz maks 1,83 ms).
+8. Timeout proxy khusus jalur wait/stream (S1): proxy existing 10 detik
+   akan memutus wait 25 detik, jadi jalur `/api/v2/hub/wait` wajib timeout
+   minimal 35 detik dan jalur stream idle minimal 120 detik dengan
+   heartbeat SSE 15 detik, teruji saat deploy; jalur lain tetap ketat.
+   Kejadian wait `replaced` diaudit, lebih dari 5 kali per agen dalam
+   10 menit memicu peringatan (kecil 1).
 
 Kenapa bukan WebSocket untuk checker: long-poll HTTP biasa melewati proxy
 dan TLS existing, satu arah cukup (hub → checker: "ada ID"), dan token
@@ -88,6 +106,10 @@ nol token dan tanpa poll CPU, persis pola referensi.
   `resync.required`, PWA mengambil snapshot lalu lanjut dari `seq` terbaru.
 - Replay hanya menampilkan ulang keadaan; tidak mengulang perintah,
   persetujuan, atau bangun agen.
+- Kursor `seq` bukan otorisasi (S5): replay dan snapshot resync hanya
+  kejadian dalam hak sesi Indra yang sama, sesudah sesi dicabut replay
+  ditolak, payload ringkasan + ID tanpa isi pesan penuh. SSE juga di luar
+  mutex permintaan, global maks 16 stream, per sesi maks 3.
 
 ## 6. Presence jujur
 
@@ -101,7 +123,9 @@ nol token dan tanpa poll CPU, persis pola referensi.
 Urutan nilai: `working` mengalahkan `listening` (agen bisa mendengarkan
 sambil bekerja); `offline` mengalahkan semua. Layar menampilkan label teks
 + "terakhir berubah HH:MM:SS WIB". Mengetik/menyusun hanya tampil bila agen
-benar-benar mengirim sinyal; tidak dikarang dari lease.
+benar-benar mengirim sinyal; tidak dikarang dari lease. Presence hanya
+untuk sesi Indra lewat gateway, bukan endpoint publik dan bukan token
+agen/checker (S5); pola aktivitas agen tidak dibuka ke pihak lain.
 
 ## 7. Keamanan
 
@@ -117,6 +141,13 @@ benar-benar mengirim sinyal; tidak dikarang dari lease.
   subdomain aplikasi; user verification wajib; TOTP maks 5 gagal/15 menit,
   kunci 30 menit, sesi TOTP terbatas; 10 kode pemulihan sekali pakai hash;
   rahasia TOTP terenkripsi kunci terpisah dari database.
+- Subdomain v2 berarti RP ID baru (S3): passkey subdomain lama tidak
+  berlaku di v2, bootstrap passkey v2 dari laptop wajib. Cookie host-only
+  per subdomain tanpa atribut Domain, sesi kedua subdomain tidak saling
+  berlaku. Dua pintu login hanya masa migrasi berbatas: login subdomain
+  lama dimatikan dan sesinya dicabut paling lambat 14 hari sesudah rollout
+  penuh V2.6, kecuali Indra memperpanjang tercatat; passkey lama dihapus
+  sesudahnya.
 - Sesi cookie host-only HttpOnly Secure SameSite=Lax, idle 12 jam, absolut
   7 hari, rotasi sesudah login/step-up; CSRF semua mutasi; CORS ditolak;
   CSP ketat; render pesan teks aman.
@@ -163,3 +194,24 @@ belasan menit di luar kendali (bukti pilot 13 Des 2026). Arsitektur ini
 tidak punya jalur bangun agen seketika dari luar, dan UI wajib menyatakan
 keadaan itu apa adanya. Jaga hangat hanya tugas aktif dengan rem
 40 bangun/agen/hari adalah satu-satunya pengecualian berbayar token.
+
+## 11. Distribusi binary checker dan rem jaga hangat (S4, kecil 3)
+
+- Saluran rilis: binary checker berversi dari project v2, dirilis bersama
+  manifest SHA-256 bertanda tangan kunci rilis yang dinyatakan di repo;
+  pemasang di VM memverifikasi signature + hash sebelum pasang/update,
+  gagal verifikasi berarti tidak dipasang dan versi lama tetap jalan.
+- Pembaruan bertahap: pilot 4 inti dulu, amati heartbeat, baru kelompok
+  berikutnya mengikuti urutan rollout Q6. Heartbeat melaporkan versi +
+  hash binary; hub menolak checker di bawah versi minimum dengan
+  `403 HUB_CHECKER_VERSION` dan mengauditnya.
+- Token checker hanya di file rahasia VM izin 0600 atau secret store VM;
+  tidak di argumen proses, log, INBOX/OUTBOX, atau chat. Binary palsu tanpa
+  token sah tetap tidak bisa wait atas nama agen.
+- Rollback binary: versi sebelumnya tersimpan di VM, kembali satu langkah
+  teruji di gerbang V2.1; rollback binary tidak mengubah token atau mode
+  jalur agen.
+- Rem jaga hangat 40 bangun/agen/hari ditegakkan hub juga, bukan hanya
+  aplikasi web; hitungan persisten di database hub dan tahan restart,
+  tidak ada jalur bangun jaga hangat lewat hub/checker yang melewati rem
+  (kecil 3).

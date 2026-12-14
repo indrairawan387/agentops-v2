@@ -28,7 +28,7 @@ perintah sinkron — semua + ULID. Tugas memakai `task_id` file laptop.
 Enum: jalur agen `poll|wait|shadow`; presence
 `listening|working|idle|offline`; delivery
 `queued|leased|received|replied|failed|expired`; kind pesan
-`message|task|chat_captain|announcement|system`; sesi
+`message|task|chat_captain|result|verification|announcement|system`; sesi
 `active|revoked|expired`; auth level `passkey|totp_limited|step_up`;
 kelas risiko `read|file_change|service_change|sensitive`; persetujuan
 `pending|approved|rejected|expired`.
@@ -73,9 +73,12 @@ baris `queued` tertua agen itu dan mengubahnya `leased` dalam satu transaksi.
 
 ### wait_sessions
 `agent_id` PK, `connected_at`, `last_heartbeat_at`, `checker_version`,
-`remote_addr_hash`. Satu baris per agen = satu wait aktif; koneksi baru
-menimpa baris dan menutup koneksi lama. Baris basi (>90 detik tanpa
-heartbeat dan tanpa koneksi) dibaca sebagai `offline`.
+`checker_binary_hash`, `remote_addr_hash`. Satu baris per agen = satu wait
+aktif; koneksi baru menimpa baris dan menutup koneksi lama. Baris basi
+(>90 detik tanpa heartbeat dan tanpa koneksi) dibaca sebagai `offline`.
+`remote_addr_hash` memakai garam berotasi, retensi maks 30 hari, bukan
+sidik IP permanen (kecil 2). Versi checker di bawah minimum ditolak hub
+(S4).
 
 ### agent_presence
 `agent_id` PK, `state`, `delivery_id` boleh kosong, `thread_id` boleh
@@ -166,3 +169,20 @@ Aditif dan bisa dibalik: tabel/kolom baru dulu, jalur `poll` tetap membaca
 skema yang sama, `path_mode` bawaan `poll` untuk semua agen. Agen berpindah
 ke `shadow` lalu `wait` satu per satu; rollback cukup mengubah `path_mode`.
 Penghapusan kolom/tabel lama hanya sesudah rollout penuh + keputusan Indra.
+
+## 8. Skema penutupan R.A.V.E.N. Tugas 10 (Tugas 13)
+
+- `messages.kind` lengkap: `message|task|chat_captain|result|verification|
+  announcement|system` (S6); matriks pengirim di API-CONTRACT Bab 7.
+- `agents` tambah `path_mode_changed_by`, `path_mode_changed_at`,
+  `path_mode_reason` untuk audit sakelar mode (S2); perubahan mode juga
+  masuk `audit_events`.
+- Mode `shadow` tidak menulis `deliveries` sama sekali; pengamatan shadow
+  hanya metrik terpisah `shadow_observations` (agen, message_id, waktu
+  akan-menjawab), retensi 30 hari, tidak memengaruhi lease/attempt (S2).
+- `wait_sessions` tambah `checker_binary_hash`; `remote_addr_hash` garam
+  berotasi retensi 30 hari (S4, kecil 2).
+- `event_log.payload_summary` daftar field tertutup: ID, jenis kejadian,
+  nama agen/thread, status; dilarang isi pesan penuh (S5).
+- `keepalive_usage` di database hub sebagai penegak rem 40/hari yang tahan
+  restart, bukan hanya hitungan aplikasi web (kecil 3).

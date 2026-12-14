@@ -271,3 +271,55 @@ presence, ADR), DATABASE-DESIGN.md (skema + event log), API-CONTRACT.md
 (kontrak `/api/v2`), UI-SPEC.md (kebutuhan layar bahan R.A.S.Y.A),
 ROADMAP.md (fase + gerbang), diagrams/ (erd, sequence, state, deployment,
 use-case — masing-masing folder berisi HTML + PNG, sumber Mermaid `.md`).
+
+## 12. Penutupan temuan R.A.V.E.N. Tugas 10 dan hasil spike V2.0 (Tugas 13)
+
+Vonis R.A.V.E.N.: boleh build V2.0 spike terbatas; V2.1 belum sebelum
+S1–S3 tertutup di dokumen dan terbukti di spike. Spike sudah jalan
+(Grey Tugas 39, branch `spike-v2-0-hub-wait` commit `38241ae`, hasil rinci
+`docs/SPIKE-V2-0-HASIL.md`): 12 wait + SSE menggantung tidak memblokir API
+lain (healthz maks 1,83 ms, kirim pesan 2,88 ms, 200 operasi konkurensi
+78 ms), latensi deteksi 60 sampel **loopback lokal** p50 1,31 ms, p95
+3,73 ms, maks 6,39 ms, nol bangun palsu, shadow tidak mengubah
+delivery/attempt dan tidak membangunkan, rollback per agen memutus wait
+agen itu saja, simulasi proxy 10 detik membuktikan jalur wait/stream butuh
+timeout proxy lebih dari 25 detik saat deploy. Angka latensi itu label
+**lokal, bukan jaringan nyata**; target deteksi p95 <2 detik di jaringan
+nyata tetap gerbang V2.1, bukan klaim dari spike.
+
+Penutupan S1–S6 dan temuan kecil di dokumen ini dan set v2:
+
+- **S1 mutex/proxy/batas koneksi**: wait dan SSE berjalan di luar mutex
+  permintaan hub; batas koneksi wait global/per agen/per IP dan perilaku
+  saat penuh dinyatakan; timeout proxy khusus jalur wait/stream lebih dari
+  25 detik wajib teruji saat deploy (Architecture Bab 4–5, API Bab 3.1,
+  SRS FR-V2.22).
+- **S2 shadow dan sakelar mode**: shadow tidak mengambil lease, tidak
+  menaikkan attempt, tidak mengubah state, tidak membangunkan; perubahan
+  `path_mode` hanya admin tercatat bukan gateway, wajib alasan, diaudit;
+  rollback per agen teruji di spike (Architecture Bab 4, API Bab 3,
+  SRS FR-V2.23).
+- **S3 passkey subdomain v2**: RP ID baru berarti bootstrap passkey v2 dari
+  laptop, passkey subdomain lama tidak berlaku; cookie host-only per
+  subdomain; dua pintu login hanya masa migrasi berbatas dan login
+  subdomain lama dimatikan sesudah pindah (Architecture Bab 7,
+  SRS FR-V2.24, ROADMAP V2.2/V2.6).
+- **S4 distribusi binary checker**: saluran rilis, verifikasi hash/signature
+  sebelum pasang/update, versi dilaporkan heartbeat dan versi lama bisa
+  ditolak hub, token hanya penyimpanan rahasia VM, rollback binary teruji
+  (Architecture Bab 11, SRS FR-V2.25).
+- **S5 SSE replay dan presence**: kursor bukan otorisasi, replay dan
+  snapshot hanya dalam hak sesi Indra, payload ringkasan tanpa isi pesan
+  penuh, presence hanya sesi Indra bukan publik (Architecture Bab 5–6,
+  API Bab 4.1, SRS FR-V2.26).
+- **S6 matriks kind**: enum menambah `result` dan `verification`; matriks
+  kind × pengirim × jenis thread lengkap termasuk `chat_captain`, kind
+  terlarang 403 diaudit (API Bab 7, DATABASE-DESIGN Bab 2/8, SRS FR-V2.27).
+- **Kecil 1–4**: wait `replaced` beruntun diaudit + peringatan; garam dan
+  retensi `remote_addr_hash` dinyatakan; rem jaga hangat ditegakkan hub dan
+  tahan restart; panel thread batas halaman + uji markdown/tautan tidak
+  dieksekusi (SRS FR-V2.28–FR-V2.29, UI-SPEC Bab 8).
+
+Gerbang berikut: tinjau ulang singkat R.A.V.E.N. atas penutupan ini sebelum
+V2.1; deploy jalur wait wajib membuktikan timeout proxy dan latensi
+jaringan nyata.
