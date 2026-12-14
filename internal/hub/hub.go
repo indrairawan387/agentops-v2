@@ -62,6 +62,8 @@ type Hub struct {
 	waiters           map[string]*waiter
 	waitSessions      map[string]WaitSession
 	sseSubs           map[uint64]*sseSubscriber
+	sessions          map[string]*WebSession
+	webRegistered     bool
 	events            []Event
 	audits            []AuditEvent
 	shadowObs         []ShadowObservation
@@ -173,6 +175,7 @@ func NewHub(cfg Config) (*Hub, error) {
 		waiters:           make(map[string]*waiter),
 		waitSessions:      make(map[string]WaitSession),
 		sseSubs:           make(map[uint64]*sseSubscriber),
+		sessions:          make(map[string]*WebSession),
 		shadowObservedDlv: make(map[string]map[string]bool),
 		idempotency:       make(map[string]idempotencyRecord),
 		keepaliveUsage:    make(map[string]map[string]int),
@@ -192,6 +195,7 @@ func NewHub(cfg Config) (*Hub, error) {
 	}
 	h.mu.Unlock()
 
+	h.registerWebHandlers()
 	h.mux.HandleFunc("/api/v2/hub/healthz", h.handleHealthz)
 	h.mux.HandleFunc("/api/v2/hub/wait", h.handleWait)
 	h.mux.HandleFunc("/api/v2/hub/heartbeat", h.handleHeartbeat)
