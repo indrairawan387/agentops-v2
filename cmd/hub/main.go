@@ -52,6 +52,12 @@ func main() {
 	if adminTok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_ADMIN_TOKEN")); adminTok != "" {
 		h.RegisterToken(adminTok, hub.ScopeAdmin, "admin")
 	}
+	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PIXEL_CHECKER_TOKEN")); tok != "" {
+		h.RegisterToken(tok, hub.ScopeHubWait, "pixel")
+	}
+	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_CAMISADO_AGENT_TOKEN")); tok != "" {
+		h.RegisterToken(tok, hub.ScopeAgent, "camisado")
+	}
 
 	srv := &http.Server{
 		Addr:              *listenAddr,
