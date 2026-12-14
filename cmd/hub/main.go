@@ -62,6 +62,18 @@ func main() {
 		h.RegisterToken(tok, hub.ScopeAgent, "camisado")
 	}
 
+	for _, a := range []string{"grey", "arlo", "camisado"} {
+		env := "AGENTOPS_HUB_" + strings.ToUpper(a) + "_CHECKER_TOKEN"
+		if tok := strings.TrimSpace(os.Getenv(env)); tok != "" {
+			h.RegisterToken(tok, hub.ScopeHubWait, a)
+		}
+	}
+	for _, a := range []string{"grey", "arlo"} {
+		env := "AGENTOPS_HUB_" + strings.ToUpper(a) + "_AGENT_TOKEN"
+		if tok := strings.TrimSpace(os.Getenv(env)); tok != "" {
+			h.RegisterToken(tok, hub.ScopeAgent, a)
+		}
+	}
 	srv := &http.Server{
 		Addr:              *listenAddr,
 		Handler:           h,
