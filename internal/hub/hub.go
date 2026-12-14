@@ -73,6 +73,8 @@ type Hub struct {
 	shadowObservedDlv map[string]map[string]bool
 	idempotency       map[string]idempotencyRecord
 	taskDrafts        map[string]*TaskDraft
+	approvals         map[string]*Approval
+	approvalOrder     []string
 	keepaliveUsage    map[string]map[string]int // agentID -> YYYY-MM-DD -> count
 	wakeWindow        map[string][]time.Time    // agentID -> wake timestamps (1h)
 	reconnectWindow   map[string][]time.Time    // agentID -> wait connect timestamps (1m)
@@ -183,6 +185,7 @@ func NewHub(cfg Config) (*Hub, error) {
 		shadowObservedDlv: make(map[string]map[string]bool),
 		idempotency:       make(map[string]idempotencyRecord),
 		taskDrafts:        make(map[string]*TaskDraft),
+		approvals:         make(map[string]*Approval),
 		keepaliveUsage:    make(map[string]map[string]int),
 		wakeWindow:        make(map[string][]time.Time),
 		reconnectWindow:   make(map[string][]time.Time),
@@ -1698,121 +1701,129 @@ func (h *Hub) handleAgentControl(w http.ResponseWriter, r *http.Request) {
 			h.rejectForbiddenAndAudit(w, cred, "path_mode.forbidden", agentID, "scope="+string(cred.Scope))
 			return
 		}
-		var req pathModeReq
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
-			return
-		}
-		if req.Mode != ModePoll && req.Mode != ModeShadow && req.Mode != ModeWait {
-			writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid path_mode")
-			return
-		}
-		reason := strings.TrimSpace(req.Reason)
-		if reason == "" {
-			writeError(w, http.StatusBadRequest, ErrBadRequest, "reason is required")
-			return
-		}
-
-		now := time.Now().UTC()
-		h.mu.Lock()
-		ag, exists := h.agents[agentID]
-		if !exists {
-			h.mu.Unlock()
-			writeError(w, http.StatusNotFound, ErrNotFound, "agent not found")
-			return
-		}
-		oldMode := ag.PathMode
-		ag.PathMode = req.Mode
-		ag.PathModeChangedBy = cred.SubjectID
-		ag.PathModeChangedAt = now
-		ag.PathModeReason = reason
-		ag.LastChangedAt = now
-
-		var toClose *waiter
-		if req.Mode == ModePoll {
-			if wt, ok := h.waiters[agentID]; ok {
-				toClose = wt
-				delete(h.waiters, agentID)
-			}
-			if ag.Presence == PresenceListening {
-				if !ag.LastHeartbeatAt.IsZero() && now.Sub(ag.LastHeartbeatAt) <= h.cfg.HeartbeatIdleTTL {
-					ag.Presence = PresenceIdle
-				} else {
-					ag.Presence = PresenceOffline
-				}
-			}
-		}
-
-		auditEv := h.appendAuditLocked("admin", cred.SubjectID, "agent.path_mode", agentID,
-			fmt.Sprintf("%s->%s reason=%s", oldMode, req.Mode, reason), now)
-		h.appendEventLocked("agent.path_mode", "", agentID, fmt.Sprintf("%s->%s", oldMode, req.Mode), now)
-		_ = h.saveStateLocked()
-		h.mu.Unlock()
-
-		if toClose != nil {
-			toClose.closeWith(http.StatusConflict, ErrModePoll, "rolled back to poll")
-		}
-		writeJSON(w, http.StatusOK, APIResponse{
-			OK: true,
-			Data: map[string]interface{}{
-				"agent_id":  agentID,
-				"old_mode":  oldMode,
-				"path_mode": req.Mode,
-				"reason":    reason,
-				"audit_id":  auditEv.AuditID,
-			},
-		})
+		h.executeAgentPathMode(w, r, "admin", cred.SubjectID, agentID)
 
 	case "pause":
 		if cred.Scope != ScopeAdmin && cred.Scope != ScopeGatewayControl {
 			h.rejectForbiddenAndAudit(w, cred, "pause.forbidden", agentID, "scope="+string(cred.Scope))
 			return
 		}
-		var req pauseReq
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
-			return
-		}
+		h.executeAgentPause(w, r, string(cred.Scope), cred.SubjectID, agentID)
 
-		now := time.Now().UTC()
-		h.mu.Lock()
-		ag, exists := h.agents[agentID]
-		if !exists {
-			h.mu.Unlock()
-			writeError(w, http.StatusNotFound, ErrNotFound, "agent not found")
-			return
+	default:
+		writeError(w, http.StatusNotFound, ErrNotFound, "unknown action")
+	}
+}
+
+func (h *Hub) executeAgentPathMode(w http.ResponseWriter, r *http.Request, actorType, actorID, agentID string) {
+	var req pathModeReq
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
+		return
+	}
+	if req.Mode != ModePoll && req.Mode != ModeShadow && req.Mode != ModeWait {
+		writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid path_mode")
+		return
+	}
+	reason := strings.TrimSpace(req.Reason)
+	if reason == "" {
+		writeError(w, http.StatusBadRequest, ErrBadRequest, "reason is required")
+		return
+	}
+
+	now := time.Now().UTC()
+	h.mu.Lock()
+	ag, exists := h.agents[agentID]
+	if !exists {
+		h.mu.Unlock()
+		writeError(w, http.StatusNotFound, ErrNotFound, "agent not found")
+		return
+	}
+	oldMode := ag.PathMode
+	ag.PathMode = req.Mode
+	ag.PathModeChangedBy = actorID
+	ag.PathModeChangedAt = now
+	ag.PathModeReason = reason
+	ag.LastChangedAt = now
+
+	var toClose *waiter
+	if req.Mode == ModePoll {
+		if wt, ok := h.waiters[agentID]; ok {
+			toClose = wt
+			delete(h.waiters, agentID)
 		}
-		ag.Paused = req.Paused
-		ag.LastChangedAt = now
-		var toClose *waiter
-		if req.Paused {
-			if wt, ok := h.waiters[agentID]; ok {
-				toClose = wt
-				delete(h.waiters, agentID)
-			}
+		if ag.Presence == PresenceListening {
 			if !ag.LastHeartbeatAt.IsZero() && now.Sub(ag.LastHeartbeatAt) <= h.cfg.HeartbeatIdleTTL {
 				ag.Presence = PresenceIdle
 			} else {
 				ag.Presence = PresenceOffline
 			}
 		}
-		h.appendAuditLocked(string(cred.Scope), cred.SubjectID, "agent.pause", agentID,
-			fmt.Sprintf("paused=%v reason=%s", req.Paused, strings.TrimSpace(req.Reason)), now)
-		h.appendEventLocked("agent.pause", "", agentID, fmt.Sprintf("paused=%v", req.Paused), now)
-		_ = h.saveStateLocked()
-		h.mu.Unlock()
-
-		if toClose != nil {
-			toClose.closeWith(http.StatusLocked, ErrPaused, "agent paused")
-		}
-		writeJSON(w, http.StatusOK, APIResponse{
-			OK:   true,
-			Data: map[string]interface{}{"agent_id": agentID, "paused": req.Paused},
-		})
-
-	default:
-		writeError(w, http.StatusNotFound, ErrNotFound, "unknown action")
 	}
+
+	auditEv := h.appendAuditLocked(actorType, actorID, "agent.path_mode", agentID,
+		fmt.Sprintf("%s->%s reason=%s", oldMode, req.Mode, reason), now)
+	h.appendEventLocked("agent.path_mode", "", agentID, fmt.Sprintf("%s->%s", oldMode, req.Mode), now)
+	_ = h.saveStateLocked()
+	h.mu.Unlock()
+
+	if toClose != nil {
+		toClose.closeWith(http.StatusConflict, ErrModePoll, "rolled back to poll")
+	}
+	writeJSON(w, http.StatusOK, APIResponse{
+		OK: true,
+		Data: map[string]interface{}{
+			"agent_id":  agentID,
+			"old_mode":  oldMode,
+			"path_mode": req.Mode,
+			"reason":    reason,
+			"audit_id":  auditEv.AuditID,
+		},
+	})
+}
+
+func (h *Hub) executeAgentPause(w http.ResponseWriter, r *http.Request, actorType, actorID, agentID string) {
+	var req pauseReq
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
+		return
+	}
+
+	now := time.Now().UTC()
+	h.mu.Lock()
+	ag, exists := h.agents[agentID]
+	if !exists {
+		h.mu.Unlock()
+		writeError(w, http.StatusNotFound, ErrNotFound, "agent not found")
+		return
+	}
+	ag.Paused = req.Paused
+	ag.LastChangedAt = now
+	var toClose *waiter
+	if req.Paused {
+		if wt, ok := h.waiters[agentID]; ok {
+			toClose = wt
+			delete(h.waiters, agentID)
+		}
+		if !ag.LastHeartbeatAt.IsZero() && now.Sub(ag.LastHeartbeatAt) <= h.cfg.HeartbeatIdleTTL {
+			ag.Presence = PresenceIdle
+		} else {
+			ag.Presence = PresenceOffline
+		}
+	}
+	h.appendAuditLocked(actorType, actorID, "agent.pause", agentID,
+		fmt.Sprintf("paused=%v reason=%s", req.Paused, strings.TrimSpace(req.Reason)), now)
+	h.appendEventLocked("agent.pause", "", agentID, fmt.Sprintf("paused=%v", req.Paused), now)
+	_ = h.saveStateLocked()
+	h.mu.Unlock()
+
+	if toClose != nil {
+		toClose.closeWith(http.StatusLocked, ErrPaused, "agent paused")
+	}
+	writeJSON(w, http.StatusOK, APIResponse{
+		OK:   true,
+		Data: map[string]interface{}{"agent_id": agentID, "paused": req.Paused},
+	})
 }
 
 func (h *Hub) handleAudit(w http.ResponseWriter, r *http.Request) {

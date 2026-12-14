@@ -32,6 +32,9 @@ type persistedState struct {
 	WaitSessions   map[string]WaitSession     `json:"wait_sessions"`
 	KeepaliveUsage map[string]map[string]int  `json:"keepalive_usage"`
 	Tokens         map[string]TokenCredential `json:"tokens"`
+	TaskDrafts     map[string]*TaskDraft      `json:"task_drafts,omitempty"`
+	Approvals      map[string]*Approval       `json:"approvals,omitempty"`
+	ApprovalOrder  []string                   `json:"approval_order,omitempty"`
 	NextSeq        int64                      `json:"next_seq"`
 	NextID         uint64                     `json:"next_id"`
 	Passkeys       []persistedPasskey         `json:"passkeys,omitempty"`
@@ -144,6 +147,9 @@ func (h *Hub) saveStateLocked() error {
 		Passkeys:       pks,
 		KeepaliveUsage: h.keepaliveUsage,
 		Tokens:         toks,
+		TaskDrafts:     h.taskDrafts,
+		Approvals:      h.approvals,
+		ApprovalOrder:  h.approvalOrder,
 		NextSeq:        h.nextSeq,
 		NextID:         h.nextID,
 	}
@@ -228,6 +234,15 @@ func (h *Hub) loadFromDiskLocked() error {
 	}
 	if st.KeepaliveUsage != nil {
 		h.keepaliveUsage = st.KeepaliveUsage
+	}
+	if st.TaskDrafts != nil {
+		h.taskDrafts = st.TaskDrafts
+	}
+	if st.Approvals != nil {
+		h.approvals = st.Approvals
+	}
+	if st.ApprovalOrder != nil {
+		h.approvalOrder = st.ApprovalOrder
 	}
 	for kHex, cred := range st.Tokens {
 		b, err := hex.DecodeString(kHex)

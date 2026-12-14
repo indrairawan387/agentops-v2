@@ -8,40 +8,50 @@
 :root{--bg:#050B14;--bg2:#070F1B;--panel:#0A1524;--panel2:#0D1A2C;--panel3:#0F2036;--border:#17304A;--border2:#1E3D5C;--text:#E6F0F8;--mut:#8BA3BA;--dim:#5C748C;--cyan:#19D3E6;--cyand:#0B3542;--green:#2FE07F;--amber:#FFB224;--red:#FF5D6C;--violet:#A78BFA;--blue:#4DA3FF;--pink:#FF7AC6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;background-image:linear-gradient(#0a152433 1px,transparent 1px),linear-gradient(90deg,#0a152433 1px,transparent 1px);background-size:44px 44px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}.dim{color:var(--dim)}.sm{font-size:12.5px}.mt{margin-top:8px}.grow{flex:1}
-header.top{padding:20px 28px 8px;display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 4px}p{margin:6px 0}
+header.top{padding:20px 28px 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:0 0 6px}p{margin:6px 0}
 .tag{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.08em}
 .screen{margin:16px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px}
 .frame{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
 .cols{display:grid;grid-template-columns:238px 1fr 320px;gap:14px}@media(max-width:1100px){.cols{grid-template-columns:1fr}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.v24-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-top:16px}@media(max-width:900px){.v24-grid{grid-template-columns:1fr}}
 .card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.card.draft{border-style:dashed}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.line{padding:8px 0;border-bottom:1px solid var(--border)}
 .ava{width:36px;height:36px;border:1.5px solid;border-radius:9px;display:grid;place-items:center;font-weight:800;background:var(--panel3)}.ava.sm2{width:28px;height:28px;font-size:13px}
 .badge{display:inline-flex;gap:6px;align-items:center;border:1px solid;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
 .badge i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .cyan{color:var(--cyan);border-color:var(--cyan)}.green{color:var(--green);border-color:var(--green)}.amber{color:var(--amber);border-color:var(--amber)}.red{color:var(--red);border-color:var(--red)}.blue{color:var(--blue);border-color:var(--blue)}.violet{color:var(--violet);border-color:var(--violet)}.pink{color:var(--pink);border-color:var(--pink)}
-.chip{border:1px solid var(--border2);border-radius:999px;padding:1px 9px;font-size:12px}
+.chip{border:1px solid var(--border2);border-radius:999px;padding:1px 9px;font-size:12px;display:inline-block}
 .mention{background:var(--cyand);color:var(--cyan);border-radius:6px;padding:0 6px;font-weight:700}
 .msg{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin:10px 0}
 .msg.kapten{border-left:3px solid var(--amber)}
 .thread{border:1.5px solid var(--cyan);border-radius:10px;padding:14px;background:#081426}
 .btn{background:var(--cyan);color:#04222b;border:0;border-radius:8px;padding:11px 18px;font-weight:800;cursor:pointer;min-height:44px}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2)}.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
-input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:12px;font:inherit}
-.banner{border-radius:8px;padding:11px 14px;margin:10px 0;border:1px solid}.banner.amber{background:#2a1e05}.banner.red{background:#2a0d12}.banner.blue{background:#0a1e33}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px}
+.btn.on{background:var(--cyand);color:var(--cyan);border:1px solid var(--cyan)}
+input,textarea,select{width:100%;background:var(--panel3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit}
+.banner{border-radius:8px;padding:11px 14px;margin:10px 0;border:1px solid}.banner.amber{background:#2a1e05;border-color:var(--amber)}.banner.red{background:#2a0d12;border-color:var(--red)}.banner.blue{background:#0a1e33;border-color:var(--blue)}.banner.green{background:#082618;border-color:var(--green)}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--mut);border:0;padding:6px 11px;font-size:12.5px;cursor:pointer;min-height:34px}
+.seg button.on{background:var(--cyand);color:var(--cyan);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 .hidden{display:none!important}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div><span class="tag">AGENTOPS V2.2</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
+  <div><span class="tag">AGENTOPS V2.4</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
   <div id="auth-status" class="sm mut">Memeriksa sesi…</div>
 </header>
 
 <!-- LOGIN VIEW (V-01) -->
 <section id="view-login" class="screen" style="max-width:440px;margin:40px auto;text-align:center">
   <h2>AgentOps v2 — Masuk Kapten</h2>
-  <p class="mut">Wadah Kapten 12 agen · subdomain v2</p>
+  <p class="mut">Wadah Kapten · subdomain v2</p>
   <div class="frame" style="text-align:left">
     <div id="login-error" class="banner red sm hidden"></div>
     <div id="passkey-login-box">
@@ -63,26 +73,33 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
   </div>
 </section>
 
-<!-- MAIN APP VIEW (V-02, V-04) -->
+<!-- MAIN APP VIEW (V-02, V-04, V-05, V-06, V-07, V-12) -->
 <section id="view-app" class="screen hidden">
   <div class="row">
     <b>#umum — Chat Kapten</b>
     <span class="chip cyan" id="sse-status">● Live · SSE</span>
     <span class="chip">Sesi: <span id="lbl-user-auth" class="mono">passkey</span></span>
+    <a href="#panel-board" class="chip" style="color:var(--cyan);text-decoration:none">Papan</a>
+    <a href="#panel-inbox" class="chip" style="color:var(--cyan);text-decoration:none">Inbox Agen</a>
+    <a href="#panel-approvals" class="chip" style="color:var(--cyan);text-decoration:none">Persetujuan</a>
+    <a href="#panel-settings" class="chip" style="color:var(--cyan);text-decoration:none">Pengaturan</a>
     <span class="grow"></span>
-    <button id="btn-logout" class="btn ghost sm" style="padding:6px 12px;min-height:32px">Keluar (Cabut)</button>
+    <button id="btn-logout" class="btn ghost sm">Keluar (Cabut)</button>
   </div>
+
+  <div id="sse-banner" class="banner amber hidden mt">Keadaan putus: <b>Menyambung ulang dengan Last-Event-ID…</b></div>
+
   <div class="cols mt">
     <!-- Channel / Agent Sidebar -->
     <aside class="card">
       <b class="sm">CHANNEL</b>
-      <div class="line"><b id="sidebar-current-channel">#umum Kapten</b></div>
+      <div class="line"><b id="sidebar-current-channel">#Kapten</b></div>
       <div class="row mt" style="gap:6px;flex-wrap:wrap">
-        <button class="btn ghost sm channel-btn" data-channel="kapten" style="padding:6px 10px;min-height:30px">Kapten</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:arlo" style="padding:6px 10px;min-height:30px">DM Arlo</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:grey" style="padding:6px 10px;min-height:30px">DM Grey</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:pixel" style="padding:6px 10px;min-height:30px">DM Pixel</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:camisado" style="padding:6px 10px;min-height:30px">DM Camisado</button>
+        <button class="btn ghost sm channel-btn cyan" data-channel="kapten">Kapten</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:arlo">DM Arlo</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:grey">DM Grey</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:pixel">DM Pixel</button>
+        <button class="btn ghost sm channel-btn" data-channel="dm:camisado">DM Camisado</button>
       </div>
       <b class="sm mt" style="display:block">AGEN PILOT (PRESENCE)</b>
       <div id="sidebar-agents"></div>
@@ -91,46 +108,155 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     <!-- Center Chat & Thread -->
     <div>
       <div class="msg kapten">
-        <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">09:40:12 WIB</span></div>
-        <p id="chat-intro-text">Selamat datang di Wadah V2.2. Gunakan komposer di bawah untuk mengirim pesan ke agen.</p>
+        <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span></div>
+        <p id="chat-intro-text">Selamat datang di Wadah V2.4. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf.</p>
       </div>
       <div class="thread">
         <div class="row">
           <b>Panel thread</b>
-          <span class="mono mut sm" id="lbl-thread-meta">thr_v2k4 · AOPS-20261214-001</span>
+          <span class="mono mut sm" id="lbl-thread-meta">thr_captain</span>
           <span class="grow"></span>
-          <button id="btn-load-more" class="btn ghost sm" style="padding:4px 10px;min-height:30px">Muat pesan lama</button>
+          <button id="btn-load-more" class="btn ghost sm">Muat pesan lama</button>
         </div>
         <div id="thread-messages-container" class="mt"></div>
       </div>
       <div class="banner amber sm">Agen idle: bangun bisa belasan menit; deteksi pesan seketika, bangun sesi di luar kendali layar ini.</div>
       <label class="sm mut">Komposer Kapten — maks 3 mention</label>
       <div class="row mt">
-        <input id="chat-input" placeholder="Perintah Kapten… @agen atau /tugas" aria-label="Komposer Kapten">
-        <button id="btn-send" class="btn" style="min-height:44px">Kirim</button>
+        <input id="chat-input" placeholder="Perintah Kapten… @agen atau /tugas" aria-label="Komposer Kapten" class="grow" style="width:auto;flex:1">
+        <button id="btn-send" class="btn">Kirim</button>
       </div>
     </div>
 
     <!-- Right Presence Cards (V-04) -->
     <aside class="card">
       <b>Agen Pilot (4 inti) — Presence Jujur</b>
-      <div class="sm mut mb-2">Checker hub_wait = nol token.</div>
+      <div class="sm mut">Checker hub_wait = nol token.</div>
       <div id="presence-cards-container" class="mt"></div>
-      <div class="banner blue sm mt">Persetujuan: belum fase (V2.4)</div>
+      <div id="sidebar-approval-summary" class="banner blue sm mt">
+        Persetujuan nyata: <b id="lbl-pending-approvals">0</b> menunggu · <a href="#panel-approvals" style="color:var(--cyan)">Buka panel</a>
+      </div>
     </aside>
   </div>
-  <div id="sse-banner" class="banner amber hidden mt">Keadaan putus: <b>Menyambung ulang dengan Last-Event-ID…</b></div>
+
+  <!-- V2.4 PANELS: Papan, Inbox Agen, Persetujuan, Pengaturan -->
+  <div class="v24-grid">
+    <!-- Panel Papan (V-05) -->
+    <section id="panel-board" class="frame">
+      <div class="row">
+        <h2>Papan Tugas &amp; Draf</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-board" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <p class="sm mut">Ringkasan draf <span class="mono">/tugas</span>, thread aktif, dan hitungan delivery per state dari hub.</p>
+      <div id="board-delivery-counts" class="row mt"></div>
+      <h3 class="mt">Daftar Draf (<span id="board-draft-count">0</span>)</h3>
+      <div id="board-drafts-list" class="mt"></div>
+      <h3 class="mt">Ringkasan Thread (<span id="board-thread-count">0</span>)</h3>
+      <div id="board-threads-list" class="mt"></div>
+    </section>
+
+    <!-- Panel Inbox Agen (V-06) -->
+    <section id="panel-inbox" class="frame">
+      <div class="row">
+        <h2>Inbox Agen</h2>
+        <span class="grow"></span>
+        <select id="inbox-agent-select" aria-label="Pilih agen inbox" style="width:auto;min-width:150px">
+          <option value="arlo">arlo</option>
+          <option value="camisado">camisado</option>
+          <option value="pixel">pixel</option>
+          <option value="grey">grey</option>
+        </select>
+        <button id="btn-refresh-inbox" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <div id="inbox-agent-meta" class="row sm mut mt"></div>
+      <div id="inbox-counts" class="row mt"></div>
+      <div id="inbox-items-list" class="mt"></div>
+    </section>
+
+    <!-- Panel Persetujuan (V-07) -->
+    <section id="panel-approvals" class="frame">
+      <div class="row">
+        <h2>Pusat Persetujuan Nyata</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-approvals" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <p class="sm mut">Terikat hash SHA-256 isi, sekali pakai, kedaluwarsa 30 menit. Risiko <span class="mono">sensitif</span> ditolak 403 dari web.</p>
+      <div id="approval-feedback" class="banner sm hidden"></div>
+      <div class="card mt">
+        <b class="sm">Buat Permintaan Persetujuan</b>
+        <div class="mt">
+          <input id="approval-title" placeholder="Judul tindakan persetujuan…" aria-label="Judul persetujuan">
+        </div>
+        <div class="mt">
+          <textarea id="approval-body" rows="2" placeholder="Rincian isi tindakan (dihash SHA-256)…" aria-label="Isi persetujuan"></textarea>
+        </div>
+        <div class="row mt">
+          <select id="approval-risk" aria-label="Tingkat risiko" style="width:auto;flex:1">
+            <option value="rendah">rendah</option>
+            <option value="sedang">sedang</option>
+            <option value="sensitif">sensitif (ditolak 403 dari web)</option>
+          </select>
+          <button id="btn-create-approval" class="btn">Buat Persetujuan</button>
+        </div>
+      </div>
+      <div id="approvals-list" class="mt"></div>
+    </section>
+
+    <!-- Panel Pengaturan (V-12) -->
+    <section id="panel-settings" class="frame">
+      <div class="row">
+        <h2>Pengaturan Agen Pilot</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-settings" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <p class="sm mut">Sakelar <span class="mono">path_mode</span> (<span class="mono">poll|shadow|wait</span>) dan <span class="mono">pause</span> per agen pilot. Memerlukan sesi Passkey.</p>
+      <div id="settings-totp-warn" class="banner amber sm hidden">Sesi TOTP terbatas: ubah path-mode atau pause membutuhkan login Passkey.</div>
+      <div id="settings-feedback" class="banner sm hidden"></div>
+      <div class="mt">
+        <label class="sm mut" for="settings-reason">Alasan perubahan (wajib untuk path-mode)</label>
+        <input id="settings-reason" value="ubah dari pengaturan web" placeholder="Alasan perubahan…" class="mt">
+      </div>
+      <div id="settings-agents-list" class="mt"></div>
+    </section>
+  </div>
 </section>
 
 <script>
-// Single screen vanilla JS client supporting Passkey, TOTP, SSE with Last-Event-ID, thread pagination & textContent safety
+// Single screen vanilla JS client supporting Passkey, TOTP, SSE with Last-Event-ID, Board, Inbox, Approvals, Settings & textContent safety
 (function() {
   let currentSession = null;
-  let currentThreadID = 'thr_v2k4';
+  let currentThreadID = 'thr_captain';
+  let threadOffset = 0;
   let lastEventID = 0;
   let sseSource = null;
+  let appInitialized = false;
+  let presenceTimer = null;
+  let cachedAgents = [];
 
   function el(id) { return document.getElementById(id); }
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('id-ID', { hour12: false });
+    } catch(e) {
+      return String(iso);
+    }
+  }
+
+  function showBanner(id, msg, kind) {
+    let box = el(id);
+    if (!box) return;
+    if (!msg) {
+      box.classList.add('hidden');
+      box.textContent = '';
+      return;
+    }
+    box.textContent = msg;
+    box.className = 'banner sm ' + (kind || 'blue');
+    box.classList.remove('hidden');
+  }
 
   async function checkSession() {
     try {
@@ -158,6 +284,11 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     el('view-login').classList.add('hidden');
     el('view-app').classList.remove('hidden');
     el('auth-status').textContent = 'Masuk sebagai ' + (currentSession ? currentSession.user : 'indra');
+    if (currentSession && currentSession.auth_method === 'totp') {
+      el('settings-totp-warn').classList.remove('hidden');
+    } else {
+      el('settings-totp-warn').classList.add('hidden');
+    }
     initApp();
   }
 
@@ -213,7 +344,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
   el('btn-register-passkey').addEventListener('click', async () => {
     showLoginMessage('', false);
     let bCode = el('bootstrap-code').value.trim();
-    el('bootstrap-code').value = ''; // Nilai kode tidak dilog/ditampilkan ulang
+    el('bootstrap-code').value = '';
 
     if (!bCode) {
       showLoginError('Kode bootstrap wajib diisi');
@@ -258,7 +389,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
             displayName: "Indra"
           },
           pubKeyCredParams: [
-            { type: "public-key", alg: -7 } // ES256
+            { type: "public-key", alg: -7 }
           ],
           authenticatorSelection: {
             userVerification: "required"
@@ -299,7 +430,6 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       } else {
         showLoginError(regFinData.error ? regFinData.error.message : 'Pendaftaran passkey gagal diselesaikan');
       }
-
     } catch (err) {
       showLoginError('Terjadi kesalahan: ' + err.message);
     }
@@ -308,7 +438,6 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
   // Passkey Real Login
   el('btn-passkey').addEventListener('click', async () => {
     try {
-      // 1. Begin passkey assertion
       let beginRes = await fetch('/api/v2/web/auth/passkey/begin', {method: 'POST'});
       let beginData = await beginRes.json();
       if (!beginData.ok) {
@@ -317,12 +446,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       }
       let chalData = beginData.data;
 
-      // In real browser WebAuthn navigator.credentials.get would be called here.
-      // For virtual authenticator & API test / automated environments as well as browser fallback,
-      // if window.PublicKeyCredential is available, invoke navigator.credentials.get.
-      // Otherwise (or for testing), we can also support a test assertion or standard navigator call.
       if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) {
-        // Real WebAuthn browser flow
         let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
         let opt = {
           publicKey: {
@@ -332,7 +456,6 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
           }
         };
         let cred = await navigator.credentials.get(opt);
-        // Finish assertion
         let finishRes = await fetch('/api/v2/web/auth/passkey/finish', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -350,7 +473,6 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
           showLoginError(finishData.error ? finishData.error.message : 'Verifikasi passkey gagal');
         }
       } else {
-        // Fallback / automated mock assertion for test/headless
         let finishRes = await fetch('/api/v2/web/auth/passkey/finish', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -378,7 +500,15 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let res = await fetch('/api/v2/web/auth/logout', {method: 'POST'});
       let data = await res.json();
       if (data.ok) {
-        if (sseSource) sseSource.close();
+        if (sseSource) {
+          sseSource.close();
+          sseSource = null;
+        }
+        if (presenceTimer) {
+          clearInterval(presenceTimer);
+          presenceTimer = null;
+        }
+        appInitialized = false;
         showLogin();
       } else {
         alert(data.error ? data.error.message : 'Gagal keluar');
@@ -389,10 +519,17 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
   });
 
   function initApp() {
+    el('lbl-now').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
     loadPresence();
-    loadThreadMessages(currentThreadID);
+    loadThreadMessages(currentThreadID, 0);
+    loadBoard();
+    loadInbox();
+    loadApprovals();
     startSSE();
-    setInterval(loadPresence, 10000);
+    if (!appInitialized) {
+      appInitialized = true;
+      presenceTimer = setInterval(loadPresence, 10000);
+    }
   }
 
   // Channel switching
@@ -401,22 +538,18 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let channel = btn.dataset.channel;
       let channelName = btn.textContent;
 
-      // Update UI
       document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('cyan'));
       btn.classList.add('cyan');
-      document.getElementById('sidebar-current-channel').textContent = '#' + channelName;
+      el('sidebar-current-channel').textContent = '#' + channelName;
 
-      // Handle channel switching
       if (channel === 'kapten') {
         currentThreadID = 'thr_captain';
       } else if (channel.startsWith('dm:')) {
         let agentID = channel.split(':')[1];
-        let threadID = 'dm_' + agentID;
-        currentThreadID = threadID;
+        currentThreadID = 'dm_' + agentID;
       }
-
-      // Load thread messages
-      loadThreadMessages(currentThreadID);
+      threadOffset = 0;
+      loadThreadMessages(currentThreadID, 0);
     });
   });
 
@@ -425,7 +558,10 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let res = await fetch('/api/v2/web/agents/presence');
       let data = await res.json();
       if (data.ok && data.data) {
-        renderPresence(data.data);
+        cachedAgents = data.data;
+        renderPresence(cachedAgents);
+        syncInboxAgentOptions(cachedAgents);
+        renderSettings(cachedAgents);
       }
     } catch(e) {}
   }
@@ -443,7 +579,6 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       else if (ag.presence === 'idle') { badgeClass = 'amber'; badgeText = 'Idle'; }
       else if (ag.presence === 'offline') { badgeClass = 'red'; badgeText = 'Offline'; }
 
-      // Sidebar item
       let div = document.createElement('div');
       div.className = 'row line';
       let ava = document.createElement('span');
@@ -461,15 +596,16 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       info.appendChild(sm);
       let badge = document.createElement('span');
       badge.className = 'badge ' + badgeClass;
-      badge.innerHTML = '<i></i>' + badgeText;
+      let dot = document.createElement('i');
+      badge.appendChild(dot);
+      badge.appendChild(document.createTextNode(badgeText));
       div.appendChild(ava);
       div.appendChild(info);
       div.appendChild(badge);
       sb.appendChild(div);
 
-      // Presence Card (V-04)
       let card = document.createElement('div');
-      card.className = 'card agent';
+      card.className = 'card agent mt';
       card.style.borderLeft = '3px solid var(--' + (badgeClass === 'cyan' ? 'cyan' : badgeClass === 'green' ? 'green' : badgeClass === 'amber' ? 'amber' : 'red') + ')';
 
       let cRow = document.createElement('div');
@@ -483,12 +619,14 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       cb.textContent = ag.name || ag.agent_id;
       let cRole = document.createElement('div');
       cRole.className = 'mut sm';
-      cRole.textContent = ag.role;
+      cRole.textContent = (ag.role || '') + ' · ' + (ag.path_mode || 'poll') + (ag.paused ? ' · PAUSED' : '');
       cInfo.appendChild(cb);
       cInfo.appendChild(cRole);
       let cBadge = document.createElement('span');
       cBadge.className = 'badge ' + badgeClass;
-      cBadge.innerHTML = '<i></i>' + badgeText;
+      let cDot = document.createElement('i');
+      cBadge.appendChild(cDot);
+      cBadge.appendChild(document.createTextNode(badgeText));
       cRow.appendChild(cAva);
       cRow.appendChild(cInfo);
       cRow.appendChild(cBadge);
@@ -503,20 +641,41 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     });
   }
 
-  async function loadThreadMessages(threadID) {
+  async function loadThreadMessages(threadID, offset) {
+    el('lbl-thread-meta').textContent = threadID;
+    let off = typeof offset === 'number' ? offset : 0;
     try {
-      let res = await fetch('/api/v2/web/threads/' + threadID + '/messages?limit=50');
+      let res = await fetch('/api/v2/web/threads/' + encodeURIComponent(threadID) + '/messages?limit=50&cursor=' + off);
       let data = await res.json();
       if (data.ok && data.data) {
         currentThreadID = threadID;
-        renderMessages(data.data.messages);
+        threadOffset = off;
+        renderMessages(data.data.messages || []);
+        el('btn-load-more').disabled = !data.data.next_cursor;
+        el('btn-load-more').dataset.nextCursor = data.data.next_cursor || '';
+      } else {
+        renderMessages([]);
       }
     } catch(e) {}
   }
 
+  el('btn-load-more').addEventListener('click', () => {
+    let next = el('btn-load-more').dataset.nextCursor;
+    if (next) {
+      loadThreadMessages(currentThreadID, parseInt(next, 10) || 0);
+    }
+  });
+
   function renderMessages(msgs) {
     let container = el('thread-messages-container');
     container.innerHTML = '';
+    if (!msgs || msgs.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada pesan di thread ini.';
+      container.appendChild(empty);
+      return;
+    }
     msgs.forEach(m => {
       let mDiv = document.createElement('div');
       mDiv.className = 'msg' + (m.sender_type === 'captain' || m.sender_id === 'indra' ? ' kapten' : '');
@@ -527,13 +686,12 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       sName.textContent = m.sender_id;
       let timeSpan = document.createElement('span');
       timeSpan.className = 'mono mut sm';
-      timeSpan.textContent = new Date(m.created_at).toLocaleTimeString();
+      timeSpan.textContent = fmtTime(m.created_at);
       rRow.appendChild(sName);
       rRow.appendChild(timeSpan);
       mDiv.appendChild(rRow);
 
       let p = document.createElement('p');
-      // CRITICAL: Safe text rendering using textContent, never innerHTML
       p.textContent = m.body;
       mDiv.appendChild(p);
 
@@ -541,8 +699,471 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     });
   }
 
+  // --- Panel Papan ---
+  async function loadBoard() {
+    try {
+      let res = await fetch('/api/v2/web/board');
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderBoard(data.data);
+      }
+    } catch(e) {}
+  }
+
+  function renderBoard(board) {
+    let countsEl = el('board-delivery-counts');
+    countsEl.innerHTML = '';
+    let dlvs = board.deliveries || {};
+    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
+      let chip = document.createElement('span');
+      chip.className = 'chip mono';
+      chip.textContent = st + ': ' + (dlvs[st] || 0);
+      countsEl.appendChild(chip);
+    });
+
+    let drafts = board.drafts || [];
+    el('board-draft-count').textContent = String(drafts.length);
+    let draftsEl = el('board-drafts-list');
+    draftsEl.innerHTML = '';
+    if (drafts.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada draf /tugas.';
+      draftsEl.appendChild(empty);
+    } else {
+      drafts.forEach(d => {
+        let card = document.createElement('div');
+        card.className = 'card draft mt';
+        let top = document.createElement('div');
+        top.className = 'row';
+        let idB = document.createElement('b');
+        idB.className = 'mono sm';
+        idB.textContent = d.draft_id;
+        let stChip = document.createElement('span');
+        stChip.className = 'chip amber';
+        stChip.textContent = d.status || 'draft';
+        let meta = document.createElement('span');
+        meta.className = 'sm mut mono';
+        meta.textContent = (d.thread_id || '') + ' · ' + (d.created_by || '') + ' · ' + fmtTime(d.created_at);
+        top.appendChild(idB);
+        top.appendChild(stChip);
+        top.appendChild(meta);
+        let bodyP = document.createElement('p');
+        bodyP.className = 'sm mt';
+        bodyP.textContent = d.body;
+        card.appendChild(top);
+        card.appendChild(bodyP);
+        draftsEl.appendChild(card);
+      });
+    }
+
+    let threads = board.threads || [];
+    el('board-thread-count').textContent = String(threads.length);
+    let threadsEl = el('board-threads-list');
+    threadsEl.innerHTML = '';
+    if (threads.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada thread.';
+      threadsEl.appendChild(empty);
+    } else {
+      threads.forEach(th => {
+        let row = document.createElement('div');
+        row.className = 'row line';
+        let titleB = document.createElement('b');
+        titleB.className = 'sm';
+        titleB.textContent = th.title || th.thread_id;
+        let kindChip = document.createElement('span');
+        kindChip.className = 'chip mono';
+        kindChip.textContent = th.kind;
+        let meta = document.createElement('span');
+        meta.className = 'sm mut mono grow';
+        meta.textContent = th.thread_id + ' · ' + (th.message_count || 0) + ' pesan · ' + fmtTime(th.last_message_at);
+        let openBtn = document.createElement('button');
+        openBtn.className = 'btn ghost sm';
+        openBtn.textContent = 'Buka';
+        openBtn.addEventListener('click', () => {
+          currentThreadID = th.thread_id;
+          loadThreadMessages(th.thread_id, 0);
+        });
+        row.appendChild(titleB);
+        row.appendChild(kindChip);
+        row.appendChild(meta);
+        row.appendChild(openBtn);
+        threadsEl.appendChild(row);
+      });
+    }
+  }
+
+  el('btn-refresh-board').addEventListener('click', loadBoard);
+
+  // --- Panel Inbox Agen ---
+  function syncInboxAgentOptions(agents) {
+    let sel = el('inbox-agent-select');
+    if (!sel || !agents || agents.length === 0) return;
+    let prev = sel.value || 'arlo';
+    sel.innerHTML = '';
+    agents.forEach(ag => {
+      let opt = document.createElement('option');
+      opt.value = ag.agent_id;
+      opt.textContent = (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')';
+      sel.appendChild(opt);
+    });
+    if (agents.some(a => a.agent_id === prev)) {
+      sel.value = prev;
+    }
+  }
+
+  async function loadInbox() {
+    let agentID = el('inbox-agent-select').value || 'arlo';
+    try {
+      let res = await fetch('/api/v2/web/inbox?agent_id=' + encodeURIComponent(agentID));
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderInbox(data.data);
+      } else {
+        el('inbox-items-list').textContent = data.error ? data.error.message : 'Gagal memuat inbox';
+      }
+    } catch(e) {}
+  }
+
+  function renderInbox(inbox) {
+    let metaEl = el('inbox-agent-meta');
+    metaEl.innerHTML = '';
+    let modeChip = document.createElement('span');
+    modeChip.className = 'chip mono cyan';
+    modeChip.textContent = 'jalur: ' + (inbox.path_mode || 'poll');
+    metaEl.appendChild(modeChip);
+    if (inbox.paused) {
+      let pChip = document.createElement('span');
+      pChip.className = 'chip red';
+      pChip.textContent = 'PAUSED';
+      metaEl.appendChild(pChip);
+    }
+
+    let countsEl = el('inbox-counts');
+    countsEl.innerHTML = '';
+    let counts = inbox.counts || {};
+    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
+      let chip = document.createElement('span');
+      chip.className = 'chip mono';
+      chip.textContent = st + ': ' + (counts[st] || 0);
+      countsEl.appendChild(chip);
+    });
+
+    let listEl = el('inbox-items-list');
+    listEl.innerHTML = '';
+    let items = inbox.items || [];
+    if (items.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Inbox agen kosong.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.forEach(it => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+      let top = document.createElement('div');
+      top.className = 'row';
+      let idB = document.createElement('b');
+      idB.className = 'mono sm';
+      idB.textContent = it.delivery_id;
+      let stChip = document.createElement('span');
+      stChip.className = 'chip ' + (it.state === 'replied' ? 'green' : it.state === 'received' ? 'cyan' : it.state === 'leased' ? 'blue' : it.state === 'queued' ? 'amber' : 'red');
+      stChip.textContent = it.state;
+      let meta = document.createElement('span');
+      meta.className = 'sm mut mono';
+      meta.textContent = (it.thread_id || '') + ' · attempt ' + (it.attempt_count || 0) + ' · ' + fmtTime(it.updated_at);
+      top.appendChild(idB);
+      top.appendChild(stChip);
+      top.appendChild(meta);
+      card.appendChild(top);
+
+      if (it.message) {
+        let msgP = document.createElement('p');
+        msgP.className = 'sm mt';
+        msgP.textContent = '[' + it.message.sender_id + ' · ' + it.message.kind + '] ' + it.message.body;
+        card.appendChild(msgP);
+      }
+      listEl.appendChild(card);
+    });
+  }
+
+  el('inbox-agent-select').addEventListener('change', loadInbox);
+  el('btn-refresh-inbox').addEventListener('click', loadInbox);
+
+  // --- Panel Persetujuan ---
+  async function loadApprovals() {
+    try {
+      let res = await fetch('/api/v2/web/approvals');
+      let data = await res.json();
+      if (data.ok && Array.isArray(data.data)) {
+        renderApprovals(data.data);
+      }
+    } catch(e) {}
+  }
+
+  function renderApprovals(list) {
+    let pendingCount = list.filter(a => a.status === 'pending').length;
+    el('lbl-pending-approvals').textContent = String(pendingCount);
+
+    let container = el('approvals-list');
+    container.innerHTML = '';
+    if (list.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada permintaan persetujuan.';
+      container.appendChild(empty);
+      return;
+    }
+
+    list.forEach(ap => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+
+      let top = document.createElement('div');
+      top.className = 'row';
+      let riskBadge = document.createElement('span');
+      riskBadge.className = 'badge ' + (ap.risk === 'sensitif' ? 'red' : ap.risk === 'sedang' ? 'amber' : 'cyan');
+      riskBadge.appendChild(document.createElement('i'));
+      riskBadge.appendChild(document.createTextNode('risiko: ' + ap.risk));
+
+      let stBadge = document.createElement('span');
+      stBadge.className = 'chip ' + (ap.status === 'approved' ? 'green' : ap.status === 'rejected' ? 'red' : ap.status === 'expired' ? 'mut' : 'amber');
+      stBadge.textContent = ap.status;
+
+      let idSpan = document.createElement('span');
+      idSpan.className = 'mono sm mut';
+      idSpan.textContent = ap.id;
+
+      top.appendChild(riskBadge);
+      top.appendChild(stBadge);
+      top.appendChild(idSpan);
+      card.appendChild(top);
+
+      let titleB = document.createElement('b');
+      titleB.className = 'mt';
+      titleB.style.display = 'block';
+      titleB.textContent = ap.title;
+      card.appendChild(titleB);
+
+      if (ap.body) {
+        let bodyP = document.createElement('p');
+        bodyP.className = 'sm mut';
+        bodyP.textContent = ap.body;
+        card.appendChild(bodyP);
+      }
+
+      let metaP = document.createElement('div');
+      metaP.className = 'sm mut mono mt';
+      metaP.textContent = 'hash: ' + ap.hash + ' · oleh: ' + ap.created_by + ' · kedaluwarsa: ' + fmtTime(ap.expires_at);
+      card.appendChild(metaP);
+
+      if (ap.status === 'pending' && ap.risk !== 'sensitif') {
+        let reasonInp = document.createElement('input');
+        reasonInp.placeholder = 'Alasan keputusan (opsional)…';
+        reasonInp.className = 'mt';
+        card.appendChild(reasonInp);
+
+        let btnRow = document.createElement('div');
+        btnRow.className = 'row mt';
+
+        let btnApprove = document.createElement('button');
+        btnApprove.className = 'btn';
+        btnApprove.textContent = 'Setujui';
+        btnApprove.addEventListener('click', () => decideApproval(ap.id, ap.hash, 'approve', reasonInp.value));
+
+        let btnReject = document.createElement('button');
+        btnReject.className = 'btn danger';
+        btnReject.textContent = 'Tolak';
+        btnReject.addEventListener('click', () => decideApproval(ap.id, ap.hash, 'reject', reasonInp.value));
+
+        btnRow.appendChild(btnApprove);
+        btnRow.appendChild(btnReject);
+        card.appendChild(btnRow);
+      } else if (ap.decided_by) {
+        let decP = document.createElement('div');
+        decP.className = 'sm mut mt';
+        decP.textContent = 'Diputus oleh ' + ap.decided_by + ' (' + ap.decision + ') pada ' + fmtTime(ap.decided_at) + (ap.reason ? ' · alasan: ' + ap.reason : '');
+        card.appendChild(decP);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  el('btn-create-approval').addEventListener('click', async () => {
+    showBanner('approval-feedback', '', '');
+    let title = el('approval-title').value.trim();
+    let body = el('approval-body').value.trim();
+    let risk = el('approval-risk').value;
+    if (!title) {
+      showBanner('approval-feedback', 'Judul persetujuan wajib diisi.', 'red');
+      return;
+    }
+    try {
+      let res = await fetch('/api/v2/web/approvals', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AgentOps-CSRF': '1'
+        },
+        body: JSON.stringify({title: title, body: body, risk: risk})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        el('approval-title').value = '';
+        el('approval-body').value = '';
+        showBanner('approval-feedback', 'Persetujuan dibuat: ' + data.data.id + ' (hash ' + data.data.hash.slice(0, 12) + '…)', 'green');
+        loadApprovals();
+      } else {
+        showBanner('approval-feedback', 'Ditolak (' + res.status + '): ' + (data.error ? data.error.message : 'gagal'), 'red');
+      }
+    } catch(e) {
+      showBanner('approval-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  });
+
+  async function decideApproval(id, hash, decision, reason) {
+    showBanner('approval-feedback', '', '');
+    try {
+      let res = await fetch('/api/v2/web/approvals/decide', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AgentOps-CSRF': '1'
+        },
+        body: JSON.stringify({id: id, hash: hash, decision: decision, reason: reason || ''})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('approval-feedback', 'Persetujuan ' + id + ' -> ' + data.data.status, 'green');
+        loadApprovals();
+      } else {
+        showBanner('approval-feedback', 'Gagal putus (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
+        loadApprovals();
+      }
+    } catch(e) {
+      showBanner('approval-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  el('btn-refresh-approvals').addEventListener('click', loadApprovals);
+
+  // --- Panel Pengaturan ---
+  function renderSettings(agents) {
+    let listEl = el('settings-agents-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    if (!agents || agents.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada agen terdaftar.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    agents.forEach(ag => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+
+      let row = document.createElement('div');
+      row.className = 'row';
+
+      let info = document.createElement('div');
+      info.className = 'grow';
+      let nameB = document.createElement('b');
+      nameB.textContent = (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')';
+      let sub = document.createElement('div');
+      sub.className = 'sm mut mono';
+      sub.textContent = (ag.role || '') + ' · mode: ' + ag.path_mode + ' · paused: ' + (ag.paused ? 'ya' : 'tidak') + (ag.checker_version ? ' · v' + ag.checker_version : '');
+      info.appendChild(nameB);
+      info.appendChild(sub);
+      row.appendChild(info);
+
+      let seg = document.createElement('div');
+      seg.className = 'seg';
+      ['poll', 'shadow', 'wait'].forEach(mode => {
+        let btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = mode;
+        if (ag.path_mode === mode) btn.className = 'on';
+        btn.addEventListener('click', () => setAgentPathMode(ag.agent_id, mode));
+        seg.appendChild(btn);
+      });
+      row.appendChild(seg);
+
+      let pauseBtn = document.createElement('button');
+      pauseBtn.type = 'button';
+      pauseBtn.className = ag.paused ? 'btn sm' : 'btn danger sm';
+      pauseBtn.textContent = ag.paused ? 'Lanjutkan' : 'Pause';
+      pauseBtn.addEventListener('click', () => setAgentPause(ag.agent_id, !ag.paused));
+      row.appendChild(pauseBtn);
+
+      card.appendChild(row);
+      listEl.appendChild(card);
+    });
+  }
+
+  async function setAgentPathMode(agentID, mode) {
+    showBanner('settings-feedback', '', '');
+    let reason = (el('settings-reason').value || '').trim() || 'ubah dari pengaturan web';
+    try {
+      let res = await fetch('/api/v2/web/agents/' + encodeURIComponent(agentID) + '/path-mode', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AgentOps-CSRF': '1'
+        },
+        body: JSON.stringify({mode: mode, reason: reason})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('settings-feedback', 'Path-mode ' + agentID + ' diubah ke ' + mode, 'green');
+        loadPresence();
+        loadInbox();
+      } else {
+        showBanner('settings-feedback', 'Gagal ubah path-mode (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
+      }
+    } catch(e) {
+      showBanner('settings-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  async function setAgentPause(agentID, paused) {
+    showBanner('settings-feedback', '', '');
+    let reason = (el('settings-reason').value || '').trim() || 'ubah dari pengaturan web';
+    try {
+      let res = await fetch('/api/v2/web/agents/' + encodeURIComponent(agentID) + '/pause', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AgentOps-CSRF': '1'
+        },
+        body: JSON.stringify({paused: paused, reason: reason})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('settings-feedback', 'Agen ' + agentID + (paused ? ' dijeda (paused).' : ' dilanjutkan.'), 'green');
+        loadPresence();
+        loadInbox();
+      } else {
+        showBanner('settings-feedback', 'Gagal ubah pause (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
+      }
+    } catch(e) {
+      showBanner('settings-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  el('btn-refresh-settings').addEventListener('click', loadPresence);
+
+  // --- SSE Stabil (biarkan reconnect bawaan EventSource, jangan buat EventSource baru di onerror) ---
   function startSSE() {
-    if (sseSource) sseSource.close();
+    if (sseSource && sseSource.readyState !== EventSource.CLOSED) {
+      return;
+    }
     let url = '/api/v2/web/events/stream';
     if (lastEventID > 0) {
       url += '?last_event_id=' + lastEventID;
@@ -551,12 +1172,16 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     sseSource.onopen = () => {
       el('sse-status').textContent = '● Live · SSE';
       el('sse-banner').classList.add('hidden');
-      // Reconnect: reload current thread to catch any missed messages during disconnect
-      loadThreadMessages(currentThreadID);
+      loadThreadMessages(currentThreadID, threadOffset);
+      loadBoard();
+      loadInbox();
+      loadApprovals();
     };
     sseSource.onerror = () => {
       el('sse-status').textContent = '○ Terputus (menyambung ulang…)';
-      el('sse-banner').classList.remove('hidden');
+      let banner = el('sse-banner');
+      banner.textContent = 'Keadaan putus: Basi sejak ' + new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' — menyambung ulang otomatis dengan Last-Event-ID…';
+      banner.classList.remove('hidden');
     };
     sseSource.onmessage = (event) => {
       if (event.lastEventId) {
@@ -565,31 +1190,50 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       try {
         let ev = JSON.parse(event.data);
         if (ev.type === 'message' || ev.type === 'chat_captain') {
-          loadThreadMessages(currentThreadID);
+          loadThreadMessages(currentThreadID, threadOffset);
+          loadBoard();
         }
       } catch(e) {}
     };
-    // Named event handler for message.created (server sends event: message.created)
     sseSource.addEventListener('message.created', (event) => {
       if (event.lastEventId) {
         lastEventID = parseInt(event.lastEventId, 10);
       }
-      try {
-        let ev = JSON.parse(event.data);
-        if (ev.type === 'message.created') {
-          loadThreadMessages(currentThreadID);
+      loadThreadMessages(currentThreadID, threadOffset);
+      loadBoard();
+      loadInbox();
+    });
+    sseSource.addEventListener('delivery.state', (event) => {
+      if (event.lastEventId) {
+        lastEventID = parseInt(event.lastEventId, 10);
+      }
+      loadBoard();
+      loadInbox();
+      loadPresence();
+    });
+    sseSource.addEventListener('approval.changed', (event) => {
+      if (event.lastEventId) {
+        lastEventID = parseInt(event.lastEventId, 10);
+      }
+      loadApprovals();
+    });
+    ['agent.presence', 'agent.path_mode', 'agent.pause'].forEach(evName => {
+      sseSource.addEventListener(evName, (event) => {
+        if (event.lastEventId) {
+          lastEventID = parseInt(event.lastEventId, 10);
         }
-      } catch(e) {}
+        loadPresence();
+        loadInbox();
+      });
     });
   }
 
   // Send message
-  el('btn-send').addEventListener('click', async () => {
+  async function sendMessage() {
     let inp = el('chat-input');
     let text = inp.value.trim();
     if (!text) return;
     try {
-      // Determine endpoint based on current thread
       let isDM = currentThreadID.startsWith('dm_');
       let endpoint = isDM ? '/api/v2/web/dm/send' : '/api/v2/web/captain/send';
       let body = isDM ? {agent_id: currentThreadID.substring(3), body: text} : {body: text, mentions: extractMentions(text)};
@@ -608,12 +1252,22 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
         if (data.thread_id) {
           currentThreadID = data.thread_id;
         }
-        loadThreadMessages(currentThreadID);
+        loadThreadMessages(currentThreadID, 0);
+        loadBoard();
+        loadInbox();
       } else {
         alert('Gagal kirim: ' + (data.error ? data.error.message : 'error'));
       }
     } catch(e) {
       alert('Gagal kirim pesan');
+    }
+  }
+
+  el('btn-send').addEventListener('click', sendMessage);
+  el('chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage();
     }
   });
 

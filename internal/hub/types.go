@@ -333,6 +333,71 @@ type TaskDraft struct {
 	CreatedBy string    `json:"created_by"`
 }
 
+type ApprovalRisk string
+
+const (
+	RiskRendah   ApprovalRisk = "rendah"
+	RiskSedang   ApprovalRisk = "sedang"
+	RiskSensitif ApprovalRisk = "sensitif"
+)
+
+type ApprovalStatus string
+
+const (
+	ApprovalPending  ApprovalStatus = "pending"
+	ApprovalApproved ApprovalStatus = "approved"
+	ApprovalRejected ApprovalStatus = "rejected"
+	ApprovalExpired  ApprovalStatus = "expired"
+)
+
+type Approval struct {
+	ID        string         `json:"id"`
+	Title     string         `json:"title"`
+	Body      string         `json:"body,omitempty"`
+	Risk      ApprovalRisk   `json:"risk"`
+	Hash      string         `json:"hash"`
+	Status    ApprovalStatus `json:"status"`
+	ExpiresAt time.Time      `json:"expires_at"`
+	CreatedAt time.Time      `json:"created_at"`
+	CreatedBy string         `json:"created_by"`
+	DecidedAt time.Time      `json:"decided_at,omitempty"`
+	DecidedBy string         `json:"decided_by,omitempty"`
+	Decision  string         `json:"decision,omitempty"`
+	Reason    string         `json:"reason,omitempty"`
+}
+
+type BoardThreadSummary struct {
+	ThreadID      string     `json:"thread_id"`
+	Kind          ThreadKind `json:"kind"`
+	Title         string     `json:"title"`
+	ProjectID     string     `json:"project_id,omitempty"`
+	TaskID        string     `json:"task_id,omitempty"`
+	MessageCount  int        `json:"message_count"`
+	MemberCount   int        `json:"member_count"`
+	LastMessageAt time.Time  `json:"last_message_at"`
+}
+
+type BoardData struct {
+	Drafts     []TaskDraft          `json:"drafts"`
+	Threads    []BoardThreadSummary `json:"threads"`
+	Deliveries map[string]int       `json:"deliveries"`
+}
+
+type InboxMessageSummary struct {
+	MessageID  string    `json:"message_id"`
+	ThreadID   string    `json:"thread_id"`
+	SenderType string    `json:"sender_type"`
+	SenderID   string    `json:"sender_id"`
+	Kind       string    `json:"kind"`
+	Body       string    `json:"body"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+type WebInboxItem struct {
+	Delivery
+	Message *InboxMessageSummary `json:"message,omitempty"`
+}
+
 type Snapshot struct {
 	Deliveries         map[string]Delivery      `json:"deliveries"`
 	AgentWakeCounts    map[string]int64         `json:"agent_wake_counts"`
