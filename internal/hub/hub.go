@@ -1914,9 +1914,20 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var lastSeq int64
+	var lastSeqProvided bool
+	// Accept Last-Event-ID from header OR query parameter last_event_id
 	if rawLast := strings.TrimSpace(r.Header.Get("Last-Event-ID")); rawLast != "" {
 		if parsed, err := strconv.ParseInt(rawLast, 10, 64); err == nil {
 			lastSeq = parsed
+			lastSeqProvided = true
+		}
+	}
+	if !lastSeqProvided {
+		if rawQuery := strings.TrimSpace(r.URL.Query().Get("last_event_id")); rawQuery != "" {
+			if parsed, err := strconv.ParseInt(rawQuery, 10, 64); err == nil {
+				lastSeq = parsed
+				lastSeqProvided = true
+			}
 		}
 	}
 
@@ -1961,7 +1972,7 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 	h.activeSSE.Add(1)
 
 	var replay []Event
-	if lastSeq > 0 {
+	if lastSeqProvided {
 		for _, ev := range h.events {
 			if ev.Seq > lastSeq {
 				replay = append(replay, ev)
@@ -1990,6 +2001,7 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no") // Disable nginx buffer for true SSE
 	w.WriteHeader(http.StatusOK)
 	_, _ = fmt.Fprintf(w, ": connected\n\n")
 	flusher.Flush()

@@ -121,6 +121,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
 // Single screen vanilla JS client supporting Passkey, TOTP, SSE with Last-Event-ID, thread pagination & textContent safety
 (function() {
   let currentSession = null;
+  let currentThreadID = 'thr_v2k4';
   let lastEventID = 0;
   let sseSource = null;
 
@@ -384,7 +385,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
 
   function initApp() {
     loadPresence();
-    loadThreadMessages('thr_v2k4');
+    loadThreadMessages(currentThreadID);
     startSSE();
     setInterval(loadPresence, 10000);
   }
@@ -477,6 +478,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let res = await fetch('/api/v2/web/threads/' + threadID + '/messages?limit=50');
       let data = await res.json();
       if (data.ok && data.data) {
+        currentThreadID = threadID;
         renderMessages(data.data.messages);
       }
     } catch(e) {}
@@ -519,6 +521,8 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     sseSource.onopen = () => {
       el('sse-status').textContent = '● Live · SSE';
       el('sse-banner').classList.add('hidden');
+      // Reconnect: reload current thread to catch any missed messages during disconnect
+      loadThreadMessages(currentThreadID);
     };
     sseSource.onerror = () => {
       el('sse-status').textContent = '○ Terputus (menyambung ulang…)';
@@ -531,10 +535,22 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       try {
         let ev = JSON.parse(event.data);
         if (ev.type === 'message' || ev.type === 'chat_captain') {
-          loadThreadMessages('thr_v2k4');
+          loadThreadMessages(currentThreadID);
         }
       } catch(e) {}
     };
+    // Named event handler for message.created (server sends event: message.created)
+    sseSource.addEventListener('message.created', (event) => {
+      if (event.lastEventId) {
+        lastEventID = parseInt(event.lastEventId, 10);
+      }
+      try {
+        let ev = JSON.parse(event.data);
+        if (ev.type === 'message.created') {
+          loadThreadMessages(currentThreadID);
+        }
+      } catch(e) {}
+    });
   }
 
   // Send message
@@ -557,7 +573,10 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let data = await res.json();
       if (data.ok) {
         inp.value = '';
-        loadThreadMessages(data.thread_id);
+        if (data.thread_id) {
+          currentThreadID = data.thread_id;
+        }
+        loadThreadMessages(currentThreadID);
       } else {
         alert('Gagal kirim: ' + (data.error ? data.error.message : 'error'));
       }
