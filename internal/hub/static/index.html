@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
 </head>
 <body>
 <header class="top">
-  <div><span class="tag">AGENTOPS V2.4</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
+  <div><span class="tag">AGENTOPS V2.5</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
   <div id="auth-status" class="sm mut">Memeriksa sesi…</div>
 </header>
 
@@ -83,6 +83,10 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     <a href="#panel-inbox" class="chip" style="color:var(--cyan);text-decoration:none">Inbox Agen</a>
     <a href="#panel-approvals" class="chip" style="color:var(--cyan);text-decoration:none">Persetujuan</a>
     <a href="#panel-settings" class="chip" style="color:var(--cyan);text-decoration:none">Pengaturan</a>
+    <a href="#panel-files" class="chip" style="color:var(--cyan);text-decoration:none">File</a>
+    <a href="#panel-calendar" class="chip" style="color:var(--cyan);text-decoration:none">Kalender</a>
+    <a href="#panel-search" class="chip" style="color:var(--cyan);text-decoration:none">Cari</a>
+    <a href="#panel-report" class="chip" style="color:var(--cyan);text-decoration:none">Laporan</a>
     <span class="grow"></span>
     <button id="btn-logout" class="btn ghost sm">Keluar (Cabut)</button>
   </div>
@@ -109,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     <div>
       <div class="msg kapten">
         <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span></div>
-        <p id="chat-intro-text">Selamat datang di Wadah V2.4. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf.</p>
+        <p id="chat-intro-text">Selamat datang di Wadah V2.5. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf. Panel File, Kalender, Cari, dan Laporan ada di bawah.</p>
       </div>
       <div class="thread">
         <div class="row">
@@ -218,6 +222,66 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         <input id="settings-reason" value="ubah dari pengaturan web" placeholder="Alasan perubahan…" class="mt">
       </div>
       <div id="settings-agents-list" class="mt"></div>
+    </section>
+
+    <!-- Panel File baca-saja (V2.5) -->
+    <section id="panel-files" class="frame">
+      <div class="row">
+        <h2>File Proyek — Baca-saja</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-files" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <p class="sm mut">Indeks dari root yang dikonfigurasi. Hanya ekstensi teks daftar putih (<span class="mono">.md .txt .json .go .ts .js .css .html</span>); file kredensial/rahasia dan symlink keluar root tidak ditampilkan. Pratinjau selalu teks ter-escape — HTML/SVG tidak dieksekusi.</p>
+      <div id="files-feedback" class="banner sm hidden"></div>
+      <div id="files-list" class="mt"></div>
+      <h3 class="mt">Pratinjau <span id="file-preview-name" class="mono sm mut"></span></h3>
+      <pre id="file-preview" class="card mono sm" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin:0"></pre>
+    </section>
+
+    <!-- Panel Kalender WIB (V2.5) -->
+    <section id="panel-calendar" class="frame">
+      <div class="row">
+        <h2>Kalender Internal — WIB</h2>
+        <span class="grow"></span>
+        <button id="btn-refresh-calendar" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <p class="sm mut">Acara internal tersimpan persisten. Waktu disimpan UTC dan selalu ditampilkan <b>Asia/Jakarta (WIB)</b>. Tambah/hapus memerlukan CSRF.</p>
+      <div id="calendar-feedback" class="banner sm hidden"></div>
+      <div class="card mt">
+        <input id="calendar-title" placeholder="Judul acara…" aria-label="Judul acara">
+        <div class="row mt">
+          <input id="calendar-start" type="datetime-local" aria-label="Mulai WIB" style="width:auto;flex:1">
+          <input id="calendar-end" type="datetime-local" aria-label="Selesai WIB" style="width:auto;flex:1">
+        </div>
+        <textarea id="calendar-notes" rows="2" class="mt" placeholder="Catatan (opsional)…" aria-label="Catatan acara"></textarea>
+        <button id="btn-create-calendar" class="btn mt">Tambah Acara (WIB)</button>
+      </div>
+      <div id="calendar-list" class="mt"></div>
+    </section>
+
+    <!-- Panel Cari Global (V2.5) -->
+    <section id="panel-search" class="frame">
+      <h2>Cari Global</h2>
+      <p class="sm mut">Menemukan draf/tugas, pesan, nama file, dan audit. Ringkasan saja; hasil dibatasi dan diurutkan per jenis.</p>
+      <div class="row mt">
+        <input id="search-input" class="grow" placeholder="Cari draf, pesan, file, audit…" aria-label="Kata kunci pencarian">
+        <button id="btn-search" class="btn">Cari</button>
+      </div>
+      <div id="search-feedback" class="banner sm hidden"></div>
+      <div id="search-results" class="mt"></div>
+    </section>
+
+    <!-- Panel Laporan Harian (V2.5) -->
+    <section id="panel-report" class="frame">
+      <div class="row">
+        <h2>Laporan Harian — WIB</h2>
+        <span class="grow"></span>
+        <input id="report-date" type="date" aria-label="Tanggal laporan WIB" style="width:auto">
+        <button id="btn-refresh-report" class="btn ghost sm">Muat</button>
+      </div>
+      <p class="sm mut">Ringkasan Kapten + per agen dari pesan/draf/persetujuan hari itu (batas hari <b>WIB</b>). Hanya hitungan — tanpa isi rahasia.</p>
+      <div id="report-summary" class="mt"></div>
+      <div id="report-agents" class="mt"></div>
     </section>
   </div>
 </section>
@@ -525,6 +589,12 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     loadBoard();
     loadInbox();
     loadApprovals();
+    loadFiles();
+    loadCalendar();
+    if (el('report-date') && !el('report-date').value) {
+      el('report-date').value = todayWIB();
+    }
+    loadDailyReport();
     startSSE();
     if (!appInitialized) {
       appInitialized = true;
@@ -1159,6 +1229,336 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
 
   el('btn-refresh-settings').addEventListener('click', loadPresence);
 
+  // --- Panel File baca-saja (V2.5) ---
+  async function loadFiles() {
+    try {
+      let res = await fetch('/api/v2/web/files');
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderFiles(data.data);
+      } else {
+        showBanner('files-feedback', data.error ? data.error.message : 'Gagal memuat indeks file', 'red');
+      }
+    } catch(e) {
+      showBanner('files-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  function renderFiles(d) {
+    let listEl = el('files-list');
+    listEl.innerHTML = '';
+    if (!d.root_configured) {
+      showBanner('files-feedback', 'Root file belum dikonfigurasi — indeks kosong (aman).', 'amber');
+      return;
+    }
+    showBanner('files-feedback', '', '');
+    let files = d.files || [];
+    if (files.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Tidak ada file teks yang aman di root ini.';
+      listEl.appendChild(empty);
+      return;
+    }
+    files.forEach(f => {
+      let row = document.createElement('div');
+      row.className = 'row line';
+      let btn = document.createElement('button');
+      btn.className = 'btn ghost sm mono';
+      btn.textContent = f.path;
+      btn.addEventListener('click', () => loadFilePreview(f.path));
+      let meta = document.createElement('span');
+      meta.className = 'sm mut mono';
+      meta.textContent = f.size + ' B · ' + fmtTime(f.modified_at);
+      row.appendChild(btn);
+      row.appendChild(meta);
+      listEl.appendChild(row);
+    });
+  }
+
+  async function loadFilePreview(path) {
+    el('file-preview-name').textContent = path;
+    let pre = el('file-preview');
+    pre.textContent = 'Memuat…';
+    try {
+      let res = await fetch('/api/v2/web/files/preview?path=' + encodeURIComponent(path));
+      let text = await res.text();
+      if (!res.ok) {
+        let msg = text;
+        try { let j = JSON.parse(text); if (j.error) msg = j.error.message; } catch(e) {}
+        pre.textContent = 'Gagal (' + res.status + '): ' + msg;
+        return;
+      }
+      // textContent: HTML/SVG from disk is shown as text, never executed.
+      pre.textContent = text;
+    } catch(e) {
+      pre.textContent = 'Gagal menghubungi server.';
+    }
+  }
+
+  el('btn-refresh-files').addEventListener('click', loadFiles);
+
+  // --- Panel Kalender WIB (V2.5) ---
+  async function loadCalendar() {
+    try {
+      let res = await fetch('/api/v2/web/calendar/events');
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderCalendar(data.data);
+      }
+    } catch(e) {}
+  }
+
+  function renderCalendar(d) {
+    let listEl = el('calendar-list');
+    listEl.innerHTML = '';
+    let events = d.events || [];
+    if (events.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Belum ada acara kalender.';
+      listEl.appendChild(empty);
+      return;
+    }
+    events.forEach(ev => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+      let top = document.createElement('div');
+      top.className = 'row';
+      let b = document.createElement('b');
+      b.textContent = ev.title;
+      let wib = document.createElement('span');
+      wib.className = 'chip cyan mono';
+      wib.textContent = ev.start_wib + (ev.end_wib ? ' → ' + ev.end_wib : '');
+      let id = document.createElement('span');
+      id.className = 'sm mut mono';
+      id.textContent = ev.event_id;
+      let del = document.createElement('button');
+      del.className = 'btn danger sm';
+      del.textContent = 'Hapus';
+      del.addEventListener('click', () => deleteCalendarEvent(ev.event_id));
+      top.appendChild(b);
+      top.appendChild(wib);
+      top.appendChild(id);
+      top.appendChild(del);
+      card.appendChild(top);
+
+      let tz = document.createElement('div');
+      tz.className = 'sm mut';
+      tz.textContent = 'Zona: ' + ev.timezone + ' (WIB) · dibuat ' + fmtTime(ev.created_at);
+      card.appendChild(tz);
+      if (ev.notes) {
+        let p = document.createElement('p');
+        p.className = 'sm mut';
+        p.textContent = ev.notes;
+        card.appendChild(p);
+      }
+      listEl.appendChild(card);
+    });
+  }
+
+  el('btn-create-calendar').addEventListener('click', async () => {
+    showBanner('calendar-feedback', '', '');
+    let title = el('calendar-title').value.trim();
+    let start = el('calendar-start').value;
+    let end = el('calendar-end').value;
+    let notes = el('calendar-notes').value.trim();
+    if (!title || !start) {
+      showBanner('calendar-feedback', 'Judul dan waktu mulai (WIB) wajib diisi.', 'red');
+      return;
+    }
+    try {
+      let res = await fetch('/api/v2/web/calendar/events', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
+        body: JSON.stringify({title: title, notes: notes, start_at: start, end_at: end})
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('calendar-feedback', 'Acara ditambahkan — ' + data.data.start_wib, 'green');
+        el('calendar-title').value = '';
+        el('calendar-notes').value = '';
+        el('calendar-start').value = '';
+        el('calendar-end').value = '';
+        loadCalendar();
+      } else {
+        showBanner('calendar-feedback', 'Gagal (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
+      }
+    } catch(e) {
+      showBanner('calendar-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  });
+
+  async function deleteCalendarEvent(id) {
+    showBanner('calendar-feedback', '', '');
+    try {
+      let res = await fetch('/api/v2/web/calendar/events?id=' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: {'X-AgentOps-CSRF': '1'}
+      });
+      let data = await res.json();
+      if (data.ok) {
+        showBanner('calendar-feedback', 'Acara dihapus.', 'green');
+        loadCalendar();
+      } else {
+        showBanner('calendar-feedback', 'Gagal hapus (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
+      }
+    } catch(e) {
+      showBanner('calendar-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  el('btn-refresh-calendar').addEventListener('click', loadCalendar);
+
+  // --- Panel Cari Global (V2.5) ---
+  async function runSearch() {
+    let q = el('search-input').value.trim();
+    if (!q) {
+      showBanner('search-feedback', 'Kata kunci wajib diisi.', 'red');
+      return;
+    }
+    try {
+      let res = await fetch('/api/v2/web/search?q=' + encodeURIComponent(q));
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderSearch(data.data);
+      } else {
+        showBanner('search-feedback', data.error ? data.error.message : 'Gagal mencari', 'red');
+      }
+    } catch(e) {
+      showBanner('search-feedback', 'Gagal menghubungi server.', 'red');
+    }
+  }
+
+  function renderSearch(d) {
+    let c = d.counts || {};
+    let total = (c.draft || 0) + (c.message || 0) + (c.file || 0) + (c.audit || 0);
+    showBanner('search-feedback',
+      'Hasil ' + (d.results || []).length + ' dari ' + total +
+      ' · draf ' + (c.draft || 0) + ' · pesan ' + (c.message || 0) +
+      ' · file ' + (c.file || 0) + ' · audit ' + (c.audit || 0),
+      d.truncated ? 'amber' : 'blue');
+    let listEl = el('search-results');
+    listEl.innerHTML = '';
+    let results = d.results || [];
+    if (results.length === 0) {
+      let empty = document.createElement('div');
+      empty.className = 'sm mut';
+      empty.textContent = 'Tidak ada hasil.';
+      listEl.appendChild(empty);
+      return;
+    }
+    results.forEach(r => {
+      let card = document.createElement('div');
+      card.className = 'card mt';
+      let top = document.createElement('div');
+      top.className = 'row';
+      let chip = document.createElement('span');
+      chip.className = 'chip mono cyan';
+      chip.textContent = r.type;
+      let b = document.createElement('b');
+      b.textContent = r.title;
+      let meta = document.createElement('span');
+      meta.className = 'sm mut mono';
+      meta.textContent = (r.thread_id ? r.thread_id + ' · ' : '') + fmtTime(r.created_at);
+      top.appendChild(chip);
+      top.appendChild(b);
+      top.appendChild(meta);
+      card.appendChild(top);
+      let p = document.createElement('p');
+      p.className = 'sm mut';
+      p.textContent = r.summary;
+      card.appendChild(p);
+      listEl.appendChild(card);
+    });
+  }
+
+  el('btn-search').addEventListener('click', runSearch);
+  el('search-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runSearch();
+    }
+  });
+
+  // --- Panel Laporan Harian WIB (V2.5) ---
+  function todayWIB() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+    } catch(e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  async function loadDailyReport() {
+    let dateInp = el('report-date');
+    if (!dateInp) return;
+    if (!dateInp.value) dateInp.value = todayWIB();
+    try {
+      let res = await fetch('/api/v2/web/reports/daily?date=' + encodeURIComponent(dateInp.value));
+      let data = await res.json();
+      if (data.ok && data.data) {
+        renderDailyReport(data.data);
+      }
+    } catch(e) {}
+  }
+
+  function renderDailyReport(r) {
+    let summaryEl = el('report-summary');
+    summaryEl.innerHTML = '';
+    let cap = r.captain || {};
+    let banner = document.createElement('div');
+    banner.className = 'banner blue sm';
+    banner.textContent = r.date + ' WIB (' + r.timezone + ') — ' + (cap.summary || 'ringkasan belum tersedia');
+    summaryEl.appendChild(banner);
+
+    let counts = document.createElement('div');
+    counts.className = 'row mt';
+    let dlv = cap.delivery_counts || {};
+    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
+      let chip = document.createElement('span');
+      chip.className = 'chip mono';
+      chip.textContent = 'delivery ' + st + ': ' + (dlv[st] || 0);
+      counts.appendChild(chip);
+    });
+    summaryEl.appendChild(counts);
+
+    let agentsEl = el('report-agents');
+    agentsEl.innerHTML = '';
+    let table = document.createElement('table');
+    let thead = document.createElement('thead');
+    let hr = document.createElement('tr');
+    ['Agen', 'Pesan', 'Draf', 'Delivery', 'Persetujuan dibuat', 'Diputus'].forEach(h => {
+      let th = document.createElement('th');
+      th.textContent = h;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    let tbody = document.createElement('tbody');
+    (r.agents || []).forEach(ag => {
+      let tr = document.createElement('tr');
+      let values = [
+        (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')',
+        ag.messages_sent,
+        ag.drafts,
+        ag.deliveries,
+        ag.approvals_created,
+        ag.approvals_decided
+      ];
+      values.forEach(v => {
+        let td = document.createElement('td');
+        td.textContent = String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    agentsEl.appendChild(table);
+  }
+
+  el('btn-refresh-report').addEventListener('click', loadDailyReport);
+
   // --- SSE Stabil (biarkan reconnect bawaan EventSource, jangan buat EventSource baru di onerror) ---
   function startSSE() {
     if (sseSource && sseSource.readyState !== EventSource.CLOSED) {
@@ -1216,6 +1616,12 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         lastEventID = parseInt(event.lastEventId, 10);
       }
       loadApprovals();
+    });
+    sseSource.addEventListener('calendar.changed', (event) => {
+      if (event.lastEventId) {
+        lastEventID = parseInt(event.lastEventId, 10);
+      }
+      loadCalendar();
     });
     ['agent.presence', 'agent.path_mode', 'agent.pause'].forEach(evName => {
       sseSource.addEventListener(evName, (event) => {

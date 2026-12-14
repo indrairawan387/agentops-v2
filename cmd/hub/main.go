@@ -19,7 +19,9 @@ import (
 func main() {
 	var (
 		listenAddr        = flag.String("listen", "127.0.0.1:8080", "HTTP listen address")
-		dataDir           = flag.String("data-dir", "", "Directory for persistent hub state and audit log")
+		dataDir           = flag.String("data-dir", "", "Directory for persistent hub state and audit log (env AGENTOPS_HUB_DATA_DIR)")
+		stateFile         = flag.String("state-file", "", "Explicit state file path (default <data-dir>/state.json, env AGENTOPS_HUB_STATE_FILE)")
+		fileRoot          = flag.String("file-root", "", "Read-only project file root; empty disables the file index (env AGENTOPS_HUB_FILE_ROOT)")
 		minCheckerVersion = flag.String("min-checker-version", "2.1.0", "Minimum allowed checker semver")
 		maxGlobalConns    = flag.Int("max-global-conns", 48, "Maximum concurrent wait+SSE connections")
 		maxConnsPerIP     = flag.Int("max-conns-per-ip", 24, "Maximum concurrent connections per IP")
@@ -30,6 +32,17 @@ func main() {
 
 	cfg := hub.DefaultConfig()
 	cfg.DataDir = *dataDir
+	if cfg.DataDir == "" {
+		cfg.DataDir = strings.TrimSpace(os.Getenv("AGENTOPS_HUB_DATA_DIR"))
+	}
+	cfg.StateFile = *stateFile
+	if cfg.StateFile == "" {
+		cfg.StateFile = strings.TrimSpace(os.Getenv("AGENTOPS_HUB_STATE_FILE"))
+	}
+	cfg.FileRoot = *fileRoot
+	if cfg.FileRoot == "" {
+		cfg.FileRoot = strings.TrimSpace(os.Getenv("AGENTOPS_HUB_FILE_ROOT"))
+	}
 	cfg.MinCheckerVersion = *minCheckerVersion
 	cfg.MaxGlobalConns = *maxGlobalConns
 	cfg.MaxConnsPerIP = *maxConnsPerIP
@@ -40,6 +53,9 @@ func main() {
 	}
 	if salt := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_IP_SALT")); salt != "" {
 		cfg.RemoteAddrSalt = []byte(salt)
+	}
+	if cfg.DataDir == "" && cfg.StateFile == "" {
+		log.Printf("WARNING: persistent state disabled (set -data-dir or AGENTOPS_HUB_DATA_DIR); drafts/approvals/calendar will not survive restart")
 	}
 
 	h, err := hub.NewHub(cfg)
@@ -78,8 +94,11 @@ func main() {
 		Addr:              *listenAddr,
 		Handler:           h,
 		ReadHeaderTimeout: 10 * time.Second,
-		WriteTimeout:      45 * time.Second,
-		IdleTimeout:       120 * time.Second,
+		// WriteTimeout must stay 0: it is an absolute deadline for the whole
+		// response, which would kill long-lived SSE streams after 45s. Slow
+		// clients are bounded by IdleTimeout/heartbeats and the connection caps.
+		WriteTimeout: 0,
+		IdleTimeout:  120 * time.Second,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

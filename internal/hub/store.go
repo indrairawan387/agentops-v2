@@ -35,9 +35,36 @@ type persistedState struct {
 	TaskDrafts     map[string]*TaskDraft      `json:"task_drafts,omitempty"`
 	Approvals      map[string]*Approval       `json:"approvals,omitempty"`
 	ApprovalOrder  []string                   `json:"approval_order,omitempty"`
+	CalendarEvents map[string]*CalendarEvent  `json:"calendar_events,omitempty"`
+	CalendarOrder  []string                   `json:"calendar_order,omitempty"`
 	NextSeq        int64                      `json:"next_seq"`
 	NextID         uint64                     `json:"next_id"`
 	Passkeys       []persistedPasskey         `json:"passkeys,omitempty"`
+}
+
+// stateFilePath returns the configured state file path. An explicit StateFile
+// wins; otherwise it lives at <DataDir>/state.json. Empty means no persistence.
+func (h *Hub) stateFilePath() string {
+	if h.cfg.StateFile != "" {
+		return h.cfg.StateFile
+	}
+	if h.cfg.DataDir == "" {
+		return ""
+	}
+	return filepath.Join(h.cfg.DataDir, "state.json")
+}
+
+// auditFilePath returns the append-only audit log path. It follows DataDir, or
+// the directory of an explicit StateFile when no DataDir is configured. Empty
+// means audits are kept in memory only.
+func (h *Hub) auditFilePath() string {
+	if h.cfg.DataDir != "" {
+		return filepath.Join(h.cfg.DataDir, "audit_events.jsonl")
+	}
+	if h.cfg.StateFile != "" {
+		return filepath.Join(filepath.Dir(h.cfg.StateFile), "audit_events.jsonl")
+	}
+	return ""
 }
 
 func computeAuditHash(ev AuditEvent) string {
@@ -89,17 +116,20 @@ func (h *Hub) appendAuditLocked(actorType, actorID, action, target, detail strin
 	ev.Hash = computeAuditHash(ev)
 	h.audits = append(h.audits, ev)
 
-	if h.cfg.DataDir != "" {
+	if p := h.auditFilePath(); p != "" {
 		_ = h.appendAuditFileLocked(ev)
 	}
 	return ev
 }
 
 func (h *Hub) appendAuditFileLocked(ev AuditEvent) error {
-	if err := os.MkdirAll(h.cfg.DataDir, 0o700); err != nil {
+	p := h.auditFilePath()
+	if p == "" {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
 		return err
 	}
-	p := filepath.Join(h.cfg.DataDir, "audit_events.jsonl")
 	f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
@@ -114,10 +144,11 @@ func (h *Hub) appendAuditFileLocked(ev AuditEvent) error {
 }
 
 func (h *Hub) saveStateLocked() error {
-	if h.cfg.DataDir == "" {
+	target := h.stateFilePath()
+	if target == "" {
 		return nil
 	}
-	if err := os.MkdirAll(h.cfg.DataDir, 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return err
 	}
 	toks := make(map[string]TokenCredential, len(h.tokens))
@@ -150,6 +181,8 @@ func (h *Hub) saveStateLocked() error {
 		TaskDrafts:     h.taskDrafts,
 		Approvals:      h.approvals,
 		ApprovalOrder:  h.approvalOrder,
+		CalendarEvents: h.calendarEvents,
+		CalendarOrder:  h.calendarOrder,
 		NextSeq:        h.nextSeq,
 		NextID:         h.nextID,
 	}
@@ -157,7 +190,6 @@ func (h *Hub) saveStateLocked() error {
 	if err != nil {
 		return err
 	}
-	target := filepath.Join(h.cfg.DataDir, "state.json")
 	tmp := target + ".tmp"
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
@@ -166,34 +198,36 @@ func (h *Hub) saveStateLocked() error {
 }
 
 func (h *Hub) loadFromDiskLocked() error {
-	if h.cfg.DataDir == "" {
-		return nil
-	}
-	auditPath := filepath.Join(h.cfg.DataDir, "audit_events.jsonl")
-	if f, err := os.Open(auditPath); err == nil {
-		defer f.Close()
-		sc := bufio.NewScanner(f)
-		sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
-		for sc.Scan() {
-			line := sc.Bytes()
-			if len(line) == 0 {
-				continue
+	auditPath := h.auditFilePath()
+	if auditPath != "" {
+		if f, err := os.Open(auditPath); err == nil {
+			defer f.Close()
+			sc := bufio.NewScanner(f)
+			sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+			for sc.Scan() {
+				line := sc.Bytes()
+				if len(line) == 0 {
+					continue
+				}
+				var ev AuditEvent
+				if err := json.Unmarshal(line, &ev); err != nil {
+					return fmt.Errorf("corrupt audit_events.jsonl: %w", err)
+				}
+				h.audits = append(h.audits, ev)
 			}
-			var ev AuditEvent
-			if err := json.Unmarshal(line, &ev); err != nil {
-				return fmt.Errorf("corrupt audit_events.jsonl: %w", err)
+			if err := sc.Err(); err != nil {
+				return err
 			}
-			h.audits = append(h.audits, ev)
-		}
-		if err := sc.Err(); err != nil {
-			return err
-		}
-		if err := VerifyAuditChain(h.audits); err != nil {
-			return err
+			if err := VerifyAuditChain(h.audits); err != nil {
+				return err
+			}
 		}
 	}
 
-	statePath := filepath.Join(h.cfg.DataDir, "state.json")
+	statePath := h.stateFilePath()
+	if statePath == "" {
+		return nil
+	}
 	raw, err := os.ReadFile(statePath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -243,6 +277,12 @@ func (h *Hub) loadFromDiskLocked() error {
 	}
 	if st.ApprovalOrder != nil {
 		h.approvalOrder = st.ApprovalOrder
+	}
+	if st.CalendarEvents != nil {
+		h.calendarEvents = st.CalendarEvents
+	}
+	if st.CalendarOrder != nil {
+		h.calendarOrder = st.CalendarOrder
 	}
 	for kHex, cred := range st.Tokens {
 		b, err := hex.DecodeString(kHex)

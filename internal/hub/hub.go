@@ -75,6 +75,8 @@ type Hub struct {
 	taskDrafts        map[string]*TaskDraft
 	approvals         map[string]*Approval
 	approvalOrder     []string
+	calendarEvents    map[string]*CalendarEvent
+	calendarOrder     []string
 	keepaliveUsage    map[string]map[string]int // agentID -> YYYY-MM-DD -> count
 	wakeWindow        map[string][]time.Time    // agentID -> wake timestamps (1h)
 	reconnectWindow   map[string][]time.Time    // agentID -> wait connect timestamps (1m)
@@ -159,6 +161,15 @@ func NewHub(cfg Config) (*Hub, error) {
 	if cfg.KeepaliveDailyLimit <= 0 {
 		cfg.KeepaliveDailyLimit = 40
 	}
+	if cfg.FilePreviewMaxBytes <= 0 {
+		cfg.FilePreviewMaxBytes = 256 * 1024
+	}
+	if cfg.SearchLimit <= 0 {
+		cfg.SearchLimit = 20
+	}
+	if cfg.CalendarMaxEvents <= 0 {
+		cfg.CalendarMaxEvents = 1000
+	}
 	if cfg.MinCheckerVersion != "" {
 		if _, err := ParseSemver(cfg.MinCheckerVersion); err != nil {
 			return nil, fmt.Errorf("invalid MinCheckerVersion: %w", err)
@@ -186,6 +197,7 @@ func NewHub(cfg Config) (*Hub, error) {
 		idempotency:       make(map[string]idempotencyRecord),
 		taskDrafts:        make(map[string]*TaskDraft),
 		approvals:         make(map[string]*Approval),
+		calendarEvents:    make(map[string]*CalendarEvent),
 		keepaliveUsage:    make(map[string]map[string]int),
 		wakeWindow:        make(map[string][]time.Time),
 		reconnectWindow:   make(map[string][]time.Time),
@@ -2015,8 +2027,11 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no") // Disable nginx buffer for true SSE
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusOK)
-	_, _ = fmt.Fprintf(w, ": connected\n\n")
+	// Native EventSource reconnects itself; retry controls the backoff and the
+	// browser re-sends Last-Event-ID on reconnect (header handled above).
+	_, _ = fmt.Fprintf(w, ": connected\nretry: 3000\n\n")
 	flusher.Flush()
 
 	writeSSEEvent := func(ev Event) bool {

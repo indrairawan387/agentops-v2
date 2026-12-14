@@ -1,7 +1,6 @@
 package hub
 
 import (
-	"crypto/rand"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -171,7 +170,7 @@ func TestDM_Send_EmptyBody(t *testing.T) {
 
 // TestDM_Send_NoSession verifies 401 without session cookie
 func TestDM_Send_NoSession(t *testing.T) {
-	h, _ := NewHub(TestConfig("/tmp/agentops-v2-test-dm-nosess"))
+	h, _ := NewHub(TestConfig(t.TempDir()))
 	h.RegisterPilot4Agents(ModeWait)
 
 	req := httptest.NewRequest("POST", "/api/v2/web/dm/send", strings.NewReader(`{
@@ -388,7 +387,7 @@ func TestDrafts_GetAll(t *testing.T) {
 // dmDraftTestHub creates a hub with authenticated web session and returns hub + session cookie
 func dmDraftTestHub(t *testing.T) (*Hub, *http.Cookie) {
 	t.Helper()
-	h, err := NewHub(TestConfig("/tmp/agentops-v2-test-dm-" + randString(6)))
+	h, err := NewHub(TestConfig(t.TempDir()))
 	if err != nil {
 		t.Fatalf("NewHub: %v", err)
 	}
@@ -417,10 +416,4 @@ func dmDraftTestHub(t *testing.T) (*Hub, *http.Cookie) {
 	}
 
 	return h, cookie
-}
-
-func randString(n int) string {
-	b := make([]byte, n)
-	rand.Read(b)
-	return strings.ReplaceAll(strings.ReplaceAll(string(b), "+", ""), "/", "")
 }

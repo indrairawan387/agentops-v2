@@ -109,6 +109,11 @@ type Config struct {
 	RequireVersionOnWait      bool
 	RequireIdempotencyKey     bool
 	DataDir                   string
+	StateFile                 string
+	FileRoot                  string
+	FilePreviewMaxBytes       int
+	SearchLimit               int
+	CalendarMaxEvents         int
 	TokenPepper               []byte
 	RemoteAddrSalt            []byte
 }
@@ -138,6 +143,9 @@ func DefaultConfig() Config {
 		MinCheckerVersion:         "2.1.0",
 		RequireVersionOnWait:      false,
 		RequireIdempotencyKey:     true,
+		FilePreviewMaxBytes:       256 * 1024,
+		SearchLimit:               20,
+		CalendarMaxEvents:         1000,
 	}
 }
 
@@ -410,4 +418,83 @@ type Snapshot struct {
 	ActiveGlobalConns  int                      `json:"active_global_conns"`
 	ActiveWaiters      int                      `json:"active_waiters"`
 	ActiveSSE          int                      `json:"active_sse"`
+}
+
+// FileEntry is a single read-only entry in the configured file root index.
+// Only whitelisted text extensions and non-credential names are ever returned.
+type FileEntry struct {
+	Path       string    `json:"path"`
+	Name       string    `json:"name"`
+	Size       int64     `json:"size"`
+	ModifiedAt time.Time `json:"modified_at"`
+}
+
+// CalendarEvent is an internal calendar event. Times are stored in UTC and
+// rendered as Asia/Jakarta (WIB) at the API boundary.
+type CalendarEvent struct {
+	ID        string    `json:"event_id"`
+	Title     string    `json:"title"`
+	Notes     string    `json:"notes,omitempty"`
+	StartAt   time.Time `json:"start_at"`
+	EndAt     time.Time `json:"end_at,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	CreatedBy string    `json:"created_by"`
+}
+
+// CalendarEventView adds explicit WIB renderings so the UI never has to guess.
+type CalendarEventView struct {
+	CalendarEvent
+	Timezone string `json:"timezone"`
+	StartWIB string `json:"start_wib"`
+	EndWIB   string `json:"end_wib,omitempty"`
+}
+
+type SearchResult struct {
+	Type      string    `json:"type"` // draft | message | file | audit
+	ID        string    `json:"id"`
+	Title     string    `json:"title"`
+	Summary   string    `json:"summary"`
+	ThreadID  string    `json:"thread_id,omitempty"`
+	CreatedAt time.Time `json:"created_at,omitempty"`
+}
+
+type SearchData struct {
+	Query     string         `json:"query"`
+	Results   []SearchResult `json:"results"`
+	Counts    map[string]int `json:"counts"`
+	Limit     int            `json:"limit"`
+	Truncated bool           `json:"truncated"`
+}
+
+type DailyAgentReport struct {
+	AgentID           string         `json:"agent_id"`
+	Name              string         `json:"name"`
+	MessagesSent      int            `json:"messages_sent"`
+	Drafts            int            `json:"drafts"`
+	Deliveries        int            `json:"deliveries"`
+	DeliveriesByState map[string]int `json:"deliveries_by_state"`
+	ApprovalsCreated  int            `json:"approvals_created"`
+	ApprovalsDecided  int            `json:"approvals_decided"`
+}
+
+type DailyCaptainSummary struct {
+	Summary          string         `json:"summary"`
+	Messages         int            `json:"messages"`
+	Drafts           int            `json:"drafts"`
+	ApprovalsCreated int            `json:"approvals_created"`
+	ApprovalsDecided int            `json:"approvals_decided"`
+	PendingApprovals int            `json:"pending_approvals"`
+	DeliveryCounts   map[string]int `json:"delivery_counts"`
+}
+
+type DailyReport struct {
+	Date           string              `json:"date"`
+	Timezone       string              `json:"timezone"`
+	WindowStart    time.Time           `json:"window_start"`
+	WindowEnd      time.Time           `json:"window_end"`
+	WindowStartWIB string              `json:"window_start_wib"`
+	WindowEndWIB   string              `json:"window_end_wib"`
+	Captain        DailyCaptainSummary `json:"captain"`
+	Agents         []DailyAgentReport  `json:"agents"`
+	GeneratedAt    time.Time           `json:"generated_at"`
 }

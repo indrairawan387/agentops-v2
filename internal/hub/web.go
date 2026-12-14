@@ -60,6 +60,12 @@ func (h *Hub) registerWebHandlers() {
 	h.mux.HandleFunc("/api/v2/web/inbox", h.handleWebInbox)
 	h.mux.HandleFunc("/api/v2/web/approvals", h.handleWebApprovals)
 	h.mux.HandleFunc("/api/v2/web/approvals/decide", h.handleWebApprovalsDecide)
+	h.mux.HandleFunc("/api/v2/web/files", h.handleWebFiles)
+	h.mux.HandleFunc("/api/v2/web/files/preview", h.handleWebFilePreview)
+	h.mux.HandleFunc("/api/v2/web/calendar/events", h.handleWebCalendarEvents)
+	h.mux.HandleFunc("/api/v2/web/calendar/events/", h.handleWebCalendarEvents)
+	h.mux.HandleFunc("/api/v2/web/search", h.handleWebSearch)
+	h.mux.HandleFunc("/api/v2/web/reports/daily", h.handleWebDailyReport)
 
 	sub, _ := fs.Sub(staticFiles, "static")
 	h.mux.Handle("/", http.FileServer(http.FS(sub)))
