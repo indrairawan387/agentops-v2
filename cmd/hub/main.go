@@ -55,6 +55,9 @@ func main() {
 	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PIXEL_CHECKER_TOKEN")); tok != "" {
 		h.RegisterToken(tok, hub.ScopeHubWait, "pixel")
 	}
+	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PIXEL_AGENT_TOKEN")); tok != "" {
+		h.RegisterToken(tok, hub.ScopeAgent, "pixel")
+	}
 	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_CAMISADO_AGENT_TOKEN")); tok != "" {
 		h.RegisterToken(tok, hub.ScopeAgent, "camisado")
 	}
