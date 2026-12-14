@@ -543,15 +543,13 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
     let text = inp.value.trim();
     if (!text) return;
     try {
-      let res = await fetch('/api/v2/hub/messages', {
+      let res = await fetch('/api/v2/web/captain/send', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Idempotency-Key': 'web-' + Date.now()
+          'X-AgentOps-CSRF': '1'
         },
         body: JSON.stringify({
-          thread_id: 'thr_v2k4',
-          kind: 'chat_captain',
           body: text,
           mentions: extractMentions(text)
         })
@@ -559,7 +557,7 @@ input,textarea{width:100%;background:var(--panel3);border:1px solid var(--border
       let data = await res.json();
       if (data.ok) {
         inp.value = '';
-        loadThreadMessages('thr_v2k4');
+        loadThreadMessages(data.thread_id);
       } else {
         alert('Gagal kirim: ' + (data.error ? data.error.message : 'error'));
       }

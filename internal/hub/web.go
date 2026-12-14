@@ -49,6 +49,7 @@ func (h *Hub) registerWebHandlers() {
 	h.mux.HandleFunc("/api/v2/web/agents/presence", h.handleWebPresence)
 	h.mux.HandleFunc("/api/v2/web/agents/", h.handleWebAgentControl)
 	h.mux.HandleFunc("/api/v2/web/control/", h.handleWebControl)
+	h.mux.HandleFunc("/api/v2/web/captain/send", h.handleWebCaptainSend)
 
 	sub, _ := fs.Sub(staticFiles, "static")
 	h.mux.Handle("/", http.FileServer(http.FS(sub)))
@@ -702,6 +703,171 @@ func (h *Hub) handleWebControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "message": "control executed"})
+}
+
+type captainSendReq struct {
+	Body     string   `json:"body"`
+	Mentions []string `json:"mentions"`
+}
+
+func (h *Hub) handleWebCaptainSend(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	// Require web session cookie
+	if _, ok := h.authenticateWebSession(r); !ok {
+		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
+		return
+	}
+
+	// Require CSRF header
+	if r.Header.Get("X-AgentOps-CSRF") != "1" {
+		h.writeError(w, http.StatusForbidden, "WEB_CSRF_REQUIRED", "missing or invalid X-AgentOps-CSRF header")
+		return
+	}
+
+	var req captainSendReq
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "invalid json")
+		return
+	}
+
+	// Validate body not empty
+	body := strings.TrimSpace(req.Body)
+	if body == "" {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "body cannot be empty")
+		return
+	}
+	if len(body) > 16*1024 {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "body too long")
+		return
+	}
+
+	// Validate mentions: max 3, each must be known agent
+	if len(req.Mentions) > 3 {
+		h.writeError(w, http.StatusBadRequest, ErrBadRequest, "max 3 mentions allowed")
+		return
+	}
+
+	now := time.Now().UTC()
+	h.mu.Lock()
+	for _, m := range req.Mentions {
+		if _, exists := h.agents[m]; !exists {
+			h.mu.Unlock()
+			h.writeError(w, http.StatusBadRequest, ErrBadRequest, "unknown agent mention: "+m)
+			return
+		}
+	}
+
+	// Create or reuse captain thread (kind captain)
+	var th *Thread
+	if existing := h.threads["thr_captain"]; existing != nil && existing.Kind == ThreadCaptain {
+		th = existing
+	} else {
+		for _, candidate := range h.threads {
+			if candidate != nil && candidate.Kind == ThreadCaptain {
+				if th == nil || candidate.ID < th.ID {
+					th = candidate
+				}
+			}
+		}
+	}
+	if th == nil {
+		members := map[string]bool{"indra": true}
+		for id := range h.agents {
+			members[id] = true
+		}
+		th = &Thread{
+			ID:            "thr_captain",
+			Kind:          ThreadCaptain,
+			Title:         "Kapten",
+			Members:       members,
+			CreatedAt:     now,
+			LastMessageAt: now,
+		}
+		h.threads[th.ID] = th
+	}
+	if th.Members == nil {
+		th.Members = map[string]bool{"indra": true}
+	}
+	th.Members["indra"] = true
+	threadID := th.ID
+	th.LastMessageAt = now
+
+	// Create message
+	msgID := h.nextUniqueID("msg")
+	msg := Message{
+		ID:         msgID,
+		ThreadID:   threadID,
+		SenderType: "captain",
+		SenderID:   "indra",
+		Kind:       string(KindChatCaptain),
+		Body:       body,
+		Mentions:   append([]string(nil), req.Mentions...),
+		HopCount:   0,
+		CreatedAt:  now,
+	}
+	h.messages[msgID] = msg
+	h.messageOrder = append(h.messageOrder, msgID)
+
+	var createdDeliveries []Delivery
+	var toWake []*waiter
+	seenMention := make(map[string]bool, len(req.Mentions))
+
+	for _, targetID := range req.Mentions {
+		if seenMention[targetID] {
+			continue
+		}
+		seenMention[targetID] = true
+		th.Members[targetID] = true
+		ag, exists := h.agents[targetID]
+		if !exists {
+			continue
+		}
+		dlvID := h.nextUniqueID("dlv")
+		dlv := &Delivery{
+			ID:        dlvID,
+			MessageID: msgID,
+			ThreadID:  threadID,
+			AgentID:   targetID,
+			Kind:      string(KindChatCaptain),
+			State:     DeliveryQueued,
+			CreatedAt: now,
+			UpdatedAt: now,
+		}
+		h.deliveries[dlvID] = dlv
+		h.deliveryOrder = append(h.deliveryOrder, dlvID)
+		createdDeliveries = append(createdDeliveries, *dlv)
+
+		if !ag.Paused && (ag.PathMode == ModeWait || ag.PathMode == ModeShadow) {
+			if wt, ok := h.waiters[targetID]; ok {
+				toWake = append(toWake, wt)
+			}
+		}
+	}
+	if createdDeliveries == nil {
+		createdDeliveries = []Delivery{}
+	}
+
+	h.appendEventLocked("message.created", threadID, "indra", msgID, now)
+	_ = h.saveStateLocked()
+	h.mu.Unlock()
+
+	for _, wt := range toWake {
+		select {
+		case wt.wakeCh <- struct{}{}:
+		default:
+		}
+	}
+
+	h.writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok":         true,
+		"message_id": msgID,
+		"thread_id":  threadID,
+		"deliveries": createdDeliveries,
+	})
 }
 
 func cookieSecure(r *http.Request) bool {

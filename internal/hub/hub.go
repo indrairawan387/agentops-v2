@@ -1880,15 +1880,26 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
-	cred, ok := h.authenticate(r)
-	if !ok {
+
+	// Accept web session cookie OR gateway token (read/admin)
+	sess, hasWebSession := h.authenticateWebSession(r)
+	var cred TokenCredential
+	var hasToken bool
+	if !hasWebSession {
+		cred, hasToken = h.authenticate(r)
+	}
+	if !hasWebSession && !hasToken {
 		writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
 		return
 	}
-	if cred.Scope != ScopeGatewayRead && cred.Scope != ScopeAdmin {
-		h.rejectForbiddenAndAudit(w, cred, "auth.forbidden", "/api/v2/web/events/stream", "scope="+string(cred.Scope))
-		return
+
+	if hasToken {
+		if cred.Scope != ScopeGatewayRead && cred.Scope != ScopeAdmin {
+			h.rejectForbiddenAndAudit(w, cred, "auth.forbidden", "/api/v2/web/events/stream", "scope="+string(cred.Scope))
+			return
+		}
 	}
+	// Web session valid -> stream allowed, sessID from session
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
@@ -1898,6 +1909,9 @@ func (h *Hub) handleSSE(w http.ResponseWriter, r *http.Request) {
 
 	ip := h.clientIP(r)
 	sessID := cred.SubjectID
+	if hasWebSession {
+		sessID = sess.SessionID
+	}
 
 	var lastSeq int64
 	if rawLast := strings.TrimSpace(r.Header.Get("Last-Event-ID")); rawLast != "" {
