@@ -256,7 +256,7 @@ a{color:var(--cyan)}
     <div class="foot">
       <div class="row" style="gap:6px"><span class="warn" id="side-live">○ Menyambung…</span><span class="mono sm mut">SSE</span></div>
       <div class="uptime" id="uptime-bars" title="Riwayat koneksi SSE sesi ini (24 menit terakhir)"></div>
-      <div class="sm mut foot-line" id="lbl-side-rollout">4 aktif nyata · 8 menunggu rollout nyata</div>
+      <div class="sm mut foot-line" id="lbl-side-rollout">Memuat presence nyata…</div>
       <div class="sm mut foot-line">Sesi: <span id="side-session" class="mono">passkey</span></div>
       <div class="mono sm dim foot-detail">hub_wait · nol token menunggu · Ctrl+K cari</div>
     </div>
@@ -291,14 +291,14 @@ a{color:var(--cyan)}
             <span class="grow"><b class="sm">#Kapten</b><span class="sm mut" style="display:block">Ruang Kapten</span></span>
           </button>
           <div class="side-sub"><b class="sm">DM 12 AGEN</b><span id="lbl-dm-count" class="mono sm mut">12/12</span></div>
-          <div class="sm mut" id="lbl-dm-rollout">4 aktif nyata · 8 menunggu rollout nyata</div>
+          <div class="sm mut" id="lbl-dm-rollout">Memuat presence nyata…</div>
           <div id="dm-list" class="dm-list"></div>
         </aside>
 
         <div class="chat-main">
           <div class="msg kapten chat-intro">
             <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span><span class="chip amber kapten-chip">Kapten</span></div>
-            <p id="chat-intro-text">Selamat datang di Wadah V2.6. Komposer di bawah mengirim ke thread ini; <span class="mono">/tugas</span> membuat draf, bukan tugas resmi. Label rollout jujur: 4 agen inti sudah aktif nyata, 8 agen menunggu rollout nyata.</p>
+            <p id="chat-intro-text">Selamat datang di Wadah V2.6. Komposer di bawah mengirim ke thread ini; <span class="mono">/tugas</span> membuat draf, bukan tugas resmi. Label mengikuti presence nyata di panel agen.</p>
           </div>
 
           <div class="thread" id="thread-panel">
@@ -344,7 +344,7 @@ a{color:var(--cyan)}
         <div><h2>Status 12 Agen</h2><p class="sm mut">Presence jujur dari bukti koneksi/delivery. Nama + peran selalu tertulis; warna bukan satu-satunya penanda.</p></div>
         <span class="grow"></span>
         <span class="chip cyan" id="lbl-registry-count">12/12 terdaftar</span>
-        <span class="chip amber" id="lbl-status-rollout">4 aktif nyata · 8 menunggu rollout nyata</span>
+        <span class="chip amber" id="lbl-status-rollout">Memuat presence nyata…</span>
         <button id="btn-refresh-status" class="btn ghost sm">Muat ulang</button>
       </div>
       <div class="banner blue sm">
@@ -487,7 +487,7 @@ a{color:var(--cyan)}
       <div class="view-head">
         <div><h2>Pengaturan — 12 Agen</h2><p class="sm mut">Sakelar <span class="mono">path_mode</span> (<span class="mono">poll|shadow|wait</span>) dan <span class="mono">pause</span> per agen, dibaca dari data nyata. Memerlukan sesi Passkey.</p></div>
         <span class="grow"></span>
-        <span class="chip amber" id="lbl-settings-rollout">4 aktif nyata · 8 menunggu rollout nyata</span>
+        <span class="chip amber" id="lbl-settings-rollout">Memuat presence nyata…</span>
         <button id="btn-refresh-settings" class="btn ghost sm">Muat ulang</button>
       </div>
       <div id="settings-totp-warn" class="banner amber sm hidden">Sesi TOTP terbatas: ubah path-mode atau pause membutuhkan login Passkey.</div>
@@ -1342,10 +1342,14 @@ a{color:var(--cyan)}
   }
 
   function updateRolloutLabels(d) {
-    if (!d) return;
-    let core = (typeof d.core_active === 'number') ? d.core_active : 4;
-    let pending = (typeof d.pending_real_rollout === 'number') ? d.pending_real_rollout : 8;
-    let text = core + ' aktif nyata · ' + pending + ' menunggu rollout nyata';
+    // Label follows real presence, not a stale hardcoded 4/8 split:
+    // active = agents whose presence is not offline right now.
+    let agents = cachedAgents || [];
+    let active = agents.filter(function(a) { return a.presence && a.presence !== 'offline'; }).length;
+    let total = agents.length || 12;
+    let text = agents.length
+      ? active + ' aktif nyata · ' + (total - active) + ' belum aktif · ' + total + '/12 terdaftar'
+      : 'Memuat presence nyata…';
     ['lbl-dm-rollout', 'lbl-status-rollout', 'lbl-side-rollout', 'lbl-settings-rollout'].forEach(function(id) {
       let e = el(id);
       if (e) e.textContent = text;
@@ -2082,8 +2086,10 @@ a{color:var(--cyan)}
     updateRolloutLabels(d);
     let summary = el('rollout-summary');
     summary.className = 'banner blue sm';
-    summary.textContent = 'Rollout jujur: ' + d.core_active + ' agen inti sudah aktif nyata · ' +
-      d.pending_real_rollout + ' agen menunggu rollout nyata · ' + d.readiness_active +
+    let liveAgents = cachedAgents || [];
+    let liveActive = liveAgents.filter(function(a) { return a.presence && a.presence !== 'offline'; }).length;
+    summary.textContent = 'Rollout jujur: ' + liveActive + ' agen aktif nyata (presence) · ' +
+      Math.max(0, (liveAgents.length || 12) - liveActive) + ' agen belum aktif · ' + d.readiness_active +
       ' status kesiapan "aktif". Bukan klaim 12 aktif.';
 
     let groups = el('rollout-groups');
