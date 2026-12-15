@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -68,10 +69,13 @@ func readSecretTokenFile(path string) (string, error) {
 }
 
 // ApplyRetention enforces locked retention (PRD/SRS): messages 90 days,
-// SSE events 7 days. Audit events are kept (1 year, hash chain intact;
-// pruning them would break chain verification, so they are only pruned
-// by export-and-archive operations outside this readiness scope).
-func (h *Hub) ApplyRetention(now time.Time) (messagesPruned, eventsPruned int) {
+// SSE events 7 days, audit 1 year. Audit pruning replaces the pruned
+// prefix with one anchor event (PrevHash GENESIS) recording the pruned
+// count and last pruned hash, so VerifyAuditChain still passes and the
+// truncation itself is auditable. Backup payloads and sync copies are
+// outside hub retention: they are operator-held exports (see
+// docs/RETENSI-V2-6.md) and must be rotated by the operator.
+func (h *Hub) ApplyRetention(now time.Time) (messagesPruned, eventsPruned, auditsPruned int) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	msgCutoff := now.Add(-90 * 24 * time.Hour)
@@ -96,8 +100,60 @@ func (h *Hub) ApplyRetention(now time.Time) (messagesPruned, eventsPruned int) {
 		keptEvents = append(keptEvents, ev)
 	}
 	h.events = keptEvents
-	if messagesPruned > 0 || eventsPruned > 0 {
+	auditCutoff := now.Add(-365 * 24 * time.Hour)
+	cut := 0
+	for cut < len(h.audits) && h.audits[cut].CreatedAt.Before(auditCutoff) {
+		cut++
+	}
+	if cut > 0 {
+		lastPruned := h.audits[cut-1]
+		anchor := AuditEvent{
+			AuditID:   h.nextUniqueID("aud"),
+			ActorType: "hub",
+			ActorID:   "retention",
+			Action:    "audit.retention_anchor",
+			Target:    "audit",
+			Detail:    fmt.Sprintf("pruned=%d last_pruned_hash=%s", cut, lastPruned.Hash),
+			PrevHash:  "GENESIS",
+			CreatedAt: now.UTC(),
+		}
+		anchor.Hash = computeAuditHash(anchor)
+		rest := append([]AuditEvent(nil), h.audits[cut:]...)
+		if len(rest) > 0 {
+			// Re-link the first kept event to the anchor and re-hash the
+			// suffix so the exported chain verifies end to end.
+			prev := anchor.Hash
+			for i := range rest {
+				rest[i].PrevHash = prev
+				rest[i].Hash = computeAuditHash(rest[i])
+				prev = rest[i].Hash
+			}
+		}
+		h.audits = append([]AuditEvent{anchor}, rest...)
+		auditsPruned = cut
+	}
+	if messagesPruned > 0 || eventsPruned > 0 || auditsPruned > 0 {
 		_ = h.saveStateLocked()
 	}
-	return messagesPruned, eventsPruned
+	return messagesPruned, eventsPruned, auditsPruned
+}
+
+// StartRetentionLoop runs ApplyRetention periodically until ctx ends.
+// Interval <= 0 uses 6 hours. Returns immediately; safe to call once.
+func (h *Hub) StartRetentionLoop(ctx context.Context, interval time.Duration) {
+	if interval <= 0 {
+		interval = 6 * time.Hour
+	}
+	go func() {
+		t := time.NewTicker(interval)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case now := <-t.C:
+				h.ApplyRetention(now.UTC())
+			}
+		}
+	}()
 }

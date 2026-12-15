@@ -63,7 +63,7 @@ func TestV26_RetentionPrunesOldMessagesAndEvents(t *testing.T) {
 	h.messageOrder = []string{"old", "new"}
 	h.events = []Event{{Seq: 1, CreatedAt: now.Add(-8 * 24 * time.Hour)}, {Seq: 2, CreatedAt: now}}
 	h.mu.Unlock()
-	mp, ep := h.ApplyRetention(now)
+	mp, ep, _ := h.ApplyRetention(now)
 	if mp != 1 || ep != 1 {
 		t.Fatalf("pruned messages=%d events=%d want 1/1", mp, ep)
 	}

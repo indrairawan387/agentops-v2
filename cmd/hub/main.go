@@ -104,8 +104,8 @@ func main() {
 			log.Printf("pool token wiring error: %v", err)
 		}
 	}
-	if mp, ep := h.ApplyRetention(time.Now().UTC()); mp > 0 || ep > 0 {
-		log.Printf("retention: pruned %d message(s), %d event(s)", mp, ep)
+	if mp, ep, ap := h.ApplyRetention(time.Now().UTC()); mp > 0 || ep > 0 || ap > 0 {
+		log.Printf("retention: pruned %d message(s), %d event(s), %d audit(s)", mp, ep, ap)
 	}
 	srv := &http.Server{
 		Addr:              *listenAddr,
@@ -123,6 +123,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	h.StartRetentionLoop(ctx, 6*time.Hour)
 	go func() {
 		<-ctx.Done()
 		shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
