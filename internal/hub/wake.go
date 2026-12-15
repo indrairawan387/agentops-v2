@@ -44,6 +44,7 @@ func (h *Hub) handleWakeState(w http.ResponseWriter, r *http.Request, agentID st
 	}
 	paused := ag.Paused
 	var ids []string
+	var items []map[string]string
 	kinds := map[string]bool{}
 	var oldest time.Time
 	for _, d := range h.deliveries {
@@ -58,6 +59,7 @@ func (h *Hub) handleWakeState(w http.ResponseWriter, r *http.Request, agentID st
 			continue
 		}
 		ids = append(ids, d.ID)
+		items = append(items, map[string]string{"delivery_id": d.ID, "message_id": d.MessageID, "thread_id": d.ThreadID, "kind": d.Kind})
 		kinds[d.Kind] = true
 		if oldest.IsZero() || d.CreatedAt.Before(oldest) {
 			oldest = d.CreatedAt
@@ -83,6 +85,7 @@ func (h *Hub) handleWakeState(w http.ResponseWriter, r *http.Request, agentID st
 		"cursor":        cursor,
 		"changed":       r.URL.Query().Get("cursor") != cursor,
 		"kinds":         kindList,
+		"items":         items,
 		"paused":        paused,
 		"server_time":   time.Now().UTC(),
 	}

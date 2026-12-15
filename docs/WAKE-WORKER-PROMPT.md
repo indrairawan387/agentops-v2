@@ -16,3 +16,11 @@ Payload wake hanya ID/cursor, bukan isi. Worker wajib:
    bawaan mati tetap berlaku. Kill switch: pause agen di hub dan/atau
    file wake-disabled di VM agen; rollback path-mode poll tercatat.
 8. Token tidak pernah tampil di log/chat/OUTBOX.
+
+## Ack cepat (Tugas 76)
+Hook poll 5 detik meng-ack `received` seketika memakai token agen (nol token
+model), hub mengubah presence jadi working dan memancarkan SSE
+delivery.state + agent.presence, target tampil di layar Kapten maks 5 detik.
+Worker kemudian membaca, membalas isi (target 15-30 detik), ack replied.
+Prompt worker dipendekkan: payload ID saja, baca thread sendiri, balas
+singkat, ack replied idempotency delivery_id, dedup, anti-loop hop 6.

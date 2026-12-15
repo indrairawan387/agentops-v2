@@ -1531,7 +1531,8 @@ func (h *Hub) handleMessageAction(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, ErrLeaseExpired, "lease expired")
 		return
 	}
-	if target.State != DeliveryLeased && target.State != DeliveryReceived {
+	// Fast ack: queued may go straight to received (hook acks before worker wakes).
+	if target.State != DeliveryQueued && target.State != DeliveryLeased && target.State != DeliveryReceived {
 		h.mu.Unlock()
 		writeError(w, http.StatusConflict, ErrLeaseExpired, "delivery not leased or received")
 		return
@@ -1540,6 +1541,11 @@ func (h *Hub) handleMessageAction(w http.ResponseWriter, r *http.Request) {
 	if req.State == string(DeliveryReceived) {
 		target.State = DeliveryReceived
 		target.ReceivedAt = now
+		if ag, exists := h.agents[cred.SubjectID]; exists && ag.Presence != PresenceWorking {
+			ag.Presence = PresenceWorking
+			ag.LastChangedAt = now
+			h.appendEventLocked("agent.presence", "", cred.SubjectID, string(ag.Presence), now)
+		}
 	} else {
 		target.State = DeliveryReplied
 		target.RepliedAt = now

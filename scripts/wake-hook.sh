@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wake-state poll hook template (Fase A). Params via env:
+# Wake-state poll hook template (Fase A, poll 5 detik, ack cepat nol token). Params via env:
 #   AGENTOPS_AGENT_ID, AGENTOPS_CHECKER_TOKEN_FILE (0600), AGENTOPS_HUB_URL
 # Prints one ID-only wake line when cursor changes and pending > 0; silent otherwise.
 # Kill switch: touch $STATE_DIR/wake-disabled  (or pause agent in hub).
