@@ -1736,6 +1736,14 @@ type pauseReq struct {
 }
 
 func (h *Hub) handleAgentControl(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/wake-state") {
+		rest := strings.TrimPrefix(r.URL.Path, "/api/v2/hub/agents/")
+		parts := strings.Split(strings.Trim(rest, "/"), "/")
+		if len(parts) == 2 {
+			h.handleWakeState(w, r, parts[0])
+			return
+		}
+	}
 	if r.Method != http.MethodPost {
 		writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
