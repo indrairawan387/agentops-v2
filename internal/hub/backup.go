@@ -260,11 +260,20 @@ func (h *Hub) handleWebBackupRestore(w http.ResponseWriter, r *http.Request) {
 	} else {
 		h.taskDrafts = make(map[string]*TaskDraft)
 	}
-	if payload.Approvals != nil {
-		h.approvals = payload.Approvals
-	} else {
-		h.approvals = make(map[string]*Approval)
+	// R.A.V.E.N. S1: a restore must never resurrect or overwrite an
+	// approval that has already been decided locally. Decided approvals
+	// (approved/rejected/expired) in current state always win over the
+	// backup copy, so an old backup cannot replay a one-time approval.
+	restoredApprovals := make(map[string]*Approval, len(payload.Approvals))
+	for id, ap := range payload.Approvals {
+		restoredApprovals[id] = ap
 	}
+	for id, cur := range h.approvals {
+		if cur != nil && cur.Status != ApprovalPending {
+			restoredApprovals[id] = cur
+		}
+	}
+	h.approvals = restoredApprovals
 	h.approvalOrder = orderedIDs(payload.ApprovalOrder, h.approvals)
 	if payload.CalendarEvents != nil {
 		h.calendarEvents = payload.CalendarEvents
@@ -275,8 +284,21 @@ func (h *Hub) handleWebBackupRestore(w http.ResponseWriter, r *http.Request) {
 	if payload.Rollout != nil {
 		h.rollout = payload.Rollout
 	}
-	if payload.KeepaliveUsage != nil {
-		h.keepaliveUsage = payload.KeepaliveUsage
+	// R.A.V.E.N. S2: restore must never lower the warm-keeping daily
+	// brake counter. Merge per agent/day taking the maximum, so an old
+	// backup cannot reset the 40/day limit.
+	if h.keepaliveUsage == nil {
+		h.keepaliveUsage = make(map[string]map[string]int)
+	}
+	for agent, perDay := range payload.KeepaliveUsage {
+		if h.keepaliveUsage[agent] == nil {
+			h.keepaliveUsage[agent] = make(map[string]int)
+		}
+		for day, n := range perDay {
+			if n > h.keepaliveUsage[agent][day] {
+				h.keepaliveUsage[agent][day] = n
+			}
+		}
 	}
 	h.warmKeepingEnabled = payload.WarmKeepingEnabled
 	h.warmKeepingChangedAt = now

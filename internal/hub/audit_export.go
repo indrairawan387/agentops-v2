@@ -28,8 +28,9 @@ func (h *Hub) handleWebAuditExport(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusMethodNotAllowed, ErrMethodNotAllowed, "method not allowed")
 		return
 	}
-	if _, ok := h.authenticateWebSession(r); !ok {
-		h.writeError(w, http.StatusUnauthorized, ErrUnauthenticated, "unauthenticated")
+	// R.A.V.E.N. kecil-1: audit export requires a passkey session,
+	// same as backup export; a limited TOTP session is not enough.
+	if _, ok := h.requirePasskeySession(w, r); !ok {
 		return
 	}
 
