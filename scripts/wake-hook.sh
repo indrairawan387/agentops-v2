@@ -17,6 +17,8 @@ CURSOR=""
 TOKEN=$(cat "$TOKEN_FILE")
 RESP=$(curl -s -m 10 -H "Authorization: Bearer $TOKEN" "$HUB/api/v2/hub/agents/$AGENT/wake-state?cursor=$CURSOR") || exit 0
 # Fast ack for any of the 12 agents: received immediately, zero model tokens.
+# Template 12 agen hanya ack received: hook/checker dilarang ack replied —
+# ack replied hanya oleh worker sesudah balasan terkirim (WAKE-WORKER-PROMPT).
 AGENT_TOKEN_FILE="${AGENTOPS_AGENT_TOKEN_FILE:-$HOME/.config/agentops/v2-${AGENT}-agent-token.txt}"
 if [ -r "$AGENT_TOKEN_FILE" ]; then
   for MID in $(python3 -c "import json,sys; d=json.loads(sys.argv[1]).get('data') or {}; print(' '.join(i['message_id'] for i in d.get('items') or []))" "$RESP" 2>/dev/null); do
