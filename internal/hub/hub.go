@@ -245,6 +245,7 @@ func NewHub(cfg Config) (*Hub, error) {
 	h.mux.HandleFunc("/api/v2/hub/agents/presence", h.handlePresence)
 	h.mux.HandleFunc("/api/v2/hub/agents/", h.handleAgentControl)
 	h.mux.HandleFunc("/api/v2/hub/audit", h.handleAudit)
+	h.mux.HandleFunc("/api/v2/hub/latency", h.handleLatency)
 	h.mux.HandleFunc("/api/v2/hub/admin/min-checker-version", h.handleMinCheckerVersion)
 	h.mux.HandleFunc("/api/v2/web/events/stream", h.handleSSE)
 
@@ -1394,6 +1395,11 @@ func (h *Hub) handleMessagesRoot(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.appendEventLocked("message.created", req.ThreadID, cred.SubjectID, msgID, now)
+	// Hybrid ack: hub instantly signals queued per agent via SSE (zero tokens);
+	// the agent hook then acks received within its 5s poll.
+	for _, d := range createdDeliveries {
+		h.appendEventLocked("delivery.state", d.ThreadID, d.AgentID, "queued:"+d.ID, now)
+	}
 	_ = h.saveStateLocked()
 	h.mu.Unlock()
 
