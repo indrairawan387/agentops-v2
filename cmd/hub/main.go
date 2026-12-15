@@ -91,32 +91,21 @@ func main() {
 		log.Fatalf("init hub: %v", err)
 	}
 	if *pilotInit {
-		h.RegisterPilot4Agents(hub.ModePoll)
+		h.RegisterPool12Agents(hub.ModePoll)
 	}
 	if adminTok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_ADMIN_TOKEN")); adminTok != "" {
 		h.RegisterToken(adminTok, hub.ScopeAdmin, "admin")
 	}
-	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PIXEL_CHECKER_TOKEN")); tok != "" {
-		h.RegisterToken(tok, hub.ScopeHubWait, "pixel")
-	}
-	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_PIXEL_AGENT_TOKEN")); tok != "" {
-		h.RegisterToken(tok, hub.ScopeAgent, "pixel")
-	}
-	if tok := strings.TrimSpace(os.Getenv("AGENTOPS_HUB_CAMISADO_AGENT_TOKEN")); tok != "" {
-		h.RegisterToken(tok, hub.ScopeAgent, "camisado")
-	}
-
-	for _, a := range []string{"grey", "arlo", "camisado"} {
-		env := "AGENTOPS_HUB_" + strings.ToUpper(a) + "_CHECKER_TOKEN"
-		if tok := strings.TrimSpace(os.Getenv(env)); tok != "" {
-			h.RegisterToken(tok, hub.ScopeHubWait, a)
+	// Generic wiring for all 12 pool agents from env / 0600 token files.
+	// Registration alone never activates wait (agents stay poll/offline).
+	if n, errs := h.RegisterPoolTokensFromEnv(os.Getenv); n > 0 || len(errs) > 0 {
+		log.Printf("pool token wiring: %d token(s) registered", n)
+		for _, err := range errs {
+			log.Printf("pool token wiring error: %v", err)
 		}
 	}
-	for _, a := range []string{"grey", "arlo"} {
-		env := "AGENTOPS_HUB_" + strings.ToUpper(a) + "_AGENT_TOKEN"
-		if tok := strings.TrimSpace(os.Getenv(env)); tok != "" {
-			h.RegisterToken(tok, hub.ScopeAgent, a)
-		}
+	if mp, ep := h.ApplyRetention(time.Now().UTC()); mp > 0 || ep > 0 {
+		log.Printf("retention: pruned %d message(s), %d event(s)", mp, ep)
 	}
 	srv := &http.Server{
 		Addr:              *listenAddr,
