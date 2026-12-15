@@ -622,7 +622,7 @@ func TestUIEmbed_V25PanelsAndSafeText(t *testing.T) {
 		"panel-warm",
 		"panel-backup",
 		"panel-audit-export",
-		"4 agen inti sudah aktif nyata",
+		"aktif nyata (presence)",
 		"file-preview",
 		"calendar-start",
 		"search-input",
