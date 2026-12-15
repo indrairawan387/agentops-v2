@@ -266,7 +266,27 @@ func (h *Hub) handleWebBackupRestore(w http.ResponseWriter, r *http.Request) {
 	// backup copy, so an old backup cannot replay a one-time approval.
 	restoredApprovals := make(map[string]*Approval, len(payload.Approvals))
 	for id, ap := range payload.Approvals {
-		restoredApprovals[id] = ap
+		if ap == nil {
+			continue
+		}
+		// R.A.V.E.N.13 S1: a backup payload must never import a decided
+		// approval, not even under a brand-new ID. Any non-pending status
+		// from the payload is downgraded: pending while unexpired,
+		// expired once past its deadline, with decision fields cleared.
+		// A real decision can only be made locally after restore.
+		cp := *ap
+		if cp.Status != ApprovalPending {
+			if !cp.ExpiresAt.IsZero() && !cp.ExpiresAt.After(now) {
+				cp.Status = ApprovalExpired
+			} else {
+				cp.Status = ApprovalPending
+			}
+			cp.DecidedAt = time.Time{}
+			cp.DecidedBy = ""
+			cp.Decision = ""
+			cp.Reason = ""
+		}
+		restoredApprovals[id] = &cp
 	}
 	for id, cur := range h.approvals {
 		if cur != nil && cur.Status != ApprovalPending {
@@ -300,10 +320,9 @@ func (h *Hub) handleWebBackupRestore(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	h.warmKeepingEnabled = payload.WarmKeepingEnabled
-	h.warmKeepingChangedAt = now
-	h.warmKeepingChangedBy = sess.User
-	h.warmKeepingReason = "restore backup"
+	// R.A.V.E.N.13 S2: restore never changes warm-keeping on/off.
+	// The payload value is ignored; only an explicit passkey action
+	// through the warm-keeping endpoint may toggle it (default off).
 	if payload.NextID > h.nextID {
 		h.nextID = payload.NextID
 	}
