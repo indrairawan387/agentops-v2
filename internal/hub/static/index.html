@@ -6,170 +6,377 @@
 <title>AgentOps v2 — Hub Wadah Satu Layar</title>
 <style>
 :root{--bg:#050B14;--bg2:#070F1B;--panel:#0A1524;--panel2:#0D1A2C;--panel3:#0F2036;--border:#17304A;--border2:#1E3D5C;--text:#E6F0F8;--mut:#8BA3BA;--dim:#5C748C;--cyan:#19D3E6;--cyand:#0B3542;--green:#2FE07F;--amber:#FFB224;--red:#FF5D6C;--violet:#A78BFA;--blue:#4DA3FF;--pink:#FF7AC6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;background-image:linear-gradient(#0a152433 1px,transparent 1px),linear-gradient(90deg,#0a152433 1px,transparent 1px);background-size:44px 44px}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}.dim{color:var(--dim)}.sm{font-size:12.5px}.mt{margin-top:8px}.grow{flex:1}
-header.top{padding:20px 28px 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:0 0 6px}p{margin:6px 0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;background-image:linear-gradient(#0a152433 1px,transparent 1px),linear-gradient(90deg,#0a152433 1px,transparent 1px);background-size:44px 44px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background:radial-gradient(900px 480px at 85% -10%,rgba(25,211,230,.10),transparent 60%),radial-gradient(700px 420px at -10% 110%,rgba(167,139,250,.08),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}.dim{color:var(--dim)}.sm{font-size:12.5px}.mt{margin-top:8px}.grow{flex:1}.hidden{display:none!important}
+h1{margin:0;font-size:24px}h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 6px}p{margin:6px 0}
 .tag{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.08em}
-.screen{margin:16px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px}
-.frame{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
-.cols{display:grid;grid-template-columns:238px 1fr 320px;gap:14px}@media(max-width:1100px){.cols{grid-template-columns:1fr}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.v24-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-top:16px}@media(max-width:900px){.v24-grid{grid-template-columns:1fr}}
 .card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px}
-.card.draft{border-style:dashed}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.line{padding:8px 0;border-bottom:1px solid var(--border)}
-.ava{width:36px;height:36px;border:1.5px solid;border-radius:9px;display:grid;place-items:center;font-weight:800;background:var(--panel3)}.ava.sm2{width:28px;height:28px;font-size:13px}
-.badge{display:inline-flex;gap:6px;align-items:center;border:1px solid;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
-.badge i{width:8px;height:8px;border-radius:50%;background:currentColor}
-.cyan{color:var(--cyan);border-color:var(--cyan)}.green{color:var(--green);border-color:var(--green)}.amber{color:var(--amber);border-color:var(--amber)}.red{color:var(--red);border-color:var(--red)}.blue{color:var(--blue);border-color:var(--blue)}.violet{color:var(--violet);border-color:var(--violet)}.pink{color:var(--pink);border-color:var(--pink)}
-.chip{border:1px solid var(--border2);border-radius:999px;padding:1px 9px;font-size:12px;display:inline-block}
+.ava{width:36px;height:36px;border:1.5px solid;border-radius:9px;display:grid;place-items:center;font-weight:800;background:var(--panel3);flex:0 0 auto}.ava.sm2{width:28px;height:28px;font-size:12px}
+.badge{display:inline-flex;gap:6px;align-items:center;border:1px solid;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.badge .mono{font-size:10.5px;color:var(--dim)}
+.cyan{color:var(--cyan);border-color:var(--cyan)}.green{color:var(--green);border-color:var(--green)}.amber{color:var(--amber);border-color:var(--amber)}.red{color:var(--red);border-color:var(--red)}.blue{color:var(--blue);border-color:var(--blue)}.violet{color:var(--violet);border-color:var(--violet)}.pink{color:var(--pink);border-color:var(--pink)}.slate{color:var(--mut);border-color:var(--mut)}
+.chip{border:1px solid var(--border2);border-radius:999px;padding:1px 9px;font-size:12px;display:inline-block;white-space:nowrap}.chip.cyan{border-color:var(--cyan)}.chip.amber{border-color:var(--amber)}.chip.green{border-color:var(--green)}.chip.red{border-color:var(--red)}.chip.blue{border-color:var(--blue)}.chip.violet{border-color:var(--violet)}
 .mention{background:var(--cyand);color:var(--cyan);border-radius:6px;padding:0 6px;font-weight:700}
-.msg{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin:10px 0}
+.msg{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin:9px 0}
 .msg.kapten{border-left:3px solid var(--amber)}
+.msg p{white-space:pre-wrap;word-break:break-word;margin:7px 0 0}
+.msg .kapten-chip{font-weight:800;letter-spacing:.02em}
 .thread{border:1.5px solid var(--cyan);border-radius:10px;padding:14px;background:#081426}
+.thread-messages{max-height:52vh;overflow:auto;padding-right:2px}
 .btn{background:var(--cyan);color:#04222b;border:0;border-radius:8px;padding:11px 18px;font-weight:800;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.06)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2)}.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
-.btn.sm{padding:6px 12px;min-height:34px;font-size:13px}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:13px}
 .btn.on{background:var(--cyand);color:var(--cyan);border:1px solid var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linklike{background:none;border:0;color:var(--cyan);font:inherit;font-weight:700;cursor:pointer;padding:0;min-height:44px}
 input,textarea,select{width:100%;background:var(--panel3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .banner{border-radius:8px;padding:11px 14px;margin:10px 0;border:1px solid}.banner.amber{background:#2a1e05;border-color:var(--amber)}.banner.red{background:#2a0d12;border-color:var(--red)}.banner.blue{background:#0a1e33;border-color:var(--blue)}.banner.green{background:#082618;border-color:var(--green)}
 .seg{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden}
-.seg button{background:transparent;color:var(--mut);border:0;padding:6px 11px;font-size:12.5px;cursor:pointer;min-height:34px}
+.seg button{background:transparent;color:var(--mut);border:0;padding:6px 11px;font-size:12.5px;cursor:pointer;min-height:36px}
 .seg button.on{background:var(--cyand);color:var(--cyan);font-weight:800}
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
-.hidden{display:none!important}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.table-wrap,#rollout-agents,#warm-agents,#report-agents,#audit-export-list{overflow-x:auto}
+.uptime{display:flex;gap:2px;margin:8px 0 4px}.uptime i{flex:1;height:12px;border-radius:2px;background:var(--panel3);opacity:.9}.uptime i.on{background:var(--green);opacity:.85}.uptime i.down{background:var(--red);opacity:.9}.uptime i.warn{background:var(--amber);opacity:.9}
+.live{color:var(--green);font-weight:700}.warn{color:var(--amber);font-weight:700}
+/* ---------- app shell ---------- */
+#view-app{min-height:100vh;position:relative;z-index:1}
+.shell{display:flex;min-height:100vh}
+aside.side{width:238px;flex:0 0 238px;background:var(--panel);border-right:1px solid var(--border);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;z-index:4;transition:width .18s ease,flex-basis .18s ease}
+.logo{font-size:19px;font-weight:800;margin:2px 8px}.logo span{color:var(--cyan)}
+.kap{color:var(--mut);font-size:11.5px;letter-spacing:.08em;margin:0 8px 10px}
+.collapse-btn{margin:0 8px 8px;background:transparent;border:1px solid var(--border2);color:var(--mut);border-radius:8px;min-height:36px;cursor:pointer;font:inherit}
+.side-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+.side-sec{color:var(--dim);font-size:10.5px;letter-spacing:.1em;margin:10px 10px 3px}
+.snav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--mut);font:inherit;font-weight:600;padding:7px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+.snav .ico{width:22px;flex:0 0 22px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;color:var(--dim)}
+.snav .lbl{flex:1;min-width:0}
+.snav:hover{color:var(--text);background:var(--panel2)}
+.snav.on{background:var(--cyand);color:var(--cyan);border-color:var(--border2)}.snav.on .ico{color:var(--cyan)}
+.snav .nb{margin-left:auto}
+.nb{background:var(--amber);color:#241a02;border-radius:999px;padding:0 7px;font-weight:800;font-size:11.5px;display:inline-block;line-height:18px}
+.side .foot{margin-top:auto;color:var(--mut);font-size:12px;padding:10px 8px 4px;border-top:1px solid var(--border)}
+body.sidebar-collapsed aside.side{width:64px;flex-basis:64px;padding-inline:7px}
+body.sidebar-collapsed .logo,body.sidebar-collapsed .kap,body.sidebar-collapsed .snav .lbl,body.sidebar-collapsed .side-sec,body.sidebar-collapsed .foot-detail,body.sidebar-collapsed .foot .foot-line{display:none}
+body.sidebar-collapsed .snav{justify-content:center;padding-inline:4px}
+body.sidebar-collapsed .snav .ico{color:var(--mut)}
+body.sidebar-collapsed .snav.on .ico{color:var(--cyan)}
+body.sidebar-collapsed .collapse-btn{margin-inline:2px}
+main{flex:1;min-width:0;position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:12px 28px;background:rgba(5,11,20,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
+.topbar .t{font-weight:800;font-size:17px;line-height:1.2}
+.topbar .sub{font-size:12px;color:var(--mut)}
+.topbar .grow{flex:1}
+.view{display:none;padding:20px 28px 36px;max-width:1640px}
+.view.active{display:block;animation:fadein .22s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.view-head .grow{flex:1}
+.view-head p{margin:2px 0 0}
+/* ---------- chat ---------- */
+.chat-cols{display:grid;grid-template-columns:238px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.chat-cols.agents-collapsed{grid-template-columns:238px minmax(0,1fr)}
+.chat-cols.agents-collapsed .chat-agents{display:none}
+.chat-channels{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.side-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 2px}
+.dm-list{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.dm-row{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:1px solid transparent;color:var(--text);padding:6px 7px;border-radius:8px;cursor:pointer;text-align:left;min-height:44px;font:inherit}
+.dm-row:hover{background:var(--panel2)}
+.dm-row.on{background:var(--cyand);border-color:var(--border2);color:var(--cyan)}
+.dm-row .grow{min-width:0}
+.dm-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-mark{color:var(--dim);font-size:16px}
+.chat-main{min-width:0;display:flex;flex-direction:column;gap:8px}
+.chat-main .thread-messages{max-height:48vh}
+.chat-agents{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.presence-card{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:8px;padding:10px 11px;margin:8px 0}
+.agent-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+.composer{background:linear-gradient(180deg,rgba(7,15,27,0),rgba(7,15,27,.96) 32%);padding-top:10px;margin-top:2px}
+.agents-close,.thread-back,.thread-full{display:none}
+.agents-backdrop{display:none}
+/* ---------- status ---------- */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.agent-card{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--border2);border-radius:8px;padding:14px}
+.agent-card .desc,.presence-card .desc{font-size:12.5px;color:var(--mut)}
+/* ---------- board ---------- */
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.kcol{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;min-height:140px}
+.kcol h3{font-size:13px;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kcol .card{margin-bottom:9px}
+.card.draft{border-style:dashed}
+/* ---------- approvals ---------- */
+.approval-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.approval-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.approval-card .title{display:block;margin-top:8px;font-size:15px}
+.approval-card .hash-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:8px}
+.approval-card.expired{opacity:.62}
+.approval-card.sensitive{border-color:var(--red)}
+.countdown{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--amber);font-weight:700}
+details.form-card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+details.form-card[open] summary{margin-bottom:8px}
+/* ---------- split files ---------- */
+.split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
+.file-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.file-row .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* ---------- mobile nav / sheets ---------- */
+.botnav-app{display:none}
+.more-sheet{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;background:rgba(3,7,13,.66);backdrop-filter:blur(3px)}
+.more-sheet.open{display:flex}
+.more-sheet .sheet-card{width:100%;max-height:74vh;overflow:auto;background:var(--panel);border-top:1px solid var(--border2);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.more-grid button{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;min-height:48px;font:inherit;font-weight:600;cursor:pointer;text-align:left;padding:10px 12px}
+.more-grid button:hover{border-color:var(--border2)}
+/* ---------- login ---------- */
+.login-screen{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(460px,100%);background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.38)}
+.login-card .frame{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:12px}
+.login-brand{font-size:20px;font-weight:800}.login-brand span{color:var(--cyan)}
+a{color:var(--cyan)}
+/* ---------- reduced motion / pointer polish ---------- */
+.card,.agent-card,.presence-card,.msg,.approval-card{transition:transform .18s ease,border-color .18s ease}
+@media(hover:hover){.card:hover,.agent-card:hover,.presence-card:hover,.approval-card:hover{transform:translateY(-2px);border-color:var(--border2)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.card:hover,.agent-card:hover,.presence-card:hover,.approval-card:hover{transform:none}}
+@media(max-width:1100px){
+ .chat-cols,.chat-cols.agents-collapsed{grid-template-columns:220px minmax(0,1fr)}
+ .chat-cols .chat-agents,.chat-cols.agents-collapsed .chat-agents{display:none;position:fixed;top:0;right:0;bottom:0;width:min(340px,92vw);max-height:none;z-index:76;border-radius:12px 0 0 12px;overflow:auto;transform:translateX(105%);transition:transform .18s ease}
+ body.agents-sheet-open .chat-cols .chat-agents{display:block;transform:none}
+ .agents-backdrop{display:none;position:fixed;inset:0;z-index:75;background:rgba(3,7,13,.64)}
+ body.agents-sheet-open .agents-backdrop{display:block}
+ .agents-close{display:inline-flex}
+ .kanban{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ aside.side{display:none}
+ .topbar{padding:10px 14px;gap:8px}
+ .topbar .sub,.hide-sm{display:none}
+ .topbar .t{font-size:15px}
+ .view{padding:14px 12px 96px}
+ .view-head h2{font-size:18px}
+ .chat-cols,.chat-cols.agents-collapsed{grid-template-columns:1fr}
+ .chat-channels{position:static;max-height:none;padding:10px}
+ .dm-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+ .dm-row{min-width:168px;border:1px solid var(--border);background:var(--panel2)}
+ .chat-cols .chat-agents,.chat-cols.agents-collapsed .chat-agents{top:auto;left:0;right:0;bottom:0;width:auto;max-height:78vh;border-radius:16px 16px 0 0;transform:translateY(105%)}
+ body.agents-sheet-open .chat-cols .chat-agents{transform:none}
+ .agents-backdrop{z-index:75}
+ .chat-agents{position:fixed;z-index:76}
+ .thread-full,.thread-back{display:inline-flex}
+ .btn.sm,.seg button,input,select,textarea{min-height:44px}
+ #view-chat.thread-fullscreen .thread-head{position:sticky;top:0;z-index:2;background:#081426;padding-bottom:6px}
+ #view-chat.thread-fullscreen .thread-full{display:none}
+ #btn-logout{white-space:nowrap}
+ #view-chat.thread-fullscreen .chat-main{position:fixed;inset:0;z-index:65;background:var(--bg);padding:12px 12px calc(154px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:8px}
+ #view-chat.thread-fullscreen .chat-intro{display:none}
+ #view-chat.thread-fullscreen .thread{flex:1;min-height:0}
+ #view-chat.thread-fullscreen .thread-messages{max-height:none;overflow:auto}
+ .chat-main{padding-bottom:150px}
+ #view-chat .chat-intro{display:none}
+ #view-chat .view-head h2,#view-chat .view-head p{display:none}
+ #view-chat .view-head{margin-bottom:6px}
+ .composer{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:66;background:var(--bg);padding:8px 0 6px}
+ #sse-banner{margin:10px 12px 0!important}
+ .chat-main .thread-messages{max-height:42vh}
+ .botnav-app{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(10,21,36,.98);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+ .botnav-app button{background:transparent;border:0;color:var(--mut);font:inherit;font-size:11.5px;font-weight:700;min-height:48px;min-width:44px;cursor:pointer;padding:4px 2px}
+ .botnav-app button.on{color:var(--cyan)}
+ .botnav-app .nb{font-size:11px}
+ .kanban{grid-template-columns:1fr}
+ .approval-grid{grid-template-columns:1fr}
+ .agent-grid{grid-template-columns:1fr}
+ .split{grid-template-columns:1fr}
+ .approval-card .hash-line{font-size:11.5px}
+ .thread-messages{padding-right:0}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div><span class="tag">AGENTOPS V2.6</span><h1>Wadah Satu Layar &amp; Hub Kapten</h1></div>
-  <div id="auth-status" class="sm mut">Memeriksa sesi…</div>
-</header>
 
 <!-- LOGIN VIEW (V-01) -->
-<section id="view-login" class="screen" style="max-width:440px;margin:40px auto;text-align:center">
-  <h2>AgentOps v2 — Masuk Kapten</h2>
-  <p class="mut">Wadah Kapten · subdomain v2</p>
-  <div class="frame" style="text-align:left">
+<section id="view-login" class="login-screen">
+  <div class="login-card">
+    <div class="row"><span class="login-brand">⬡ AgentOps <span>v2</span></span><span class="grow"></span><span class="tag">V-01</span></div>
+    <h2 class="mt">Masuk Kapten — passkey utama, TOTP cadangan</h2>
+    <p class="sm mut">Wadah Kapten · subdomain v2 terpisah selama migrasi · 12 agen.</p>
+    <div id="auth-status" class="banner blue sm">Memeriksa sesi…</div>
     <div id="login-error" class="banner red sm hidden"></div>
-    <div id="passkey-login-box">
-      <button id="btn-passkey" class="btn" style="width:100%">Masuk dengan Passkey (P-256)</button>
-      <div class="mt" style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px">
-        <label class="sm mut">Kode Bootstrap untuk Pendaftaran Passkey</label>
-        <input type="password" id="bootstrap-code" placeholder="Masukkan kode bootstrap…" class="mono mt" autocomplete="off">
-        <button id="btn-register-passkey" class="btn ghost mt" style="width:100%">Daftarkan Passkey</button>
+    <div class="frame" style="text-align:left">
+      <div id="passkey-login-box">
+        <button id="btn-passkey" class="btn" style="width:100%">Masuk dengan Passkey (P-256)</button>
+        <p class="sm mut" style="text-align:center">Gagal login menampilkan pesan umum yang sama untuk semua sebab.</p>
+        <div class="mt" style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px">
+          <label class="sm mut" for="bootstrap-code">Kode Bootstrap untuk Pendaftaran Passkey</label>
+          <input type="password" id="bootstrap-code" placeholder="Masukkan kode bootstrap…" class="mono mt" autocomplete="off">
+          <button id="btn-register-passkey" class="btn ghost mt" style="width:100%">Daftarkan Passkey</button>
+        </div>
+        <p style="text-align:center;margin-top:12px;margin-bottom:0"><a href="#" id="link-totp">Pakai kode TOTP cadangan (terbatas)</a></p>
       </div>
-      <p style="text-align:center;margin-top:12px"><a href="#" id="link-totp" style="color:var(--cyan)">Pakai kode TOTP cadangan (terbatas)</a></p>
+      <div id="totp-login-box" class="hidden">
+        <label class="sm mut" for="totp-code">Kode TOTP 6-digit (cadangan terbatas)</label>
+        <input type="text" id="totp-code" placeholder="123456" maxlength="6" class="mono mt" autocomplete="one-time-code">
+        <button id="btn-totp" class="btn mt" style="width:100%">Masuk dengan TOTP</button>
+        <p style="text-align:center;margin-top:12px;margin-bottom:0"><a href="#" id="link-passkey">← Kembali ke Passkey</a></p>
+      </div>
+      <div class="banner amber sm mt" style="margin-bottom:0">Sesi TOTP terbatas: membaca dan chat bisa, tindakan berisiko butuh passkey (step-up).</div>
     </div>
-    <div id="totp-login-box" class="hidden">
-      <label class="sm mut">Kode TOTP 6-digit (Cadangan terbatas)</label>
-      <input type="text" id="totp-code" placeholder="123456" maxlength="6" class="mono mt" autocomplete="one-time-code">
-      <button id="btn-totp" class="btn mt" style="width:100%">Masuk dengan TOTP</button>
-      <p style="text-align:center;margin-top:12px"><a href="#" id="link-passkey" style="color:var(--cyan)">← Kembali ke Passkey</a></p>
-    </div>
-    <div class="banner amber sm mt">Sesi TOTP terbatas: membaca dan chat bisa, tindakan berisiko butuh passkey (step-up).</div>
   </div>
 </section>
 
-<!-- MAIN APP VIEW (V-02, V-04, V-05, V-06, V-07, V-12) -->
-<section id="view-app" class="screen hidden">
-  <div class="row">
-    <b>#umum — Chat Kapten</b>
-    <span class="chip cyan" id="sse-status">● Live · SSE</span>
-    <span class="chip">Sesi: <span id="lbl-user-auth" class="mono">passkey</span></span>
-    <a href="#panel-board" class="chip" style="color:var(--cyan);text-decoration:none">Papan</a>
-    <a href="#panel-inbox" class="chip" style="color:var(--cyan);text-decoration:none">Inbox Agen</a>
-    <a href="#panel-approvals" class="chip" style="color:var(--cyan);text-decoration:none">Persetujuan</a>
-    <a href="#panel-settings" class="chip" style="color:var(--cyan);text-decoration:none">Pengaturan</a>
-    <a href="#panel-files" class="chip" style="color:var(--cyan);text-decoration:none">File</a>
-    <a href="#panel-calendar" class="chip" style="color:var(--cyan);text-decoration:none">Kalender</a>
-    <a href="#panel-search" class="chip" style="color:var(--cyan);text-decoration:none">Cari</a>
-    <a href="#panel-report" class="chip" style="color:var(--cyan);text-decoration:none">Laporan</a>
-    <a href="#panel-rollout" class="chip" style="color:var(--cyan);text-decoration:none">Rollout 12</a>
-    <a href="#panel-warm" class="chip" style="color:var(--cyan);text-decoration:none">Warm-keeping</a>
-    <a href="#panel-backup" class="chip" style="color:var(--cyan);text-decoration:none">Backup</a>
-    <a href="#panel-audit-export" class="chip" style="color:var(--cyan);text-decoration:none">Audit</a>
-    <span class="grow"></span>
-    <button id="btn-logout" class="btn ghost sm">Keluar (Cabut)</button>
-  </div>
-
-  <div id="sse-banner" class="banner amber hidden mt">Keadaan putus: <b>Menyambung ulang dengan Last-Event-ID…</b></div>
-
-  <div class="cols mt">
-    <!-- Channel / Agent Sidebar -->
-    <aside class="card">
-      <b class="sm">CHANNEL</b>
-      <div class="line"><b id="sidebar-current-channel">#Kapten</b></div>
-      <div class="row mt" style="gap:6px;flex-wrap:wrap">
-        <button class="btn ghost sm channel-btn cyan" data-channel="kapten">Kapten</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:arlo">DM Arlo</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:grey">DM Grey</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:pixel">DM Pixel</button>
-        <button class="btn ghost sm channel-btn" data-channel="dm:camisado">DM Camisado</button>
-      </div>
-      <b class="sm mt" style="display:block">AGEN PILOT (PRESENCE)</b>
-      <div id="sidebar-agents"></div>
-    </aside>
-
-    <!-- Center Chat & Thread -->
-    <div>
-      <div class="msg kapten">
-        <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span></div>
-        <p id="chat-intro-text">Selamat datang di Wadah V2.6. Gunakan komposer di bawah untuk mengirim pesan ke agen atau <span class="mono">/tugas</span> untuk membuat draf. Panel Rollout 12, Warm-keeping, Backup/Restore, dan Audit ada di bawah; label rollout jujur: 4 inti aktif, 8 menunggu rollout nyata.</p>
-      </div>
-      <div class="thread">
-        <div class="row">
-          <b>Panel thread</b>
-          <span class="mono mut sm" id="lbl-thread-meta">thr_captain</span>
-          <span class="grow"></span>
-          <button id="btn-load-more" class="btn ghost sm">Muat pesan lama</button>
-        </div>
-        <div id="thread-messages-container" class="mt"></div>
-      </div>
-      <div class="banner amber sm">Agen idle: bangun bisa belasan menit; deteksi pesan seketika, bangun sesi di luar kendali layar ini.</div>
-      <label class="sm mut">Komposer Kapten — maks 3 mention</label>
-      <div class="row mt">
-        <input id="chat-input" placeholder="Perintah Kapten… @agen atau /tugas" aria-label="Komposer Kapten" class="grow" style="width:auto;flex:1">
-        <button id="btn-send" class="btn">Kirim</button>
-      </div>
+<!-- APP SHELL -->
+<section id="view-app" class="hidden">
+<div class="shell">
+  <aside class="side" aria-label="Navigasi utama">
+    <div class="logo">⬡ AgentOps <span>v2</span></div>
+    <p class="kap">KAPTEN: INDRA · 12 AGEN</p>
+    <button id="btn-collapse-side" class="collapse-btn" title="Lipat sidebar" aria-label="Lipat sidebar">⇤ Lipat</button>
+    <nav class="side-nav">
+      <button class="snav on" data-view="chat" title="Chat Kapten"><span class="ico">CH</span><span class="lbl">Chat Kapten</span></button>
+      <button class="snav" data-view="dm" title="DM Agen"><span class="ico">DM</span><span class="lbl">DM Agen</span></button>
+      <button class="snav" data-view="status" title="Status Agen"><span class="ico">ST</span><span class="lbl">Status Agen</span></button>
+      <button class="snav" data-view="board" title="Papan Tugas"><span class="ico">PB</span><span class="lbl">Papan Tugas</span></button>
+      <button class="snav" data-view="inbox" title="Inbox Agen"><span class="ico">IN</span><span class="lbl">Inbox Agen</span></button>
+      <button class="snav" data-view="approvals" title="Persetujuan"><span class="ico">AP</span><span class="lbl">Persetujuan</span><span class="nb" id="lbl-pending-side">0</span></button>
+      <button class="snav" data-view="files" title="File"><span class="ico">FL</span><span class="lbl">File</span></button>
+      <button class="snav" data-view="calendar" title="Kalender"><span class="ico">KL</span><span class="lbl">Kalender</span></button>
+      <button class="snav" data-view="search" title="Cari"><span class="ico">CR</span><span class="lbl">Cari</span></button>
+      <button class="snav" data-view="report" title="Laporan"><span class="ico">LP</span><span class="lbl">Laporan</span></button>
+      <div class="side-sec">SISTEM</div>
+      <button class="snav" data-view="rollout" title="Rollout 12"><span class="ico">RO</span><span class="lbl">Rollout 12</span></button>
+      <button class="snav" data-view="warm" title="Warm-keeping"><span class="ico">WK</span><span class="lbl">Warm-keeping</span></button>
+      <button class="snav" data-view="backup" title="Backup / Restore"><span class="ico">BK</span><span class="lbl">Backup</span></button>
+      <button class="snav" data-view="audit" title="Audit"><span class="ico">AU</span><span class="lbl">Audit</span></button>
+      <button class="snav" data-view="settings" title="Pengaturan"><span class="ico">PG</span><span class="lbl">Pengaturan</span></button>
+    </nav>
+    <div class="foot">
+      <div class="row" style="gap:6px"><span class="warn" id="side-live">○ Menyambung…</span><span class="mono sm mut">SSE</span></div>
+      <div class="uptime" id="uptime-bars" title="Riwayat koneksi SSE sesi ini (24 menit terakhir)"></div>
+      <div class="sm mut foot-line" id="lbl-side-rollout">4 aktif nyata · 8 menunggu rollout nyata</div>
+      <div class="sm mut foot-line">Sesi: <span id="side-session" class="mono">passkey</span></div>
+      <div class="mono sm dim foot-detail">hub_wait · nol token menunggu · Ctrl+K cari</div>
     </div>
+  </aside>
 
-    <!-- Right Presence Cards (V-04) -->
-    <aside class="card">
-      <b>Agen Pilot (4 inti) — Presence Jujur</b>
-      <div class="sm mut">Checker hub_wait = nol token.</div>
-      <div id="presence-cards-container" class="mt"></div>
-      <div id="sidebar-approval-summary" class="banner blue sm mt">
-        Persetujuan nyata: <b id="lbl-pending-approvals">0</b> menunggu · <a href="#panel-approvals" style="color:var(--cyan)">Buka panel</a>
+  <main>
+    <header class="topbar">
+      <div><div class="t" id="topbar-title">Chat Kapten</div><div class="sub" id="topbar-sub">#umum · Kapten Indra · 12 agen · mention maks 3</div></div>
+      <span class="grow"></span>
+      <span class="chip amber" id="sse-status" role="status" aria-live="polite">○ Menyambung…</span>
+      <span class="chip mono hide-sm">AGENTOPS V2.6</span>
+      <span class="chip hide-sm">Sesi: <span id="lbl-user-auth" class="mono">passkey</span></span>
+      <button id="btn-logout" class="btn ghost sm">Keluar (Cabut)</button>
+    </header>
+
+    <div id="sse-banner" class="banner amber hidden" style="margin:10px 28px 0">Keadaan putus: <b>Menyambung ulang dengan Last-Event-ID…</b></div>
+
+    <!-- V-02 CHAT -->
+    <section id="view-chat" class="view active" data-view="chat">
+      <div class="view-head">
+        <div><h2 id="chat-view-title">Chat Kapten</h2><p id="chat-view-sub" class="sm mut">#umum · Kapten Indra · 12 agen terdaftar · mention maks 3 · replay SSE 7 hari</p></div>
+        <span class="grow"></span>
+        <span class="chip mono" id="sidebar-current-channel">#Kapten</span>
+        <button id="btn-toggle-agents" class="btn ghost sm" aria-expanded="false" aria-controls="chat-agents">Panel agen</button>
+        <button class="btn ghost sm thread-full">Layar penuh</button>
       </div>
-    </aside>
-  </div>
+      <div id="chat-cols" class="chat-cols">
+        <aside class="card chat-channels" aria-label="Channel dan DM">
+          <b class="sm">CHANNEL</b>
+          <button class="dm-row channel-btn on" data-channel="kapten" data-thread="thr_captain">
+            <span class="ava sm2" style="color:var(--amber);border-color:var(--amber)">KA</span>
+            <span class="grow"><b class="sm">#Kapten</b><span class="sm mut" style="display:block">Ruang Kapten</span></span>
+          </button>
+          <div class="side-sub"><b class="sm">DM 12 AGEN</b><span id="lbl-dm-count" class="mono sm mut">12/12</span></div>
+          <div class="sm mut" id="lbl-dm-rollout">4 aktif nyata · 8 menunggu rollout nyata</div>
+          <div id="dm-list" class="dm-list"></div>
+        </aside>
 
-  <!-- V2.4 PANELS: Papan, Inbox Agen, Persetujuan, Pengaturan -->
-  <div class="v24-grid">
-    <!-- Panel Papan (V-05) -->
-    <section id="panel-board" class="frame">
-      <div class="row">
-        <h2>Papan Tugas &amp; Draf</h2>
+        <div class="chat-main">
+          <div class="msg kapten chat-intro">
+            <div class="row"><b>Indra • Kapten</b><span class="mono mut sm" id="lbl-now">WIB</span><span class="chip amber kapten-chip">Kapten</span></div>
+            <p id="chat-intro-text">Selamat datang di Wadah V2.6. Komposer di bawah mengirim ke thread ini; <span class="mono">/tugas</span> membuat draf, bukan tugas resmi. Label rollout jujur: 4 agen inti sudah aktif nyata, 8 agen menunggu rollout nyata.</p>
+          </div>
+
+          <div class="thread" id="thread-panel">
+            <div class="row thread-head">
+              <b>Panel thread</b>
+              <span class="mono mut sm" id="lbl-thread-meta">thr_captain</span>
+              <span class="grow"></span>
+              <button id="btn-thread-back" class="btn ghost sm thread-back">← Kembali</button>
+              <button class="btn ghost sm thread-full">Layar penuh</button>
+              <button id="btn-load-more" class="btn ghost sm">Muat pesan lama</button>
+            </div>
+            <div id="thread-messages-container" class="thread-messages mt"></div>
+          </div>
+
+          <div class="banner amber sm">Agen idle: bangun bisa belasan menit; deteksi pesan seketika, bangun sesi di luar kendali layar ini.</div>
+          <div class="composer">
+            <label class="sm mut" for="chat-input">Komposer Kapten — maks 3 mention · <span class="mono">/tugas</span> membuat draf untuk Camisado, bukan tugas resmi</label>
+            <div class="row mt">
+              <input id="chat-input" placeholder="Perintah Kapten… @agen atau /tugas" aria-label="Komposer Kapten" class="grow" style="width:auto;flex:1">
+              <button id="btn-send" class="btn">Kirim</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card chat-agents" id="chat-agents" aria-label="Panel agen">
+          <div class="row">
+            <b>12 agen — presence jujur</b>
+            <span class="grow"></span>
+            <span class="chip mono" id="lbl-presence-count">12/12</span>
+            <button id="btn-agents-close" class="btn ghost sm agents-close">Tutup</button>
+          </div>
+          <p class="sm mut" style="margin-top:4px">Dari bukti koneksi dan delivery, bukan klaim agen. Checker hub_wait = nol token menunggu.</p>
+          <div id="presence-cards-container"></div>
+          <div id="sidebar-approval-summary" class="banner blue sm mt">Persetujuan menunggu: <b id="lbl-pending-approvals">0</b> · <button class="linklike" data-view="approvals">Buka panel</button></div>
+        </aside>
+        <div id="agents-backdrop" class="agents-backdrop"></div>
+      </div>
+    </section>
+
+    <!-- V-04 STATUS AGEN -->
+    <section id="view-status" class="view" data-view="status">
+      <div class="view-head">
+        <div><h2>Status 12 Agen</h2><p class="sm mut">Presence jujur dari bukti koneksi/delivery. Nama + peran selalu tertulis; warna bukan satu-satunya penanda.</p></div>
+        <span class="grow"></span>
+        <span class="chip cyan" id="lbl-registry-count">12/12 terdaftar</span>
+        <span class="chip amber" id="lbl-status-rollout">4 aktif nyata · 8 menunggu rollout nyata</span>
+        <button id="btn-refresh-status" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <div class="banner blue sm">
+        <b class="cyan">Mendengarkan</b> = checker menunggu di <span class="mono">hub_wait</span> (nol token) ·
+        <b class="green">Bekerja</b> = lease/ack diterima, belum dibalas ·
+        <b class="amber">Idle</b> = checker hidup, tidak menunggu ·
+        <b class="red">Offline</b> = tidak ada heartbeat ≤90 detik.
+      </div>
+      <div id="status-agents-grid" class="agent-grid mt"></div>
+    </section>
+
+    <!-- V-05 PAPAN TUGAS -->
+    <section id="panel-board" class="view" data-view="board">
+      <div class="view-head">
+        <div><h2>Papan Tugas</h2><p class="sm mut">Kolom dari data hub: draf <span class="mono">/tugas</span>, thread grup/kapten, dan DM agen. Draf bergaris putus dan bukan tugas resmi sampai blok INBOX + hash ada.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-board" class="btn ghost sm">Muat ulang</button>
       </div>
-      <p class="sm mut">Ringkasan draf <span class="mono">/tugas</span>, thread aktif, dan hitungan delivery per state dari hub.</p>
       <div id="board-delivery-counts" class="row mt"></div>
-      <h3 class="mt">Daftar Draf (<span id="board-draft-count">0</span>)</h3>
-      <div id="board-drafts-list" class="mt"></div>
-      <h3 class="mt">Ringkasan Thread (<span id="board-thread-count">0</span>)</h3>
-      <div id="board-threads-list" class="mt"></div>
+      <div class="kanban mt">
+        <div class="kcol"><h3>Draf <span class="mono">draft</span> · <span id="board-draft-count">0</span></h3><div id="board-drafts-list"></div></div>
+        <div class="kcol"><h3>Thread grup <span class="mono">group</span> · <span id="board-thread-group-count">0</span></h3><div id="board-threads-group"></div></div>
+        <div class="kcol"><h3>DM agen <span class="mono">dm</span> · <span id="board-thread-dm-count">0</span></h3><div id="board-threads-dm"></div></div>
+      </div>
     </section>
 
-    <!-- Panel Inbox Agen (V-06) -->
-    <section id="panel-inbox" class="frame">
-      <div class="row">
-        <h2>Inbox Agen</h2>
+    <!-- V-06 INBOX AGEN -->
+    <section id="panel-inbox" class="view" data-view="inbox">
+      <div class="view-head">
+        <div><h2>Inbox Agen</h2><p class="sm mut">Antre, lease + sisa waktu, diterima, dibalas, gagal — per agen dan jalur nyata agen itu.</p></div>
         <span class="grow"></span>
-        <select id="inbox-agent-select" aria-label="Pilih agen inbox" style="width:auto;min-width:150px">
+        <select id="inbox-agent-select" aria-label="Pilih agen inbox" style="width:auto;min-width:170px">
           <option value="arlo">arlo</option>
           <option value="camisado">camisado</option>
           <option value="pixel">pixel</option>
@@ -182,21 +389,23 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       <div id="inbox-items-list" class="mt"></div>
     </section>
 
-    <!-- Panel Persetujuan (V-07) -->
-    <section id="panel-approvals" class="frame">
-      <div class="row">
-        <h2>Pusat Persetujuan Nyata</h2>
+    <!-- V-07 PERSETUJUAN -->
+    <section id="panel-approvals" class="view" data-view="approvals">
+      <div class="view-head">
+        <div><h2>Pusat Persetujuan Nyata</h2><p class="sm mut">Risiko sebelum tombol: kelas risiko, hash tindakan ringkas, kedaluwarsa 30 menit. Terikat hash SHA-256 isi, sekali pakai. Kelas <span class="mono">sensitif</span> tidak final dari web.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-approvals" class="btn ghost sm">Muat ulang</button>
       </div>
-      <p class="sm mut">Terikat hash SHA-256 isi, sekali pakai, kedaluwarsa 30 menit. Risiko <span class="mono">sensitif</span> ditolak 403 dari web.</p>
       <div id="approval-feedback" class="banner sm hidden"></div>
-      <div class="card mt">
-        <b class="sm">Buat Permintaan Persetujuan</b>
+      <div id="approvals-list" class="mt"></div>
+      <details class="card form-card mt" id="approval-create">
+        <summary><b class="sm">Buat Permintaan Persetujuan</b> <span class="sm mut">— formulir</span></summary>
         <div class="mt">
+          <label class="sm mut" for="approval-title">Judul tindakan</label>
           <input id="approval-title" placeholder="Judul tindakan persetujuan…" aria-label="Judul persetujuan">
         </div>
         <div class="mt">
+          <label class="sm mut" for="approval-body">Rincian isi tindakan (dihash SHA-256)</label>
           <textarea id="approval-body" rows="2" placeholder="Rincian isi tindakan (dihash SHA-256)…" aria-label="Isi persetujuan"></textarea>
         </div>
         <div class="row mt">
@@ -207,51 +416,36 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
           </select>
           <button id="btn-create-approval" class="btn">Buat Persetujuan</button>
         </div>
-      </div>
-      <div id="approvals-list" class="mt"></div>
+      </details>
     </section>
 
-    <!-- Panel Pengaturan (V-12) -->
-    <section id="panel-settings" class="frame">
-      <div class="row">
-        <h2>Pengaturan Agen Pilot</h2>
-        <span class="grow"></span>
-        <button id="btn-refresh-settings" class="btn ghost sm">Muat ulang</button>
-      </div>
-      <p class="sm mut">Sakelar <span class="mono">path_mode</span> (<span class="mono">poll|shadow|wait</span>) dan <span class="mono">pause</span> per agen pilot. Memerlukan sesi Passkey.</p>
-      <div id="settings-totp-warn" class="banner amber sm hidden">Sesi TOTP terbatas: ubah path-mode atau pause membutuhkan login Passkey.</div>
-      <div id="settings-feedback" class="banner sm hidden"></div>
-      <div class="mt">
-        <label class="sm mut" for="settings-reason">Alasan perubahan (wajib untuk path-mode)</label>
-        <input id="settings-reason" value="ubah dari pengaturan web" placeholder="Alasan perubahan…" class="mt">
-      </div>
-      <div id="settings-agents-list" class="mt"></div>
-    </section>
-
-    <!-- Panel File baca-saja (V2.5) -->
-    <section id="panel-files" class="frame">
-      <div class="row">
-        <h2>File Proyek — Baca-saja</h2>
+    <!-- V-08 FILE -->
+    <section id="panel-files" class="view" data-view="files">
+      <div class="view-head">
+        <div><h2>File Proyek — Baca-saja</h2><p class="sm mut">Indeks dari root yang dikonfigurasi. Hanya ekstensi teks daftar putih (<span class="mono">.md .txt .json .go .ts .js .css .html</span>); file kredensial/rahasia dan symlink keluar root tidak ditampilkan. Pratinjau selalu teks ter-escape — HTML/SVG tidak dieksekusi.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-files" class="btn ghost sm">Muat ulang</button>
       </div>
-      <p class="sm mut">Indeks dari root yang dikonfigurasi. Hanya ekstensi teks daftar putih (<span class="mono">.md .txt .json .go .ts .js .css .html</span>); file kredensial/rahasia dan symlink keluar root tidak ditampilkan. Pratinjau selalu teks ter-escape — HTML/SVG tidak dieksekusi.</p>
       <div id="files-feedback" class="banner sm hidden"></div>
-      <div id="files-list" class="mt"></div>
-      <h3 class="mt">Pratinjau <span id="file-preview-name" class="mono sm mut"></span></h3>
-      <pre id="file-preview" class="card mono sm" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin:0"></pre>
+      <div class="split mt">
+        <div class="card"><b class="sm">INDEKS FILE</b><div id="files-list" class="mt"></div></div>
+        <div class="card">
+          <h3>Pratinjau <span id="file-preview-name" class="mono sm mut"></span></h3>
+          <pre id="file-preview" class="mono sm" style="white-space:pre-wrap;max-height:60vh;overflow:auto;margin:0"></pre>
+        </div>
+      </div>
     </section>
 
-    <!-- Panel Kalender WIB (V2.5) -->
-    <section id="panel-calendar" class="frame">
-      <div class="row">
-        <h2>Kalender Internal — WIB</h2>
+    <!-- V-09 KALENDER -->
+    <section id="panel-calendar" class="view" data-view="calendar">
+      <div class="view-head">
+        <div><h2>Kalender Internal — WIB</h2><p class="sm mut">Acara internal tersimpan persisten. Waktu disimpan UTC dan selalu ditampilkan <b>Asia/Jakarta (WIB)</b>. Tambah/hapus memerlukan CSRF.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-calendar" class="btn ghost sm">Muat ulang</button>
       </div>
-      <p class="sm mut">Acara internal tersimpan persisten. Waktu disimpan UTC dan selalu ditampilkan <b>Asia/Jakarta (WIB)</b>. Tambah/hapus memerlukan CSRF.</p>
       <div id="calendar-feedback" class="banner sm hidden"></div>
       <div class="card mt">
+        <label class="sm mut" for="calendar-title">Judul acara</label>
         <input id="calendar-title" placeholder="Judul acara…" aria-label="Judul acara">
         <div class="row mt">
           <input id="calendar-start" type="datetime-local" aria-label="Mulai WIB" style="width:auto;flex:1">
@@ -263,10 +457,11 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       <div id="calendar-list" class="mt"></div>
     </section>
 
-    <!-- Panel Cari Global (V2.5) -->
-    <section id="panel-search" class="frame">
-      <h2>Cari Global</h2>
-      <p class="sm mut">Menemukan draf/tugas, pesan, nama file, dan audit. Ringkasan saja; hasil dibatasi dan diurutkan per jenis.</p>
+    <!-- V-10 CARI -->
+    <section id="panel-search" class="view" data-view="search">
+      <div class="view-head">
+        <div><h2>Cari Global</h2><p class="sm mut">Menemukan draf/tugas, pesan, nama file, dan audit. Ringkasan saja; hasil dibatasi dan diurutkan per jenis. Ctrl+K fokus ke kotak ini.</p></div>
+      </div>
       <div class="row mt">
         <input id="search-input" class="grow" placeholder="Cari draf, pesan, file, audit…" aria-label="Kata kunci pencarian">
         <button id="btn-search" class="btn">Cari</button>
@@ -275,28 +470,43 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       <div id="search-results" class="mt"></div>
     </section>
 
-    <!-- Panel Laporan Harian (V2.5) -->
-    <section id="panel-report" class="frame">
-      <div class="row">
-        <h2>Laporan Harian — WIB</h2>
+    <!-- V-11 LAPORAN -->
+    <section id="panel-report" class="view" data-view="report">
+      <div class="view-head">
+        <div><h2>Laporan Harian — WIB</h2><p class="sm mut">Ringkasan Kapten + per agen dari pesan/draf/persetujuan hari itu (batas hari <b>WIB</b>). Hanya hitungan — tanpa isi rahasia. Sama dengan cermin Telegram.</p></div>
         <span class="grow"></span>
         <input id="report-date" type="date" aria-label="Tanggal laporan WIB" style="width:auto">
         <button id="btn-refresh-report" class="btn ghost sm">Muat</button>
       </div>
-      <p class="sm mut">Ringkasan Kapten + per agen dari pesan/draf/persetujuan hari itu (batas hari <b>WIB</b>). Hanya hitungan — tanpa isi rahasia.</p>
       <div id="report-summary" class="mt"></div>
       <div id="report-agents" class="mt"></div>
     </section>
 
-    <!-- Panel Rollout 12 Agen (V2.6 readiness) -->
-    <section id="panel-rollout" class="frame">
-      <div class="row">
-        <h2>Rollout 12 Agen — Kesiapan</h2>
+    <!-- V-12 PENGATURAN -->
+    <section id="panel-settings" class="view" data-view="settings">
+      <div class="view-head">
+        <div><h2>Pengaturan — 12 Agen</h2><p class="sm mut">Sakelar <span class="mono">path_mode</span> (<span class="mono">poll|shadow|wait</span>) dan <span class="mono">pause</span> per agen, dibaca dari data nyata. Memerlukan sesi Passkey.</p></div>
+        <span class="grow"></span>
+        <span class="chip amber" id="lbl-settings-rollout">4 aktif nyata · 8 menunggu rollout nyata</span>
+        <button id="btn-refresh-settings" class="btn ghost sm">Muat ulang</button>
+      </div>
+      <div id="settings-totp-warn" class="banner amber sm hidden">Sesi TOTP terbatas: ubah path-mode atau pause membutuhkan login Passkey.</div>
+      <div id="settings-feedback" class="banner sm hidden"></div>
+      <div class="mt">
+        <label class="sm mut" for="settings-reason">Alasan perubahan (wajib untuk path-mode)</label>
+        <input id="settings-reason" value="ubah dari pengaturan web" placeholder="Alasan perubahan…" class="mt">
+      </div>
+      <div id="settings-agents-list" class="mt"></div>
+    </section>
+
+    <!-- ROLLOUT 12 -->
+    <section id="panel-rollout" class="view" data-view="rollout">
+      <div class="view-head">
+        <div><h2>Rollout 12 Agen — Kesiapan</h2><p class="sm mut">Status di panel ini hanya <b>label kesiapan</b>; mengubah status TIDAK mendaftarkan token dan TIDAK menghidupkan wait — aktivasi nyata tetap di gerbang terpisah (Indra + Arlo/R.A.V.E.N.).</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-rollout" class="btn ghost sm">Muat ulang</button>
       </div>
       <div id="rollout-summary" class="banner blue sm">Memuat status rollout…</div>
-      <p class="sm mut">4 agen inti sudah aktif nyata. 8 agen sisa <b>menunggu rollout nyata</b> per kelompok Q6. Status di panel ini hanya <b>label kesiapan</b>; mengubah status TIDAK mendaftarkan token dan TIDAK menghidupkan wait — aktivasi nyata tetap di gerbang terpisah (Indra + Arlo/R.A.V.E.N.).</p>
       <div id="rollout-feedback" class="banner sm hidden"></div>
       <div id="rollout-groups" class="mt"></div>
       <div id="rollout-agents" class="mt"></div>
@@ -316,15 +526,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       </div>
     </section>
 
-    <!-- Panel Warm-keeping (V2.6 readiness) -->
-    <section id="panel-warm" class="frame">
-      <div class="row">
-        <h2>Warm-keeping — Bawaan Mati</h2>
+    <!-- WARM-KEEPING -->
+    <section id="panel-warm" class="view" data-view="warm">
+      <div class="view-head">
+        <div><h2>Warm-keeping — Bawaan Mati</h2><p class="sm mut">Q7 terkunci: <b>mati bawaan</b>. Rem <b>40 bangun/agen/hari WIB</b> tidak bisa dilonggarkan dari chat atau panel ini. Panel ini hanya sakelar kesiapan dan penghitung — <b>tidak membangunkan agen</b>.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-warm" class="btn ghost sm">Muat ulang</button>
       </div>
       <div id="warm-summary" class="banner amber sm">Memuat status warm-keeping…</div>
-      <p class="sm mut">Q7 terkunci: <b>mati bawaan</b>. Rem <b>40 bangun/agen/hari WIB</b> tidak bisa dilonggarkan dari chat atau panel ini. Panel ini hanya sakelar kesiapan dan penghitung — <b>tidak membangunkan agen</b>.</p>
       <div id="warm-feedback" class="banner sm hidden"></div>
       <div class="row mt">
         <button id="btn-warm-on" class="btn sm">Setel ON (Passkey)</button>
@@ -334,17 +543,16 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       <div id="warm-agents" class="mt"></div>
     </section>
 
-    <!-- Panel Backup / Restore (V2.6) -->
-    <section id="panel-backup" class="frame">
-      <div class="row">
-        <h2>Backup / Restore State</h2>
+    <!-- BACKUP -->
+    <section id="panel-backup" class="view" data-view="backup">
+      <div class="view-head">
+        <div><h2>Backup / Restore State</h2><p class="sm mut">Ekspor berisi draf, persetujuan, kalender, dan status kesiapan — <b>tanpa token/passkey/sesi/rahasia</b>. Setiap paket disertai hash SHA-256. Restore menolak hash yang salah dan mewajibkan konfirmasi.</p></div>
         <span class="grow"></span>
         <button id="btn-export-backup" class="btn ghost sm">Ekspor Cadangan</button>
       </div>
-      <p class="sm mut">Ekspor berisi draf, persetujuan, kalender, dan status kesiapan — <b>tanpa token/passkey/sesi/rahasia</b>. Setiap paket disertai hash SHA-256. Restore menolak hash yang salah dan mewajibkan konfirmasi.</p>
       <div id="backup-feedback" class="banner sm hidden"></div>
       <div id="backup-meta" class="row sm mut mt"></div>
-      <textarea id="backup-payload" rows="4" class="mono sm mt" placeholder="Payload cadangan (JSON) muncul di sini…" aria-label="Payload cadangan"></textarea>
+      <textarea id="backup-payload" rows="6" class="mono sm mt" placeholder="Payload cadangan (JSON) muncul di sini…" aria-label="Payload cadangan"></textarea>
       <div class="row mt">
         <input id="backup-sha" class="mono" placeholder="SHA-256 cadangan…" aria-label="Hash cadangan" style="width:auto;flex:1">
         <button id="btn-copy-backup" class="btn ghost sm">Salin Payload</button>
@@ -354,29 +562,60 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         <input type="file" id="backup-file" accept=".json,application/json" class="mt" aria-label="Berkas cadangan">
         <div class="row mt">
           <input id="backup-file-sha" class="mono" placeholder="SHA-256 berkas (wajib)…" aria-label="Hash berkas cadangan" style="width:auto;flex:1">
-          <label class="sm"><input type="checkbox" id="backup-confirm" style="width:auto"> Saya paham draf/kalender akan diganti</label>
+          <label class="sm" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="backup-confirm" style="width:auto"> Saya paham draf/kalender akan diganti</label>
         </div>
         <button id="btn-restore-backup" class="btn danger mt">Restore (Passkey + CSRF)</button>
       </div>
     </section>
 
-    <!-- Panel Audit Hash-Chain Export (V2.6) -->
-    <section id="panel-audit-export" class="frame">
-      <div class="row">
-        <h2>Audit — Rantai Hash</h2>
+    <!-- AUDIT -->
+    <section id="panel-audit-export" class="view" data-view="audit">
+      <div class="view-head">
+        <div><h2>Audit — Rantai Hash</h2><p class="sm mut">Ekspor audit dengan verifikasi rantai SHA-256 di server. Rantai utuh ditandai hijau; ubahan satu event membuat verifikasi gagal dan ditampilkan jujur.</p></div>
         <span class="grow"></span>
         <button id="btn-refresh-audit-export" class="btn ghost sm">Muat Audit</button>
       </div>
-      <p class="sm mut">Ekspor audit dengan verifikasi rantai SHA-256 di server. Rantai utuh ditandai hijau; ubahan satu event membuat verifikasi gagal dan ditampilkan jujur.</p>
       <div id="audit-export-summary" class="banner sm hidden"></div>
       <div id="audit-export-list" class="mt"></div>
     </section>
+
+<nav class="botnav-app" aria-label="Navigasi HP">
+  <button data-view="chat" class="on">Chat</button>
+  <button data-view="board">Tugas</button>
+  <button data-view="approvals">Setujui <span class="nb" id="lbl-pending-mobile">0</span></button>
+  <button data-view="search">Cari</button>
+  <button id="btn-more" aria-haspopup="dialog">Lainnya</button>
+</nav>
+
+<div id="more-sheet" class="more-sheet" role="dialog" aria-modal="true" aria-label="Menu lainnya">
+  <div class="sheet-card">
+    <div class="row"><b>Lainnya</b><span class="grow"></span><button id="btn-more-close" class="btn ghost sm">Tutup</button></div>
+    <div class="more-grid">
+      <button data-view="dm">DM Agen</button>
+      <button data-view="status">Status 12 Agen</button>
+      <button data-view="inbox">Inbox Agen</button>
+      <button data-view="files">File</button>
+      <button data-view="calendar">Kalender</button>
+      <button data-view="report">Laporan</button>
+      <button data-view="rollout">Rollout 12</button>
+      <button data-view="warm">Warm-keeping</button>
+      <button data-view="backup">Backup</button>
+      <button data-view="audit">Audit</button>
+      <button data-view="settings">Pengaturan</button>
+    </div>
   </div>
+</div>
+  </main>
+</div>
 </section>
 
 <script>
-// Single screen vanilla JS client supporting Passkey, TOTP, SSE with Last-Event-ID, Board, Inbox, Approvals, Settings & textContent safety
+// Vanilla JS client: app-shell views, safe text rendering, passkey/TOTP, SSE Last-Event-ID,
+// chat/thread, DM 12 agen, status presence, board, inbox, approvals, files, calendar,
+// search, daily report, rollout readiness, warm-keeping, backup/restore, audit export.
 (function() {
+  'use strict';
+
   let currentSession = null;
   let currentThreadID = 'thr_captain';
   let threadOffset = 0;
@@ -384,19 +623,139 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
   let sseSource = null;
   let appInitialized = false;
   let presenceTimer = null;
+  let uptimeTimer = null;
   let cachedAgents = [];
+  let cachedMessages = [];
+  let cachedRollout = null;
+  let agentQueues = {};
+  let currentView = 'chat';
+  let lastSseOk = true;
+  let lastAgentSig = '';
+
+  const uptimeState = new Array(24).fill(null);
+
+  const AGENT_ORDER = ['camisado','pixel','grey','arlo','astra','lyra','arka','rasya','alva','orion','raven','zeta'];
+  const ACCENT = {
+    camisado:'cyan', pixel:'violet', grey:'blue', arlo:'green', astra:'blue', lyra:'violet',
+    arka:'pink', rasya:'pink', alva:'amber', orion:'blue', raven:'red', zeta:'mut', indra:'amber'
+  };
+  const INITIALS = {
+    camisado:'Ca', pixel:'Pi', grey:'Gr', arlo:'Ar', astra:'As', lyra:'Ly',
+    arka:'Ak', rasya:'RA', alva:'AL', orion:'OR', raven:'RV', zeta:'Ze', indra:'KA'
+  };
+  const PRESENCE = {
+    listening: {label:'Mendengarkan', en:'listening', cls:'cyan', desc:'Checker menunggu di hub_wait · nol token menunggu'},
+    working:   {label:'Bekerja', en:'working', cls:'green', desc:'Lease/ack diterima, belum dibalas'},
+    idle:      {label:'Idle — checker hidup', en:'idle', cls:'amber', desc:'Checker hidup, tidak menunggu · bangun bisa belasan menit'},
+    offline:   {label:'Offline', en:'offline', cls:'red', desc:'Tidak ada heartbeat ≤90 detik'}
+  };
+  const VIEWS = {
+    chat:      {el:'view-chat', title:'Chat Kapten', sub:'#umum · Kapten Indra · 12 agen · mention maks 3'},
+    dm:        {el:'view-chat', title:'DM Agen', sub:'Indra ↔ agen · 12 agen terdaftar'},
+    status:    {el:'view-status', title:'Status 12 Agen', sub:'Presence jujur dari bukti koneksi/delivery'},
+    board:     {el:'panel-board', title:'Papan Tugas', sub:'Draf /tugas · thread grup dan DM'},
+    inbox:     {el:'panel-inbox', title:'Inbox Agen', sub:'Antre · lease · diterima · dibalas · gagal'},
+    approvals: {el:'panel-approvals', title:'Pusat Persetujuan', sub:'Risiko · hash tindakan · kedaluwarsa 30 menit'},
+    files:     {el:'panel-files', title:'File Proyek', sub:'Baca-saja · teks ter-escape'},
+    calendar:  {el:'panel-calendar', title:'Kalender Internal', sub:'Semua jam WIB'},
+    search:    {el:'panel-search', title:'Cari Global', sub:'Tugas · pesan · file · audit'},
+    report:    {el:'panel-report', title:'Laporan Harian', sub:'Ringkasan Kapten + per agen · WIB'},
+    settings:  {el:'panel-settings', title:'Pengaturan', sub:'Jalur per agen · pause · sesi passkey'},
+    rollout:   {el:'panel-rollout', title:'Rollout 12 Agen', sub:'Label kesiapan · bukan aktivasi nyata'},
+    warm:      {el:'panel-warm', title:'Warm-keeping', sub:'Bawaan mati · rem 40 bangun/agen/hari WIB'},
+    backup:    {el:'panel-backup', title:'Backup / Restore', sub:'Tanpa token/passkey/sesi/rahasia'},
+    audit:     {el:'panel-audit-export', title:'Audit Hash-Chain', sub:'Verifikasi rantai SHA-256'}
+  };
+  const VIEW_LOADERS = {
+    chat: function(){ loadPresence(); loadQueues(); },
+    dm: function(){ loadPresence(); loadQueues(); },
+    status: function(){ loadPresence(); loadQueues(); },
+    board: loadBoard,
+    inbox: function(){ loadInbox(); loadQueues(); },
+    approvals: loadApprovals,
+    files: loadFiles,
+    calendar: loadCalendar,
+    report: loadDailyReport,
+    settings: loadPresence,
+    rollout: loadRollout,
+    warm: loadWarmKeeping,
+    audit: loadAuditExport
+  };
 
   function el(id) { return document.getElementById(id); }
-
-  function fmtTime(iso) {
-    if (!iso) return '—';
-    try {
-      return new Date(iso).toLocaleString('id-ID', { hour12: false });
-    } catch(e) {
-      return String(iso);
-    }
+  function clear(node) { if (node) node.replaceChildren(); }
+  function make(tag, cls, text) {
+    let n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
   }
-
+  function append(parent) {
+    for (let i = 1; i < arguments.length; i++) {
+      if (arguments[i]) parent.appendChild(arguments[i]);
+    }
+    return parent;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function clockNow() {
+    let p = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    let o = {};
+    p.forEach(function(x) { o[x.type] = x.value; });
+    return (o.hour || '00') + ':' + (o.minute || '00') + ':' + (o.second || '00') + ' WIB';
+  }
+  function hasTime(iso) {
+    if (!iso) return false;
+    let t = new Date(iso);
+    return isFinite(t.getTime()) && t.getUTCFullYear() > 2000;
+  }
+  function fmtClock(iso) {
+    if (!hasTime(iso)) return '—';
+    try {
+      let p = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).formatToParts(new Date(iso));
+      let o = {};
+      p.forEach(function(x) { o[x.type] = x.value; });
+      return (o.hour || '00') + ':' + (o.minute || '00') + ':' + (o.second || '00') + ' WIB';
+    } catch (e) { return String(iso); }
+  }
+  function fmtTime(iso) {
+    if (!hasTime(iso)) return '—';
+    try { return new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false }); }
+    catch (e) { return String(iso); }
+  }
+  function decodeBasicEntities(s) {
+    return String(s == null ? '' : s)
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#34;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&');
+  }
+  function shortHash(h, n) {
+    if (!h) return '—';
+    n = n || 16;
+    return h.length <= n ? h : h.slice(0, n) + '…';
+  }
+  function remainingText(iso) {
+    if (!iso) return '—';
+    let ms = new Date(iso).getTime() - Date.now();
+    if (!isFinite(ms)) return '—';
+    if (ms <= 0) return 'Kedaluwarsa';
+    let s = Math.floor(ms / 1000);
+    let m = Math.floor(s / 60);
+    let sec = s % 60;
+    if (m >= 60) return Math.floor(m / 60) + 'j ' + pad2(m % 60) + 'm';
+    return pad2(m) + ':' + pad2(sec);
+  }
+  function updateCountdowns() {
+    document.querySelectorAll('[data-expires]').forEach(function(node) {
+      node.textContent = remainingText(node.dataset.expires);
+    });
+  }
   function showBanner(id, msg, kind) {
     let box = el(id);
     if (!box) return;
@@ -409,55 +768,108 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     box.className = 'banner sm ' + (kind || 'blue');
     box.classList.remove('hidden');
   }
+  function agentMeta(id) {
+    let ag = null;
+    for (let i = 0; i < cachedAgents.length; i++) {
+      if (cachedAgents[i] && cachedAgents[i].agent_id === id) { ag = cachedAgents[i]; break; }
+    }
+    return {
+      id: id,
+      name: ag && ag.name ? ag.name : id,
+      role: ag && ag.role ? ag.role : '',
+      accent: ACCENT[id] || 'mut',
+      initials: INITIALS[id] || String(id || '?').slice(0, 2).toUpperCase()
+    };
+  }
+  function avatar(id, small) {
+    let m = agentMeta(id);
+    let a = make('span', 'ava' + (small ? ' sm2' : ''));
+    a.style.color = 'var(--' + m.accent + ')';
+    a.style.borderColor = 'var(--' + m.accent + ')';
+    a.textContent = m.initials;
+    return a;
+  }
+  function presenceBadge(p) {
+    let m = PRESENCE[p] || PRESENCE.offline;
+    let b = make('span', 'badge ' + m.cls);
+    b.appendChild(make('i'));
+    b.appendChild(document.createTextNode(m.label + ' '));
+    b.appendChild(make('span', 'mono', m.en));
+    return b;
+  }
+  function queueText(agentID) {
+    let q = agentQueues[agentID];
+    if (!q) return 'Antre —';
+    if (q.leased) return 'Antre ' + q.queued + ' · lease ' + q.leased;
+    return 'Antre ' + q.queued;
+  }
+  function sortedAgents() {
+    return cachedAgents.slice().sort(function(a, b) {
+      let ia = AGENT_ORDER.indexOf(a.agent_id), ib = AGENT_ORDER.indexOf(b.agent_id);
+      if (ia < 0 && ib < 0) return String(a.name || a.agent_id).localeCompare(String(b.name || b.agent_id));
+      if (ia < 0) return 1;
+      if (ib < 0) return -1;
+      return ia - ib;
+    });
+  }
+  function isNarrow() { return window.matchMedia('(max-width:900px)').matches; }
+  function isPanelNarrow() { return window.matchMedia('(max-width:1100px)').matches; }
 
+  // ---------- auth ----------
   async function checkSession() {
     try {
       let res = await fetch('/api/v2/web/auth/session');
       let data = await res.json();
       if (data.ok && data.data) {
         currentSession = data.data;
-        el('lbl-user-auth').textContent = currentSession.auth_method;
         showApp();
       } else {
         showLogin();
       }
-    } catch(e) {
+    } catch (e) {
       showLogin();
     }
   }
 
   function showLogin() {
+    if (sseSource) { sseSource.close(); sseSource = null; }
+    if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+    if (uptimeTimer) { clearInterval(uptimeTimer); uptimeTimer = null; }
+    appInitialized = false;
+    document.body.classList.remove('agents-sheet-open');
+    if (el('more-sheet')) el('more-sheet').classList.remove('open');
     el('view-login').classList.remove('hidden');
     el('view-app').classList.add('hidden');
-    el('auth-status').textContent = 'Belum masuk';
+    if (el('auth-status')) el('auth-status').textContent = 'Belum masuk';
   }
 
   function showApp() {
     el('view-login').classList.add('hidden');
     el('view-app').classList.remove('hidden');
-    el('auth-status').textContent = 'Masuk sebagai ' + (currentSession ? currentSession.user : 'indra');
-    if (currentSession && currentSession.auth_method === 'totp') {
-      el('settings-totp-warn').classList.remove('hidden');
-    } else {
-      el('settings-totp-warn').classList.add('hidden');
+    let method = currentSession && currentSession.auth_method ? currentSession.auth_method : 'passkey';
+    if (el('lbl-user-auth')) el('lbl-user-auth').textContent = method;
+    if (el('side-session')) el('side-session').textContent = method;
+    let warn = el('settings-totp-warn');
+    if (warn) {
+      if (currentSession && currentSession.auth_method === 'totp') warn.classList.remove('hidden');
+      else warn.classList.add('hidden');
     }
+    showView(viewFromHash(), true);
     initApp();
   }
 
-  // Toggle login modes
-  el('link-totp').addEventListener('click', (e) => {
+  el('link-totp').addEventListener('click', function(e) {
     e.preventDefault();
     el('passkey-login-box').classList.add('hidden');
     el('totp-login-box').classList.remove('hidden');
   });
-  el('link-passkey').addEventListener('click', (e) => {
+  el('link-passkey').addEventListener('click', function(e) {
     e.preventDefault();
     el('totp-login-box').classList.add('hidden');
     el('passkey-login-box').classList.remove('hidden');
   });
 
-  // TOTP Login
-  el('btn-totp').addEventListener('click', async () => {
+  el('btn-totp').addEventListener('click', async function() {
     let code = el('totp-code').value.trim();
     if (!code) return;
     try {
@@ -472,7 +884,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showLoginError(data.error ? data.error.message : 'Gagal login TOTP');
       }
-    } catch(err) {
+    } catch (err) {
       showLoginError('Terjadi kesalahan jaringan');
     }
   });
@@ -481,28 +893,16 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     let errBox = el('login-error');
     errBox.textContent = msg;
     errBox.className = 'banner sm ' + (isError ? 'red' : 'blue');
-    if (msg) {
-      errBox.classList.remove('hidden');
-    } else {
-      errBox.classList.add('hidden');
-    }
+    if (msg) errBox.classList.remove('hidden');
+    else errBox.classList.add('hidden');
   }
+  function showLoginError(msg) { showLoginMessage(msg, true); }
 
-  function showLoginError(msg) {
-    showLoginMessage(msg, true);
-  }
-
-  // Passkey Registration
-  el('btn-register-passkey').addEventListener('click', async () => {
+  el('btn-register-passkey').addEventListener('click', async function() {
     showLoginMessage('', false);
     let bCode = el('bootstrap-code').value.trim();
     el('bootstrap-code').value = '';
-
-    if (!bCode) {
-      showLoginError('Kode bootstrap wajib diisi');
-      return;
-    }
-
+    if (!bCode) { showLoginError('Kode bootstrap wajib diisi'); return; }
     try {
       let bsRes = await fetch('/api/v2/web/auth/passkey/bootstrap', {
         method: 'POST',
@@ -522,31 +922,21 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         return;
       }
       let chalData = regBeginData.data;
-
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
         showLoginError('Browser tidak mendukung Passkey');
         return;
       }
 
-      let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), function(c) { return c.charCodeAt(0); });
       let userIdBuf = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
-
       let createOpt = {
         publicKey: {
           challenge: challengeBuf,
-          rp: { name: "AgentOps v2", id: chalData.rp_id },
-          user: {
-            id: userIdBuf,
-            name: "indra",
-            displayName: "Indra"
-          },
-          pubKeyCredParams: [
-            { type: "public-key", alg: -7 }
-          ],
-          authenticatorSelection: {
-            userVerification: "required"
-          },
-          attestation: "none"
+          rp: {name: 'AgentOps v2', id: chalData.rp_id},
+          user: {id: userIdBuf, name: 'indra', displayName: 'Indra'},
+          pubKeyCredParams: [{type: 'public-key', alg: -7}],
+          authenticatorSelection: {userVerification: 'required'},
+          attestation: 'none'
         }
       };
 
@@ -562,10 +952,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         return;
       }
 
-      let attObj = cred.response.attestationObject ? btoa(String.fromCharCode(...new Uint8Array(cred.response.attestationObject))) : '';
-      let clientData = cred.response.clientDataJSON ? btoa(String.fromCharCode(...new Uint8Array(cred.response.clientDataJSON))) : '';
-      let credID = cred.rawId ? btoa(String.fromCharCode(...new Uint8Array(cred.rawId))) : '';
-
+      let attObj = cred.response.attestationObject ? btoa(String.fromCharCode.apply(null, new Uint8Array(cred.response.attestationObject))) : '';
+      let clientData = cred.response.clientDataJSON ? btoa(String.fromCharCode.apply(null, new Uint8Array(cred.response.clientDataJSON))) : '';
+      let credID = cred.rawId ? btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId))) : '';
       let regFinRes = await fetch('/api/v2/web/auth/passkey/register/finish', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -577,18 +966,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         })
       });
       let regFinData = await regFinRes.json();
-      if (regFinData.ok) {
-        showLoginMessage('Passkey berhasil didaftarkan! Silakan masuk dengan Passkey.', false);
-      } else {
-        showLoginError(regFinData.error ? regFinData.error.message : 'Pendaftaran passkey gagal diselesaikan');
-      }
+      if (regFinData.ok) showLoginMessage('Passkey berhasil didaftarkan! Silakan masuk dengan Passkey.', false);
+      else showLoginError(regFinData.error ? regFinData.error.message : 'Pendaftaran passkey gagal diselesaikan');
     } catch (err) {
       showLoginError('Terjadi kesalahan: ' + err.message);
     }
   });
 
-  // Passkey Real Login
-  el('btn-passkey').addEventListener('click', async () => {
+  el('btn-passkey').addEventListener('click', async function() {
     try {
       let beginRes = await fetch('/api/v2/web/auth/passkey/begin', {method: 'POST'});
       let beginData = await beginRes.json();
@@ -597,199 +982,381 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         return;
       }
       let chalData = beginData.data;
-
       if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) {
-        let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-        let opt = {
-          publicKey: {
-            challenge: challengeBuf,
-            rpId: chalData.rp_id,
-            userVerification: "required"
-          }
-        };
+        let challengeBuf = Uint8Array.from(atob(chalData.challenge.replace(/-/g, '+').replace(/_/g, '/')), function(c) { return c.charCodeAt(0); });
+        let opt = {publicKey: {challenge: challengeBuf, rpId: chalData.rp_id, userVerification: 'required'}};
         let cred = await navigator.credentials.get(opt);
         let finishRes = await fetch('/api/v2/web/auth/passkey/finish', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
-            credential_id: btoa(String.fromCharCode(...new Uint8Array(cred.rawId))),
-            client_data_json: btoa(String.fromCharCode(...new Uint8Array(cred.response.clientDataJSON))),
-            authenticator_data: btoa(String.fromCharCode(...new Uint8Array(cred.response.authenticatorData))),
-            signature: btoa(String.fromCharCode(...new Uint8Array(cred.response.signature)))
+            credential_id: btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId))),
+            client_data_json: btoa(String.fromCharCode.apply(null, new Uint8Array(cred.response.clientDataJSON))),
+            authenticator_data: btoa(String.fromCharCode.apply(null, new Uint8Array(cred.response.authenticatorData))),
+            signature: btoa(String.fromCharCode.apply(null, new Uint8Array(cred.response.signature)))
           })
         });
         let finishData = await finishRes.json();
-        if (finishData.ok) {
-          checkSession();
-        } else {
-          showLoginError(finishData.error ? finishData.error.message : 'Verifikasi passkey gagal');
-        }
+        if (finishData.ok) checkSession();
+        else showLoginError(finishData.error ? finishData.error.message : 'Verifikasi passkey gagal');
       } else {
         showLoginError('Browser tidak mendukung Passkey. Gunakan TOTP cadangan atau browser modern.');
       }
-    } catch(err) {
+    } catch (err) {
       showLoginError('Passkey error: ' + err.message);
     }
   });
 
-  // Logout
-  el('btn-logout').addEventListener('click', async () => {
+  el('btn-logout').addEventListener('click', async function() {
     try {
       let res = await fetch('/api/v2/web/auth/logout', {method: 'POST'});
       let data = await res.json();
       if (data.ok) {
-        if (sseSource) {
-          sseSource.close();
-          sseSource = null;
-        }
-        if (presenceTimer) {
-          clearInterval(presenceTimer);
-          presenceTimer = null;
-        }
+        if (sseSource) { sseSource.close(); sseSource = null; }
+        if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+        if (uptimeTimer) { clearInterval(uptimeTimer); uptimeTimer = null; }
         appInitialized = false;
+        lastEventID = 0;
         showLogin();
       } else {
         alert(data.error ? data.error.message : 'Gagal keluar');
       }
-    } catch(e) {
+    } catch (e) {
       alert('Gagal keluar');
     }
   });
 
-  function initApp() {
-    el('lbl-now').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
-    loadPresence();
-    loadThreadMessages(currentThreadID, 0);
-    loadBoard();
-    loadInbox();
-    loadApprovals();
-    loadFiles();
-    loadCalendar();
-    if (el('report-date') && !el('report-date').value) {
-      el('report-date').value = todayWIB();
-    }
-    loadDailyReport();
-    loadRollout();
-    loadWarmKeeping();
-    loadAuditExport();
-    startSSE();
-    if (!appInitialized) {
-      appInitialized = true;
-      presenceTimer = setInterval(loadPresence, 10000);
-    }
+  // ---------- navigation ----------
+  function viewFromHash() {
+    let h = (location.hash || '').replace('#', '');
+    let legacy = {
+      'view-chat':'chat', 'view-status':'status', 'panel-board':'board', 'panel-inbox':'inbox',
+      'panel-approvals':'approvals', 'panel-files':'files', 'panel-calendar':'calendar',
+      'panel-search':'search', 'panel-report':'report', 'panel-settings':'settings',
+      'panel-rollout':'rollout', 'panel-warm':'warm', 'panel-backup':'backup',
+      'panel-audit-export':'audit'
+    };
+    if (VIEWS[h]) return h;
+    if (legacy[h]) return legacy[h];
+    return 'chat';
   }
 
-  // Channel switching
-  document.querySelectorAll('.channel-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      let channel = btn.dataset.channel;
-      let channelName = btn.textContent;
+  function closeMore() {
+    let sheet = el('more-sheet');
+    if (sheet) sheet.classList.remove('open');
+  }
 
-      document.querySelectorAll('.channel-btn').forEach(b => b.classList.remove('cyan'));
-      btn.classList.add('cyan');
-      el('sidebar-current-channel').textContent = '#' + channelName;
+  function showView(key, skipLoad) {
+    if (!VIEWS[key]) key = 'chat';
+    currentView = key;
+    let def = VIEWS[key];
+    document.querySelectorAll('.view').forEach(function(node) {
+      node.classList.toggle('active', node.id === def.el);
+    });
+    document.querySelectorAll('[data-view]').forEach(function(btn) {
+      btn.classList.toggle('on', btn.dataset.view === key);
+    });
+    let botKeys = ['chat','board','approvals','search'];
+    let moreBtn = el('btn-more');
+    if (moreBtn) moreBtn.classList.toggle('on', botKeys.indexOf(key) < 0);
+    if (el('topbar-title')) el('topbar-title').textContent = def.title;
+    if (el('topbar-sub')) el('topbar-sub').textContent = def.sub;
+    if (def.el === 'view-chat') {
+      if (el('chat-view-title')) el('chat-view-title').textContent = def.title;
+      if (el('chat-view-sub')) el('chat-view-sub').textContent = def.sub;
+    }
+    document.title = 'AgentOps v2 — ' + def.title;
+    document.body.classList.remove('agents-sheet-open');
+    if (el('btn-toggle-agents')) el('btn-toggle-agents').setAttribute('aria-expanded', 'false');
+    let chatView = el('view-chat');
+    if (chatView) chatView.classList.remove('thread-fullscreen');
+    closeMore();
+    try { history.replaceState(null, '', '#' + key); } catch (e) {}
+    if (!skipLoad && appInitialized && VIEW_LOADERS[key]) VIEW_LOADERS[key]();
+  }
 
-      if (channel === 'kapten') {
-        currentThreadID = 'thr_captain';
-      } else if (channel.startsWith('dm:')) {
-        let agentID = channel.split(':')[1];
-        currentThreadID = 'dm_' + agentID;
-      }
+  document.querySelectorAll('[data-view]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      let key = btn.dataset.view;
+      showView(key);
+      if (btn.closest('.more-sheet')) closeMore();
+    });
+  });
+  el('btn-more').addEventListener('click', function() {
+    el('more-sheet').classList.add('open');
+  });
+  el('btn-more-close').addEventListener('click', closeMore);
+  el('more-sheet').addEventListener('click', function(e) {
+    if (e.target === el('more-sheet')) closeMore();
+  });
+  window.addEventListener('hashchange', function() {
+    if (appInitialized) showView(viewFromHash());
+  });
+
+  // sidebar collapse (remembered per device)
+  function collapseLabel() {
+    let btn = el('btn-collapse-side');
+    if (!btn) return;
+    let on = document.body.classList.contains('sidebar-collapsed');
+    btn.textContent = on ? '⇥' : '⇤ Lipat';
+    btn.title = on ? 'Buka sidebar' : 'Lipat sidebar';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  el('btn-collapse-side').addEventListener('click', function() {
+    let on = document.body.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem('ao2.sideCollapsed', on ? '1' : '0'); } catch (e) {}
+    collapseLabel();
+  });
+  try {
+    if (localStorage.getItem('ao2.sideCollapsed') === '1') document.body.classList.add('sidebar-collapsed');
+  } catch (e) {}
+  collapseLabel();
+
+  // agents panel collapse (desktop) / sheet (tablet & HP)
+  function applyAgentsPref() {
+    let cols = el('chat-cols');
+    if (!cols) return;
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('ao2.agentsCollapsed') === '1'; } catch (e) {}
+    cols.classList.toggle('agents-collapsed', collapsed);
+  }
+  el('btn-toggle-agents').addEventListener('click', function() {
+    if (isPanelNarrow()) {
+      let open = document.body.classList.toggle('agents-sheet-open');
+      el('btn-toggle-agents').setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    let cols = el('chat-cols');
+    let on = cols.classList.toggle('agents-collapsed');
+    try { localStorage.setItem('ao2.agentsCollapsed', on ? '1' : '0'); } catch (e) {}
+    el('btn-toggle-agents').setAttribute('aria-expanded', on ? 'false' : 'true');
+  });
+  el('btn-agents-close').addEventListener('click', function() {
+    document.body.classList.remove('agents-sheet-open');
+    el('btn-toggle-agents').setAttribute('aria-expanded', 'false');
+  });
+  el('agents-backdrop').addEventListener('click', function() {
+    document.body.classList.remove('agents-sheet-open');
+    el('btn-toggle-agents').setAttribute('aria-expanded', 'false');
+  });
+
+  // thread full-screen (HP)
+  function openThreadFull() {
+    if (isNarrow()) el('view-chat').classList.add('thread-fullscreen');
+  }
+  document.querySelectorAll('.thread-full').forEach(function(btn) {
+    btn.addEventListener('click', openThreadFull);
+  });
+  el('btn-thread-back').addEventListener('click', function() {
+    el('view-chat').classList.remove('thread-fullscreen');
+  });
+
+  // Ctrl+K focus search; Escape closes overlays
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+      if (!appInitialized) return;
+      e.preventDefault();
+      showView('search');
+      setTimeout(function() { if (el('search-input')) el('search-input').focus(); }, 0);
+      return;
+    }
+    if (e.key === 'Escape') {
+      closeMore();
+      document.body.classList.remove('agents-sheet-open');
+      if (el('btn-toggle-agents')) el('btn-toggle-agents').setAttribute('aria-expanded', 'false');
+      if (el('view-chat')) el('view-chat').classList.remove('thread-fullscreen');
+    }
+  });
+
+  // Kapten channel
+  document.querySelectorAll('.channel-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.channel-btn').forEach(function(b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      currentThreadID = 'thr_captain';
+      el('sidebar-current-channel').textContent = '#Kapten';
       threadOffset = 0;
-      loadThreadMessages(currentThreadID, 0);
+      if (currentView !== 'chat') showView('chat', true);
+      loadThreadMessages('thr_captain', 0);
+      openThreadFull();
     });
   });
 
+  function updateChannelLabel(threadID) {
+    let label = threadID;
+    if (threadID === 'thr_captain') label = '#Kapten';
+    else if (threadID.indexOf('dm_') === 0) label = 'DM ' + agentMeta(threadID.substring(3)).name;
+    if (el('sidebar-current-channel')) el('sidebar-current-channel').textContent = label;
+    document.querySelectorAll('.channel-btn').forEach(function(b) {
+      b.classList.toggle('on', threadID === 'thr_captain');
+    });
+    document.querySelectorAll('#dm-list .dm-row').forEach(function(b) {
+      b.classList.toggle('on', threadID === 'dm_' + b.dataset.agent);
+    });
+  }
+
+  function selectDm(agentID) {
+    currentThreadID = 'dm_' + agentID;
+    if (currentView !== 'chat' && currentView !== 'dm') showView('chat', true);
+    updateChannelLabel(currentThreadID);
+    threadOffset = 0;
+    loadThreadMessages(currentThreadID, 0);
+    openThreadFull();
+  }
+
+  // ---------- presence ----------
   async function loadPresence() {
     try {
       let res = await fetch('/api/v2/web/agents/presence');
       let data = await res.json();
-      if (data.ok && data.data) {
+      if (data.ok && Array.isArray(data.data)) {
         cachedAgents = data.data;
-        renderPresence(cachedAgents);
+        renderAllPresence();
         syncInboxAgentOptions(cachedAgents);
         renderSettings(cachedAgents);
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
-  function renderPresence(agents) {
-    let sb = el('sidebar-agents');
-    let cards = el('presence-cards-container');
-    sb.innerHTML = '';
-    cards.innerHTML = '';
+  function renderAllPresence() {
+    let agents = sortedAgents();
+    renderDmList(agents);
+    renderPresencePanel(agents);
+    renderStatusGrid(agents);
+    let reg = el('lbl-registry-count');
+    if (reg) reg.textContent = agents.length + '/12 terdaftar';
+    let pc = el('lbl-presence-count');
+    if (pc) pc.textContent = agents.length + '/12';
+    updateRolloutLabels(cachedRollout);
+    let sig = agents.map(function(a) { return a.agent_id + ':' + (a.name || '') + ':' + (a.role || ''); }).join('|');
+    if (cachedMessages.length && sig !== lastAgentSig) {
+      lastAgentSig = sig;
+      renderMessages(cachedMessages);
+    }
+  }
 
-    agents.forEach(ag => {
-      let badgeClass = 'cyan';
-      let badgeText = 'Mendengarkan';
-      if (ag.presence === 'working') { badgeClass = 'green'; badgeText = 'Bekerja'; }
-      else if (ag.presence === 'idle') { badgeClass = 'amber'; badgeText = 'Idle'; }
-      else if (ag.presence === 'offline') { badgeClass = 'red'; badgeText = 'Offline'; }
+  async function loadQueues() {
+    try {
+      let res = await fetch('/api/v2/web/events/snapshot');
+      let data = await res.json();
+      if (!data.ok || !data.data || !data.data.snapshot) return;
+      let deliveries = data.data.snapshot.deliveries || {};
+      let q = {};
+      Object.keys(deliveries).forEach(function(k) {
+        let d = deliveries[k];
+        if (!d || !d.agent_id) return;
+        let x = q[d.agent_id] || (q[d.agent_id] = {queued: 0, leased: 0});
+        if (d.state === 'queued') x.queued++;
+        else if (d.state === 'leased') x.leased++;
+      });
+      agentQueues = q;
+      renderAllPresence();
+    } catch (e) {}
+  }
 
-      let div = document.createElement('div');
-      div.className = 'row line';
-      let ava = document.createElement('span');
-      ava.className = 'ava sm2';
-      ava.textContent = (ag.name || ag.agent_id)[0].toUpperCase();
-      let info = document.createElement('div');
-      info.className = 'grow';
-      let b = document.createElement('b');
-      b.className = 'sm';
-      b.textContent = ag.name || ag.agent_id;
-      let sm = document.createElement('span');
-      sm.className = 'mut sm';
-      sm.textContent = ' ' + (ag.role || '');
-      info.appendChild(b);
-      info.appendChild(sm);
-      let badge = document.createElement('span');
-      badge.className = 'badge ' + badgeClass;
-      let dot = document.createElement('i');
-      badge.appendChild(dot);
-      badge.appendChild(document.createTextNode(badgeText));
-      div.appendChild(ava);
-      div.appendChild(info);
-      div.appendChild(badge);
-      sb.appendChild(div);
+  function renderDmList(agents) {
+    let host = el('dm-list');
+    if (!host) return;
+    let sig = agents.map(function(a) { return a.agent_id + ':' + (a.name || ''); }).join('|');
+    if (host.dataset.sig !== sig) {
+      clear(host);
+      if (agents.length === 0) {
+        host.appendChild(make('div', 'sm mut', 'Memuat agen…'));
+      } else {
+        agents.forEach(function(ag) {
+          let btn = make('button', 'dm-row');
+          btn.type = 'button';
+          btn.dataset.agent = ag.agent_id;
+          let info = make('div', 'grow');
+          append(info, make('b', 'sm', ag.name || ag.agent_id), make('div', 'sm mut', ag.role || 'Agen'));
+          append(btn, avatar(ag.agent_id, true), info, make('span', 'dm-mark', '›'));
+          btn.addEventListener('click', function() { selectDm(ag.agent_id); });
+          host.appendChild(btn);
+        });
+      }
+      host.dataset.sig = sig;
+    }
+    host.querySelectorAll('.dm-row').forEach(function(b) {
+      b.classList.toggle('on', currentThreadID === 'dm_' + b.dataset.agent);
+    });
+    let count = el('lbl-dm-count');
+    if (count) count.textContent = agents.length + '/12';
+  }
 
-      let card = document.createElement('div');
-      card.className = 'card agent mt';
-      card.style.borderLeft = '3px solid var(--' + (badgeClass === 'cyan' ? 'cyan' : badgeClass === 'green' ? 'green' : badgeClass === 'amber' ? 'amber' : 'red') + ')';
-
-      let cRow = document.createElement('div');
-      cRow.className = 'row';
-      let cAva = document.createElement('span');
-      cAva.className = 'ava';
-      cAva.textContent = (ag.name || ag.agent_id)[0].toUpperCase();
-      let cInfo = document.createElement('div');
-      cInfo.className = 'grow';
-      let cb = document.createElement('b');
-      cb.textContent = ag.name || ag.agent_id;
-      let cRole = document.createElement('div');
-      cRole.className = 'mut sm';
-      cRole.textContent = (ag.role || '') + ' · ' + (ag.path_mode || 'poll') + (ag.paused ? ' · PAUSED' : '');
-      cInfo.appendChild(cb);
-      cInfo.appendChild(cRole);
-      let cBadge = document.createElement('span');
-      cBadge.className = 'badge ' + badgeClass;
-      let cDot = document.createElement('i');
-      cBadge.appendChild(cDot);
-      cBadge.appendChild(document.createTextNode(badgeText));
-      cRow.appendChild(cAva);
-      cRow.appendChild(cInfo);
-      cRow.appendChild(cBadge);
-      card.appendChild(cRow);
-
-      let desc = document.createElement('div');
-      desc.className = 'sm mut mt';
-      desc.textContent = ag.presence === 'working' ? 'Sedang bekerja pada tugas aktif' : ag.presence === 'listening' ? 'Checker menunggu di hub_wait · nol token' : 'Checker hidup, tidak menunggu';
-      card.appendChild(desc);
-
-      cards.appendChild(card);
+  function renderPresencePanel(agents) {
+    let host = el('presence-cards-container');
+    if (!host) return;
+    clear(host);
+    if (agents.length === 0) {
+      host.appendChild(make('div', 'sm mut', 'Memuat presence…'));
+      return;
+    }
+    agents.forEach(function(ag) {
+      let card = make('div', 'presence-card');
+      card.style.borderLeftColor = 'var(--' + (ACCENT[ag.agent_id] || 'mut') + ')';
+      let top = make('div', 'row');
+      let info = make('div', 'grow');
+      append(info, make('b', 'sm', ag.name || ag.agent_id), make('div', 'sm mut', ag.role || 'Agen'));
+      append(top, avatar(ag.agent_id, true), info, presenceBadge(ag.presence));
+      let desc = (PRESENCE[ag.presence] || PRESENCE.offline).desc;
+      if (ag.presence === 'offline' && hasTime(ag.last_heartbeat_at)) desc = 'Terakhir terlihat ' + fmtClock(ag.last_heartbeat_at);
+      append(card, top, make('div', 'desc mt', desc));
+      let meta = make('div', 'agent-meta mt');
+      append(meta,
+        make('span', null, 'Berubah '), make('span', 'mono', fmtClock(ag.last_changed_at)),
+        make('span', null, queueText(ag.agent_id)),
+        make('span', 'chip mono', 'Jalur: ' + (ag.path_mode || '—')));
+      append(card, meta);
+      host.appendChild(card);
     });
   }
 
+  function renderStatusGrid(agents) {
+    let host = el('status-agents-grid');
+    if (!host) return;
+    clear(host);
+    if (agents.length === 0) {
+      host.appendChild(make('div', 'sm mut', 'Memuat kartu agen…'));
+      return;
+    }
+    agents.forEach(function(ag) {
+      let card = make('div', 'agent-card');
+      card.style.borderLeftColor = 'var(--' + (ACCENT[ag.agent_id] || 'mut') + ')';
+      let top = make('div', 'row');
+      let info = make('div', 'grow');
+      append(info, make('b', null, ag.name || ag.agent_id), make('div', 'sm mut', ag.role || 'Agen'));
+      append(top, avatar(ag.agent_id), info, presenceBadge(ag.presence));
+      let desc = (PRESENCE[ag.presence] || PRESENCE.offline).desc;
+      if (ag.presence === 'offline' && hasTime(ag.last_heartbeat_at)) desc = 'Terakhir terlihat ' + fmtClock(ag.last_heartbeat_at);
+      append(card, top, make('div', 'desc mt', desc));
+      let meta = make('div', 'agent-meta mt');
+      append(meta,
+        make('span', null, 'Berubah '), make('span', 'mono', fmtClock(ag.last_changed_at)),
+        make('span', null, queueText(ag.agent_id)),
+        make('span', 'chip mono', 'Jalur: ' + (ag.path_mode || '—')));
+      if (hasTime(ag.last_wait_at)) append(meta, make('span', null, 'wait ' + fmtClock(ag.last_wait_at)));
+      if (ag.checker_version) append(meta, make('span', 'mono dim', 'v' + ag.checker_version));
+      append(card, meta);
+      host.appendChild(card);
+    });
+  }
+
+  function updateRolloutLabels(d) {
+    if (!d) return;
+    let core = (typeof d.core_active === 'number') ? d.core_active : 4;
+    let pending = (typeof d.pending_real_rollout === 'number') ? d.pending_real_rollout : 8;
+    let text = core + ' aktif nyata · ' + pending + ' menunggu rollout nyata';
+    ['lbl-dm-rollout', 'lbl-status-rollout', 'lbl-side-rollout', 'lbl-settings-rollout'].forEach(function(id) {
+      let e = el(id);
+      if (e) e.textContent = text;
+    });
+  }
+
+  // ---------- thread / messages ----------
   async function loadThreadMessages(threadID, offset) {
-    el('lbl-thread-meta').textContent = threadID;
+    let meta = el('lbl-thread-meta');
+    if (meta) meta.textContent = threadID;
+    updateChannelLabel(threadID);
     let off = typeof offset === 'number' ? offset : 0;
     try {
       let res = await fetch('/api/v2/web/threads/' + encodeURIComponent(threadID) + '/messages?limit=50&cursor=' + off);
@@ -798,241 +1365,206 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         currentThreadID = threadID;
         threadOffset = off;
         renderMessages(data.data.messages || []);
-        el('btn-load-more').disabled = !data.data.next_cursor;
-        el('btn-load-more').dataset.nextCursor = data.data.next_cursor || '';
+        if (meta) meta.textContent = threadID + (typeof data.data.total === 'number' ? ' · ' + data.data.total + ' pesan' : '');
+        let more = el('btn-load-more');
+        more.disabled = !data.data.next_cursor;
+        more.dataset.nextCursor = data.data.next_cursor || '';
       } else {
         renderMessages([]);
+        if (meta) meta.textContent = threadID + ' · 0 pesan';
+        let more = el('btn-load-more');
+        more.disabled = true;
+        more.dataset.nextCursor = '';
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
-  el('btn-load-more').addEventListener('click', () => {
+  el('btn-load-more').addEventListener('click', function() {
     let next = el('btn-load-more').dataset.nextCursor;
-    if (next) {
-      loadThreadMessages(currentThreadID, parseInt(next, 10) || 0);
-    }
+    if (next) loadThreadMessages(currentThreadID, parseInt(next, 10) || 0);
   });
 
   function renderMessages(msgs) {
+    cachedMessages = msgs || [];
     let container = el('thread-messages-container');
-    container.innerHTML = '';
-    if (!msgs || msgs.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada pesan di thread ini.';
+    if (!container) return;
+    clear(container);
+    if (cachedMessages.length === 0) {
+      let empty = make('div', 'sm mut');
+      empty.textContent = 'Belum ada pesan di thread ini. Kirim dari komposer di bawah — pesan baru masuk live via SSE.';
       container.appendChild(empty);
       return;
     }
-    msgs.forEach(m => {
-      let mDiv = document.createElement('div');
-      mDiv.className = 'msg' + (m.sender_type === 'captain' || m.sender_id === 'indra' ? ' kapten' : '');
+    cachedMessages.forEach(function(m) {
+      let captain = (m.sender_type === 'captain' || m.sender_id === 'indra');
+      let system = (m.sender_type === 'system' || m.sender_type === 'hub');
+      let metaName, metaRole;
+      if (captain) { metaName = 'Indra'; metaRole = 'Kapten'; }
+      else if (system) { metaName = 'Sistem'; metaRole = 'Hub'; }
+      else { let am = agentMeta(m.sender_id); metaName = am.name; metaRole = am.role || 'Agen'; }
 
-      let rRow = document.createElement('div');
-      rRow.className = 'row';
-      let sName = document.createElement('b');
-      sName.textContent = m.sender_id;
-      let timeSpan = document.createElement('span');
-      timeSpan.className = 'mono mut sm';
-      timeSpan.textContent = fmtTime(m.created_at);
-      rRow.appendChild(sName);
-      rRow.appendChild(timeSpan);
-      mDiv.appendChild(rRow);
-
-      let p = document.createElement('p');
-      p.textContent = m.body;
-      mDiv.appendChild(p);
-
+      let mDiv = make('div', 'msg' + (captain ? ' kapten' : ''));
+      let row = make('div', 'row');
+      append(row, make('b', null, metaName + ' • ' + metaRole), make('span', 'mono mut sm', fmtClock(m.created_at)));
+      if (captain) append(row, make('span', 'chip amber kapten-chip', 'Kapten'));
+      else if (system) append(row, make('span', 'chip', 'Sistem'));
+      append(mDiv, row, make('p', null, decodeBasicEntities(m.body || '')));
+      if (m.task_id) {
+        let foot = make('div', 'mono dim sm mt');
+        foot.textContent = '— ' + m.task_id;
+        mDiv.appendChild(foot);
+      }
       container.appendChild(mDiv);
     });
   }
 
-  // --- Panel Papan ---
+  // ---------- board ----------
   async function loadBoard() {
     try {
       let res = await fetch('/api/v2/web/board');
       let data = await res.json();
-      if (data.ok && data.data) {
-        renderBoard(data.data);
-      }
-    } catch(e) {}
+      if (data.ok && data.data) renderBoard(data.data);
+    } catch (e) {}
   }
 
   function renderBoard(board) {
     let countsEl = el('board-delivery-counts');
-    countsEl.innerHTML = '';
+    clear(countsEl);
     let dlvs = board.deliveries || {};
-    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
-      let chip = document.createElement('span');
-      chip.className = 'chip mono';
-      chip.textContent = st + ': ' + (dlvs[st] || 0);
+    ['queued','leased','received','replied','failed','expired'].forEach(function(st) {
+      let chip = make('span', 'chip mono', st + ': ' + (dlvs[st] || 0));
       countsEl.appendChild(chip);
     });
 
     let drafts = board.drafts || [];
-    el('board-draft-count').textContent = String(drafts.length);
+    let draftCount = el('board-draft-count');
+    if (draftCount) draftCount.textContent = String(drafts.length);
     let draftsEl = el('board-drafts-list');
-    draftsEl.innerHTML = '';
+    clear(draftsEl);
     if (drafts.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada draf /tugas.';
-      draftsEl.appendChild(empty);
+      draftsEl.appendChild(make('div', 'sm mut', 'Belum ada draf /tugas.'));
     } else {
-      drafts.forEach(d => {
-        let card = document.createElement('div');
-        card.className = 'card draft mt';
-        let top = document.createElement('div');
-        top.className = 'row';
-        let idB = document.createElement('b');
-        idB.className = 'mono sm';
-        idB.textContent = d.draft_id;
-        let stChip = document.createElement('span');
-        stChip.className = 'chip amber';
-        stChip.textContent = d.status || 'draft';
-        let meta = document.createElement('span');
-        meta.className = 'sm mut mono';
-        meta.textContent = (d.thread_id || '') + ' · ' + (d.created_by || '') + ' · ' + fmtTime(d.created_at);
-        top.appendChild(idB);
-        top.appendChild(stChip);
-        top.appendChild(meta);
-        let bodyP = document.createElement('p');
-        bodyP.className = 'sm mt';
-        bodyP.textContent = d.body;
-        card.appendChild(top);
-        card.appendChild(bodyP);
+      drafts.forEach(function(d) {
+        let card = make('div', 'card draft');
+        let top = make('div', 'row');
+        let stChip = make('span', 'chip amber', d.status || 'draft');
+        let meta = make('span', 'sm mut mono', (d.thread_id || '') + ' · ' + (d.created_by || '') + ' · ' + fmtTime(d.created_at));
+        append(top, make('b', 'mono sm', d.draft_id), stChip, meta);
+        append(card, top, make('p', 'sm mt', d.body || ''));
+        let note = make('div', 'sm mut mt', 'Draf Kapten — menunggu Camisado membuat blok INBOX + hash. Bukan tugas resmi.');
+        card.appendChild(note);
         draftsEl.appendChild(card);
       });
     }
 
     let threads = board.threads || [];
-    el('board-thread-count').textContent = String(threads.length);
-    let threadsEl = el('board-threads-list');
-    threadsEl.innerHTML = '';
+    let group = threads.filter(function(t) { return t.kind !== 'dm'; });
+    let dm = threads.filter(function(t) { return t.kind === 'dm'; });
+    let gc = el('board-thread-group-count'); if (gc) gc.textContent = String(group.length);
+    let dc = el('board-thread-dm-count'); if (dc) dc.textContent = String(dm.length);
+    renderThreadColumn(el('board-threads-group'), group);
+    renderThreadColumn(el('board-threads-dm'), dm);
+  }
+
+  function renderThreadColumn(host, threads) {
+    if (!host) return;
+    clear(host);
     if (threads.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada thread.';
-      threadsEl.appendChild(empty);
-    } else {
-      threads.forEach(th => {
-        let row = document.createElement('div');
-        row.className = 'row line';
-        let titleB = document.createElement('b');
-        titleB.className = 'sm';
-        titleB.textContent = th.title || th.thread_id;
-        let kindChip = document.createElement('span');
-        kindChip.className = 'chip mono';
-        kindChip.textContent = th.kind;
-        let meta = document.createElement('span');
-        meta.className = 'sm mut mono grow';
-        meta.textContent = th.thread_id + ' · ' + (th.message_count || 0) + ' pesan · ' + fmtTime(th.last_message_at);
-        let openBtn = document.createElement('button');
-        openBtn.className = 'btn ghost sm';
-        openBtn.textContent = 'Buka';
-        openBtn.addEventListener('click', () => {
-          currentThreadID = th.thread_id;
-          loadThreadMessages(th.thread_id, 0);
-        });
-        row.appendChild(titleB);
-        row.appendChild(kindChip);
-        row.appendChild(meta);
-        row.appendChild(openBtn);
-        threadsEl.appendChild(row);
-      });
+      host.appendChild(make('div', 'sm mut', 'Belum ada thread.'));
+      return;
     }
+    threads.forEach(function(th) {
+      let card = make('div', 'card');
+      let top = make('div', 'row');
+      let kindChip = make('span', 'chip mono', th.kind || 'thread');
+      append(top, make('b', 'sm', th.title || th.thread_id), kindChip);
+      let meta = make('div', 'sm mut mono mt', th.thread_id + ' · ' + (th.message_count || 0) + ' pesan · ' + fmtTime(th.last_message_at));
+      let openBtn = make('button', 'btn ghost sm mt', 'Buka');
+      openBtn.type = 'button';
+      openBtn.addEventListener('click', function() {
+        showView('chat', true);
+        currentThreadID = th.thread_id;
+        threadOffset = 0;
+        loadThreadMessages(th.thread_id, 0);
+        openThreadFull();
+      });
+      append(card, top, meta, openBtn);
+      host.appendChild(card);
+    });
   }
 
   el('btn-refresh-board').addEventListener('click', loadBoard);
 
-  // --- Panel Inbox Agen ---
+  // ---------- inbox ----------
   function syncInboxAgentOptions(agents) {
     let sel = el('inbox-agent-select');
     if (!sel || !agents || agents.length === 0) return;
     let prev = sel.value || 'arlo';
-    sel.innerHTML = '';
-    agents.forEach(ag => {
+    let sig = agents.map(function(a) { return a.agent_id; }).join(',');
+    if (sel.dataset.sig === sig) return;
+    sel.dataset.sig = sig;
+    clear(sel);
+    agents.forEach(function(ag) {
       let opt = document.createElement('option');
       opt.value = ag.agent_id;
       opt.textContent = (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')';
       sel.appendChild(opt);
     });
-    if (agents.some(a => a.agent_id === prev)) {
-      sel.value = prev;
-    }
+    if (agents.some(function(a) { return a.agent_id === prev; })) sel.value = prev;
   }
 
   async function loadInbox() {
-    let agentID = el('inbox-agent-select').value || 'arlo';
+    let sel = el('inbox-agent-select');
+    let agentID = (sel && sel.value) || 'arlo';
     try {
       let res = await fetch('/api/v2/web/inbox?agent_id=' + encodeURIComponent(agentID));
       let data = await res.json();
       if (data.ok && data.data) {
         renderInbox(data.data);
       } else {
-        el('inbox-items-list').textContent = data.error ? data.error.message : 'Gagal memuat inbox';
+        let list = el('inbox-items-list');
+        clear(list);
+        list.appendChild(make('div', 'sm mut', data.error ? data.error.message : 'Gagal memuat inbox'));
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function renderInbox(inbox) {
     let metaEl = el('inbox-agent-meta');
-    metaEl.innerHTML = '';
-    let modeChip = document.createElement('span');
-    modeChip.className = 'chip mono cyan';
-    modeChip.textContent = 'jalur: ' + (inbox.path_mode || 'poll');
-    metaEl.appendChild(modeChip);
-    if (inbox.paused) {
-      let pChip = document.createElement('span');
-      pChip.className = 'chip red';
-      pChip.textContent = 'PAUSED';
-      metaEl.appendChild(pChip);
-    }
+    clear(metaEl);
+    let m = agentMeta(inbox.agent_id);
+    append(metaEl, avatar(inbox.agent_id, true), make('b', 'sm', m.name), make('span', 'sm mut', m.role || 'Agen'),
+      make('span', 'chip mono cyan', 'jalur: ' + (inbox.path_mode || '—')));
+    if (inbox.paused) metaEl.appendChild(make('span', 'chip red', 'PAUSED'));
 
     let countsEl = el('inbox-counts');
-    countsEl.innerHTML = '';
+    clear(countsEl);
     let counts = inbox.counts || {};
-    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
-      let chip = document.createElement('span');
-      chip.className = 'chip mono';
-      chip.textContent = st + ': ' + (counts[st] || 0);
-      countsEl.appendChild(chip);
+    ['queued','leased','received','replied','failed','expired'].forEach(function(st) {
+      countsEl.appendChild(make('span', 'chip mono', st + ': ' + (counts[st] || 0)));
     });
 
     let listEl = el('inbox-items-list');
-    listEl.innerHTML = '';
+    clear(listEl);
     let items = inbox.items || [];
     if (items.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Inbox agen kosong.';
-      listEl.appendChild(empty);
+      listEl.appendChild(make('div', 'sm mut', 'Inbox agen kosong.'));
       return;
     }
-
-    items.forEach(it => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-      let top = document.createElement('div');
-      top.className = 'row';
-      let idB = document.createElement('b');
-      idB.className = 'mono sm';
-      idB.textContent = it.delivery_id;
-      let stChip = document.createElement('span');
-      stChip.className = 'chip ' + (it.state === 'replied' ? 'green' : it.state === 'received' ? 'cyan' : it.state === 'leased' ? 'blue' : it.state === 'queued' ? 'amber' : 'red');
-      stChip.textContent = it.state;
-      let meta = document.createElement('span');
-      meta.className = 'sm mut mono';
-      meta.textContent = (it.thread_id || '') + ' · attempt ' + (it.attempt_count || 0) + ' · ' + fmtTime(it.updated_at);
-      top.appendChild(idB);
-      top.appendChild(stChip);
-      top.appendChild(meta);
+    items.forEach(function(it) {
+      let card = make('div', 'card mt');
+      let stateCls = it.state === 'replied' ? 'green' : it.state === 'received' ? 'cyan' : it.state === 'leased' ? 'blue' : it.state === 'queued' ? 'amber' : 'red';
+      let top = make('div', 'row');
+      append(top,
+        make('b', 'mono sm', it.delivery_id),
+        make('span', 'chip ' + stateCls, it.state),
+        make('span', 'sm mut mono', (it.thread_id || '') + ' · attempt ' + (it.attempt_count || 0) + ' · ' + fmtTime(it.updated_at)));
       card.appendChild(top);
-
+      if (it.lease_expires_at && it.state === 'leased') {
+        card.appendChild(make('div', 'sm mut mt', 'Lease sisa ' + remainingText(it.lease_expires_at) + ' · maks 5 menit'));
+      }
       if (it.message) {
-        let msgP = document.createElement('p');
-        msgP.className = 'sm mt';
-        msgP.textContent = '[' + it.message.sender_id + ' · ' + it.message.kind + '] ' + it.message.body;
-        card.appendChild(msgP);
+        card.appendChild(make('p', 'sm mt', '[' + it.message.sender_id + ' · ' + it.message.kind + '] ' + decodeBasicEntities(it.message.body || '')));
       }
       listEl.appendChild(card);
     });
@@ -1041,107 +1573,101 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
   el('inbox-agent-select').addEventListener('change', loadInbox);
   el('btn-refresh-inbox').addEventListener('click', loadInbox);
 
-  // --- Panel Persetujuan ---
+  // ---------- approvals ----------
+  const RISK_META = {
+    rendah:   {label: 'Risiko rendah', cls: 'green'},
+    sedang:   {label: 'Risiko sedang', cls: 'amber'},
+    sensitif: {label: 'Sensitif', cls: 'red'}
+  };
+  const APPROVAL_STATUS = {
+    pending:  {label: 'Menunggu', cls: 'amber'},
+    approved: {label: 'Disetujui', cls: 'green'},
+    rejected: {label: 'Ditolak', cls: 'red'},
+    expired:  {label: 'Kedaluwarsa', cls: 'slate'}
+  };
+
   async function loadApprovals() {
     try {
       let res = await fetch('/api/v2/web/approvals');
       let data = await res.json();
-      if (data.ok && Array.isArray(data.data)) {
-        renderApprovals(data.data);
-      }
-    } catch(e) {}
+      if (data.ok && Array.isArray(data.data)) renderApprovals(data.data);
+    } catch (e) {}
   }
 
-  function renderApprovals(list) {
-    let pendingCount = list.filter(a => a.status === 'pending').length;
-    el('lbl-pending-approvals').textContent = String(pendingCount);
-
-    let container = el('approvals-list');
-    container.innerHTML = '';
-    if (list.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada permintaan persetujuan.';
-      container.appendChild(empty);
-      return;
-    }
-
-    list.forEach(ap => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-
-      let top = document.createElement('div');
-      top.className = 'row';
-      let riskBadge = document.createElement('span');
-      riskBadge.className = 'badge ' + (ap.risk === 'sensitif' ? 'red' : ap.risk === 'sedang' ? 'amber' : 'cyan');
-      riskBadge.appendChild(document.createElement('i'));
-      riskBadge.appendChild(document.createTextNode('risiko: ' + ap.risk));
-
-      let stBadge = document.createElement('span');
-      stBadge.className = 'chip ' + (ap.status === 'approved' ? 'green' : ap.status === 'rejected' ? 'red' : ap.status === 'expired' ? 'mut' : 'amber');
-      stBadge.textContent = ap.status;
-
-      let idSpan = document.createElement('span');
-      idSpan.className = 'mono sm mut';
-      idSpan.textContent = ap.id;
-
-      top.appendChild(riskBadge);
-      top.appendChild(stBadge);
-      top.appendChild(idSpan);
-      card.appendChild(top);
-
-      let titleB = document.createElement('b');
-      titleB.className = 'mt';
-      titleB.style.display = 'block';
-      titleB.textContent = ap.title;
-      card.appendChild(titleB);
-
-      if (ap.body) {
-        let bodyP = document.createElement('p');
-        bodyP.className = 'sm mut';
-        bodyP.textContent = ap.body;
-        card.appendChild(bodyP);
-      }
-
-      let metaP = document.createElement('div');
-      metaP.className = 'sm mut mono mt';
-      metaP.textContent = 'hash: ' + ap.hash + ' · oleh: ' + ap.created_by + ' · kedaluwarsa: ' + fmtTime(ap.expires_at);
-      card.appendChild(metaP);
-
-      if (ap.status === 'pending' && ap.risk !== 'sensitif') {
-        let reasonInp = document.createElement('input');
-        reasonInp.placeholder = 'Alasan keputusan (opsional)…';
-        reasonInp.className = 'mt';
-        card.appendChild(reasonInp);
-
-        let btnRow = document.createElement('div');
-        btnRow.className = 'row mt';
-
-        let btnApprove = document.createElement('button');
-        btnApprove.className = 'btn';
-        btnApprove.textContent = 'Setujui';
-        btnApprove.addEventListener('click', () => decideApproval(ap.id, ap.hash, 'approve', reasonInp.value));
-
-        let btnReject = document.createElement('button');
-        btnReject.className = 'btn danger';
-        btnReject.textContent = 'Tolak';
-        btnReject.addEventListener('click', () => decideApproval(ap.id, ap.hash, 'reject', reasonInp.value));
-
-        btnRow.appendChild(btnApprove);
-        btnRow.appendChild(btnReject);
-        card.appendChild(btnRow);
-      } else if (ap.decided_by) {
-        let decP = document.createElement('div');
-        decP.className = 'sm mut mt';
-        decP.textContent = 'Diputus oleh ' + ap.decided_by + ' (' + ap.decision + ') pada ' + fmtTime(ap.decided_at) + (ap.reason ? ' · alasan: ' + ap.reason : '');
-        card.appendChild(decP);
-      }
-
-      container.appendChild(card);
+  function setPendingCount(n) {
+    ['lbl-pending-approvals','lbl-pending-mobile','lbl-pending-side'].forEach(function(id) {
+      let e = el(id);
+      if (e) e.textContent = String(n);
     });
   }
 
-  el('btn-create-approval').addEventListener('click', async () => {
+  function renderApprovals(list) {
+    let pending = list.filter(function(a) { return a.status === 'pending'; }).length;
+    setPendingCount(pending);
+
+    let container = el('approvals-list');
+    clear(container);
+    if (list.length === 0) {
+      container.appendChild(make('div', 'sm mut', 'Belum ada permintaan persetujuan.'));
+      return;
+    }
+    let grid = make('div', 'approval-grid');
+    list.forEach(function(ap) {
+      let risk = RISK_META[ap.risk] || {label: 'Risiko ' + ap.risk, cls: 'amber'};
+      let status = APPROVAL_STATUS[ap.status] || {label: ap.status, cls: 'slate'};
+      let card = make('div', 'approval-card' + (ap.status === 'expired' ? ' expired' : '') + (ap.risk === 'sensitif' ? ' sensitive' : ''));
+
+      let top = make('div', 'row');
+      let rb = make('span', 'badge ' + risk.cls);
+      rb.appendChild(make('i'));
+      rb.appendChild(document.createTextNode(risk.label + ' '));
+      rb.appendChild(make('span', 'mono', ap.risk));
+      let sb = make('span', 'chip ' + status.cls, status.label);
+      append(top, rb, sb);
+      card.appendChild(top);
+
+      card.appendChild(make('b', 'title', ap.title));
+      if (ap.body) card.appendChild(make('p', 'sm mut', ap.body));
+
+      let hashLine = make('div', 'hash-line');
+      append(hashLine,
+        make('span', null, 'Hash tindakan '), make('span', 'mono', shortHash(ap.hash, 16)),
+        make('span', null, '· oleh ' + (ap.created_by || '—')),
+        make('span', null, '· kedaluwarsa ' + fmtClock(ap.expires_at)));
+      if (ap.status === 'pending') {
+        let cd = make('span', 'countdown');
+        cd.dataset.expires = ap.expires_at;
+        cd.textContent = remainingText(ap.expires_at);
+        append(hashLine, make('span', null, '· sisa '), cd);
+      }
+      card.appendChild(hashLine);
+
+      if (ap.status === 'pending' && ap.risk === 'sensitif') {
+        card.appendChild(make('p', 'sm mut', 'Kelas sensitif tidak final dari web. Izin per tindakan dari Indra di jalur resmi; tidak ada tombol setujui final di sini.'));
+      } else if (ap.status === 'pending') {
+        let reasonInp = make('input');
+        reasonInp.placeholder = 'Alasan keputusan (opsional; wajib bila menolak)…';
+        reasonInp.className = 'mt';
+        reasonInp.setAttribute('aria-label', 'Alasan keputusan persetujuan');
+        card.appendChild(reasonInp);
+        let btnRow = make('div', 'row mt');
+        let ok = make('button', 'btn', 'Setujui (step-up bila perlu)');
+        ok.type = 'button';
+        ok.addEventListener('click', function() { decideApproval(ap.id, ap.hash, 'approve', reasonInp.value); });
+        let no = make('button', 'btn danger', 'Tolak');
+        no.type = 'button';
+        no.addEventListener('click', function() { decideApproval(ap.id, ap.hash, 'reject', reasonInp.value); });
+        append(btnRow, ok, no);
+        card.appendChild(btnRow);
+      } else if (ap.decided_by) {
+        card.appendChild(make('div', 'sm mut mt', 'Diputus oleh ' + ap.decided_by + ' (' + ap.decision + ') pada ' + fmtTime(ap.decided_at) + (ap.reason ? ' · alasan: ' + ap.reason : '')));
+      }
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  }
+
+  el('btn-create-approval').addEventListener('click', async function() {
     showBanner('approval-feedback', '', '');
     let title = el('approval-title').value.trim();
     let body = el('approval-body').value.trim();
@@ -1153,22 +1679,19 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/approvals', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AgentOps-CSRF': '1'
-        },
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
         body: JSON.stringify({title: title, body: body, risk: risk})
       });
       let data = await res.json();
       if (data.ok) {
         el('approval-title').value = '';
         el('approval-body').value = '';
-        showBanner('approval-feedback', 'Persetujuan dibuat: ' + data.data.id + ' (hash ' + data.data.hash.slice(0, 12) + '…)', 'green');
+        showBanner('approval-feedback', 'Persetujuan dibuat: ' + data.data.id + ' (hash ' + String(data.data.hash || '').slice(0, 12) + '…)', 'green');
         loadApprovals();
       } else {
         showBanner('approval-feedback', 'Ditolak (' + res.status + '): ' + (data.error ? data.error.message : 'gagal'), 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('approval-feedback', 'Gagal menghubungi server.', 'red');
     }
   });
@@ -1178,10 +1701,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/approvals/decide', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AgentOps-CSRF': '1'
-        },
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
         body: JSON.stringify({id: id, hash: hash, decision: decision, reason: reason || ''})
       });
       let data = await res.json();
@@ -1192,63 +1712,50 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         showBanner('approval-feedback', 'Gagal putus (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
         loadApprovals();
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('approval-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
 
   el('btn-refresh-approvals').addEventListener('click', loadApprovals);
 
-  // --- Panel Pengaturan ---
+  // ---------- settings ----------
   function renderSettings(agents) {
     let listEl = el('settings-agents-list');
     if (!listEl) return;
-    listEl.innerHTML = '';
     if (!agents || agents.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada agen terdaftar.';
-      listEl.appendChild(empty);
+      clear(listEl);
+      listEl.appendChild(make('div', 'sm mut', 'Belum ada agen terdaftar.'));
       return;
     }
+    let sig = agents.map(function(a) {
+      return [a.agent_id, a.name, a.role, a.path_mode, a.paused, a.checker_version].join(':');
+    }).join('|');
+    if (listEl.dataset.sig === sig) return;
+    listEl.dataset.sig = sig;
+    clear(listEl);
+    sortedAgents().forEach(function(ag) {
+      let card = make('div', 'card mt');
+      let row = make('div', 'row');
+      let info = make('div', 'grow');
+      append(info,
+        make('b', null, (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')'),
+        make('div', 'sm mut mono', (ag.role || '') + ' · mode: ' + ag.path_mode + ' · paused: ' + (ag.paused ? 'ya' : 'tidak') + (ag.checker_version ? ' · v' + ag.checker_version : '')));
+      append(row, avatar(ag.agent_id, true), info);
 
-    agents.forEach(ag => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-
-      let row = document.createElement('div');
-      row.className = 'row';
-
-      let info = document.createElement('div');
-      info.className = 'grow';
-      let nameB = document.createElement('b');
-      nameB.textContent = (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')';
-      let sub = document.createElement('div');
-      sub.className = 'sm mut mono';
-      sub.textContent = (ag.role || '') + ' · mode: ' + ag.path_mode + ' · paused: ' + (ag.paused ? 'ya' : 'tidak') + (ag.checker_version ? ' · v' + ag.checker_version : '');
-      info.appendChild(nameB);
-      info.appendChild(sub);
-      row.appendChild(info);
-
-      let seg = document.createElement('div');
-      seg.className = 'seg';
-      ['poll', 'shadow', 'wait'].forEach(mode => {
-        let btn = document.createElement('button');
+      let seg = make('div', 'seg');
+      ['poll','shadow','wait'].forEach(function(mode) {
+        let btn = make('button', ag.path_mode === mode ? 'on' : '', mode);
         btn.type = 'button';
-        btn.textContent = mode;
-        if (ag.path_mode === mode) btn.className = 'on';
-        btn.addEventListener('click', () => setAgentPathMode(ag.agent_id, mode));
+        btn.addEventListener('click', function() { setAgentPathMode(ag.agent_id, mode); });
         seg.appendChild(btn);
       });
       row.appendChild(seg);
 
-      let pauseBtn = document.createElement('button');
+      let pauseBtn = make('button', ag.paused ? 'btn sm' : 'btn danger sm', ag.paused ? 'Lanjutkan' : 'Pause');
       pauseBtn.type = 'button';
-      pauseBtn.className = ag.paused ? 'btn sm' : 'btn danger sm';
-      pauseBtn.textContent = ag.paused ? 'Lanjutkan' : 'Pause';
-      pauseBtn.addEventListener('click', () => setAgentPause(ag.agent_id, !ag.paused));
+      pauseBtn.addEventListener('click', function() { setAgentPause(ag.agent_id, !ag.paused); });
       row.appendChild(pauseBtn);
-
       card.appendChild(row);
       listEl.appendChild(card);
     });
@@ -1260,10 +1767,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/agents/' + encodeURIComponent(agentID) + '/path-mode', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AgentOps-CSRF': '1'
-        },
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
         body: JSON.stringify({mode: mode, reason: reason})
       });
       let data = await res.json();
@@ -1274,7 +1778,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('settings-feedback', 'Gagal ubah path-mode (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('settings-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
@@ -1285,10 +1789,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/agents/' + encodeURIComponent(agentID) + '/pause', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AgentOps-CSRF': '1'
-        },
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
         body: JSON.stringify({paused: paused, reason: reason})
       });
       let data = await res.json();
@@ -1299,31 +1800,28 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('settings-feedback', 'Gagal ubah pause (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('settings-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
 
   el('btn-refresh-settings').addEventListener('click', loadPresence);
 
-  // --- Panel File baca-saja (V2.5) ---
+  // ---------- files ----------
   async function loadFiles() {
     try {
       let res = await fetch('/api/v2/web/files');
       let data = await res.json();
-      if (data.ok && data.data) {
-        renderFiles(data.data);
-      } else {
-        showBanner('files-feedback', data.error ? data.error.message : 'Gagal memuat indeks file', 'red');
-      }
-    } catch(e) {
+      if (data.ok && data.data) renderFiles(data.data);
+      else showBanner('files-feedback', data.error ? data.error.message : 'Gagal memuat indeks file', 'red');
+    } catch (e) {
       showBanner('files-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
 
   function renderFiles(d) {
     let listEl = el('files-list');
-    listEl.innerHTML = '';
+    clear(listEl);
     if (!d.root_configured) {
       showBanner('files-feedback', 'Root file belum dikonfigurasi — indeks kosong (aman).', 'amber');
       return;
@@ -1331,24 +1829,16 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     showBanner('files-feedback', '', '');
     let files = d.files || [];
     if (files.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Tidak ada file teks yang aman di root ini.';
-      listEl.appendChild(empty);
+      listEl.appendChild(make('div', 'sm mut', 'Tidak ada file teks yang aman di root ini.'));
       return;
     }
-    files.forEach(f => {
-      let row = document.createElement('div');
-      row.className = 'row line';
-      let btn = document.createElement('button');
-      btn.className = 'btn ghost sm mono';
-      btn.textContent = f.path;
-      btn.addEventListener('click', () => loadFilePreview(f.path));
-      let meta = document.createElement('span');
-      meta.className = 'sm mut mono';
-      meta.textContent = f.size + ' B · ' + fmtTime(f.modified_at);
-      row.appendChild(btn);
-      row.appendChild(meta);
+    files.forEach(function(f) {
+      let row = make('div', 'file-row');
+      let btn = make('button', 'btn ghost sm mono grow', f.path);
+      btn.type = 'button';
+      btn.style.textAlign = 'left';
+      btn.addEventListener('click', function() { loadFilePreview(f.path); });
+      append(row, btn, make('span', 'sm mut mono', f.size + ' B · ' + fmtTime(f.modified_at)));
       listEl.appendChild(row);
     });
   }
@@ -1362,79 +1852,54 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       let text = await res.text();
       if (!res.ok) {
         let msg = text;
-        try { let j = JSON.parse(text); if (j.error) msg = j.error.message; } catch(e) {}
+        try { let j = JSON.parse(text); if (j.error) msg = j.error.message; } catch (e) {}
         pre.textContent = 'Gagal (' + res.status + '): ' + msg;
         return;
       }
       // textContent: HTML/SVG from disk is shown as text, never executed.
       pre.textContent = text;
-    } catch(e) {
+    } catch (e) {
       pre.textContent = 'Gagal menghubungi server.';
     }
   }
 
   el('btn-refresh-files').addEventListener('click', loadFiles);
 
-  // --- Panel Kalender WIB (V2.5) ---
+  // ---------- calendar ----------
   async function loadCalendar() {
     try {
       let res = await fetch('/api/v2/web/calendar/events');
       let data = await res.json();
-      if (data.ok && data.data) {
-        renderCalendar(data.data);
-      }
-    } catch(e) {}
+      if (data.ok && data.data) renderCalendar(data.data);
+    } catch (e) {}
   }
 
   function renderCalendar(d) {
     let listEl = el('calendar-list');
-    listEl.innerHTML = '';
+    clear(listEl);
     let events = d.events || [];
     if (events.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Belum ada acara kalender.';
-      listEl.appendChild(empty);
+      listEl.appendChild(make('div', 'sm mut', 'Belum ada acara kalender.'));
       return;
     }
-    events.forEach(ev => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-      let top = document.createElement('div');
-      top.className = 'row';
-      let b = document.createElement('b');
-      b.textContent = ev.title;
-      let wib = document.createElement('span');
-      wib.className = 'chip cyan mono';
-      wib.textContent = ev.start_wib + (ev.end_wib ? ' → ' + ev.end_wib : '');
-      let id = document.createElement('span');
-      id.className = 'sm mut mono';
-      id.textContent = ev.event_id;
-      let del = document.createElement('button');
-      del.className = 'btn danger sm';
-      del.textContent = 'Hapus';
-      del.addEventListener('click', () => deleteCalendarEvent(ev.event_id));
-      top.appendChild(b);
-      top.appendChild(wib);
-      top.appendChild(id);
-      top.appendChild(del);
-      card.appendChild(top);
-
-      let tz = document.createElement('div');
-      tz.className = 'sm mut';
-      tz.textContent = 'Zona: ' + ev.timezone + ' (WIB) · dibuat ' + fmtTime(ev.created_at);
-      card.appendChild(tz);
-      if (ev.notes) {
-        let p = document.createElement('p');
-        p.className = 'sm mut';
-        p.textContent = ev.notes;
-        card.appendChild(p);
-      }
+    events.forEach(function(ev) {
+      let card = make('div', 'card mt');
+      let top = make('div', 'row');
+      let del = make('button', 'btn danger sm', 'Hapus');
+      del.type = 'button';
+      del.addEventListener('click', function() { deleteCalendarEvent(ev.event_id); });
+      append(top,
+        make('b', null, ev.title),
+        make('span', 'chip cyan mono', ev.start_wib + (ev.end_wib ? ' → ' + ev.end_wib : '')),
+        make('span', 'sm mut mono', ev.event_id),
+        del);
+      append(card, top, make('div', 'sm mut', 'Zona: ' + ev.timezone + ' (WIB) · dibuat ' + fmtTime(ev.created_at)));
+      if (ev.notes) card.appendChild(make('p', 'sm mut', ev.notes));
       listEl.appendChild(card);
     });
   }
 
-  el('btn-create-calendar').addEventListener('click', async () => {
+  el('btn-create-calendar').addEventListener('click', async function() {
     showBanner('calendar-feedback', '', '');
     let title = el('calendar-title').value.trim();
     let start = el('calendar-start').value;
@@ -1461,7 +1926,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('calendar-feedback', 'Gagal (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('calendar-feedback', 'Gagal menghubungi server.', 'red');
     }
   });
@@ -1480,14 +1945,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('calendar-feedback', 'Gagal hapus (' + res.status + '): ' + (data.error ? data.error.message : 'error'), 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('calendar-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
 
   el('btn-refresh-calendar').addEventListener('click', loadCalendar);
 
-  // --- Panel Cari Global (V2.5) ---
+  // ---------- global search ----------
   async function runSearch() {
     let q = el('search-input').value.trim();
     if (!q) {
@@ -1497,12 +1962,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/search?q=' + encodeURIComponent(q));
       let data = await res.json();
-      if (data.ok && data.data) {
-        renderSearch(data.data);
-      } else {
-        showBanner('search-feedback', data.error ? data.error.message : 'Gagal mencari', 'red');
-      }
-    } catch(e) {
+      if (data.ok && data.data) renderSearch(data.data);
+      else showBanner('search-feedback', data.error ? data.error.message : 'Gagal mencari', 'red');
+    } catch (e) {
       showBanner('search-feedback', 'Gagal menghubungi server.', 'red');
     }
   }
@@ -1516,55 +1978,36 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       ' · file ' + (c.file || 0) + ' · audit ' + (c.audit || 0),
       d.truncated ? 'amber' : 'blue');
     let listEl = el('search-results');
-    listEl.innerHTML = '';
+    clear(listEl);
     let results = d.results || [];
     if (results.length === 0) {
-      let empty = document.createElement('div');
-      empty.className = 'sm mut';
-      empty.textContent = 'Tidak ada hasil.';
-      listEl.appendChild(empty);
+      listEl.appendChild(make('div', 'sm mut', 'Tidak ada hasil.'));
       return;
     }
-    results.forEach(r => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-      let top = document.createElement('div');
-      top.className = 'row';
-      let chip = document.createElement('span');
-      chip.className = 'chip mono cyan';
-      chip.textContent = r.type;
-      let b = document.createElement('b');
-      b.textContent = r.title;
-      let meta = document.createElement('span');
-      meta.className = 'sm mut mono';
-      meta.textContent = (r.thread_id ? r.thread_id + ' · ' : '') + fmtTime(r.created_at);
-      top.appendChild(chip);
-      top.appendChild(b);
-      top.appendChild(meta);
-      card.appendChild(top);
-      let p = document.createElement('p');
-      p.className = 'sm mut';
-      p.textContent = r.summary;
-      card.appendChild(p);
+    results.forEach(function(r) {
+      let card = make('div', 'card mt');
+      let top = make('div', 'row');
+      append(top,
+        make('span', 'chip mono cyan', r.type),
+        make('b', null, r.title),
+        make('span', 'sm mut mono', (r.thread_id ? r.thread_id + ' · ' : '') + fmtTime(r.created_at)));
+      append(card, top, make('p', 'sm mut', r.summary || ''));
       listEl.appendChild(card);
     });
   }
 
   el('btn-search').addEventListener('click', runSearch);
-  el('search-input').addEventListener('keydown', (e) => {
+  el('search-input').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
       runSearch();
     }
   });
 
-  // --- Panel Laporan Harian WIB (V2.5) ---
+  // ---------- daily report ----------
   function todayWIB() {
-    try {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
-    } catch(e) {
-      return new Date().toISOString().slice(0, 10);
-    }
+    try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Jakarta'}).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
   }
 
   async function loadDailyReport() {
@@ -1574,59 +2017,38 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     try {
       let res = await fetch('/api/v2/web/reports/daily?date=' + encodeURIComponent(dateInp.value));
       let data = await res.json();
-      if (data.ok && data.data) {
-        renderDailyReport(data.data);
-      }
-    } catch(e) {}
+      if (data.ok && data.data) renderDailyReport(data.data);
+    } catch (e) {}
   }
 
   function renderDailyReport(r) {
     let summaryEl = el('report-summary');
-    summaryEl.innerHTML = '';
+    clear(summaryEl);
     let cap = r.captain || {};
-    let banner = document.createElement('div');
-    banner.className = 'banner blue sm';
-    banner.textContent = r.date + ' WIB (' + r.timezone + ') — ' + (cap.summary || 'ringkasan belum tersedia');
-    summaryEl.appendChild(banner);
+    summaryEl.appendChild(make('div', 'banner blue sm', r.date + ' WIB (' + r.timezone + ') — ' + (cap.summary || 'ringkasan belum tersedia')));
 
-    let counts = document.createElement('div');
-    counts.className = 'row mt';
+    let counts = make('div', 'row mt');
     let dlv = cap.delivery_counts || {};
-    ['queued', 'leased', 'received', 'replied', 'failed', 'expired'].forEach(st => {
-      let chip = document.createElement('span');
-      chip.className = 'chip mono';
-      chip.textContent = 'delivery ' + st + ': ' + (dlv[st] || 0);
-      counts.appendChild(chip);
+    ['queued','leased','received','replied','failed','expired'].forEach(function(st) {
+      counts.appendChild(make('span', 'chip mono', 'delivery ' + st + ': ' + (dlv[st] || 0)));
     });
     summaryEl.appendChild(counts);
 
     let agentsEl = el('report-agents');
-    agentsEl.innerHTML = '';
-    let table = document.createElement('table');
-    let thead = document.createElement('thead');
-    let hr = document.createElement('tr');
-    ['Agen', 'Pesan', 'Draf', 'Delivery', 'Persetujuan dibuat', 'Diputus'].forEach(h => {
-      let th = document.createElement('th');
-      th.textContent = h;
-      hr.appendChild(th);
+    clear(agentsEl);
+    let table = make('table');
+    let thead = make('thead');
+    let hr = make('tr');
+    ['Agen','Pesan','Draf','Delivery','Persetujuan dibuat','Diputus'].forEach(function(h) {
+      hr.appendChild(make('th', null, h));
     });
     thead.appendChild(hr);
     table.appendChild(thead);
-    let tbody = document.createElement('tbody');
-    (r.agents || []).forEach(ag => {
-      let tr = document.createElement('tr');
-      let values = [
-        (ag.name || ag.agent_id) + ' (' + ag.agent_id + ')',
-        ag.messages_sent,
-        ag.drafts,
-        ag.deliveries,
-        ag.approvals_created,
-        ag.approvals_decided
-      ];
-      values.forEach(v => {
-        let td = document.createElement('td');
-        td.textContent = String(v);
-        tr.appendChild(td);
+    let tbody = make('tbody');
+    (r.agents || []).forEach(function(ag) {
+      let tr = make('tr');
+      [(ag.name || ag.agent_id) + ' (' + ag.agent_id + ')', ag.messages_sent, ag.drafts, ag.deliveries, ag.approvals_created, ag.approvals_decided].forEach(function(v) {
+        tr.appendChild(make('td', null, String(v)));
       });
       tbody.appendChild(tr);
     });
@@ -1636,9 +2058,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
 
   el('btn-refresh-report').addEventListener('click', loadDailyReport);
 
-  // ---------- V2.6: Rollout readiness (label-only, never activates) ----------
-  let cachedRollout = null;
-
+  // ---------- rollout readiness (labels only, never activates) ----------
   async function loadRollout() {
     try {
       let res = await fetch('/api/v2/web/rollout');
@@ -1647,13 +2067,11 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         cachedRollout = data.data;
         renderRollout(cachedRollout);
       }
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function rolloutStatusText(as) {
-    if (as.core) {
-      return 'aktif nyata (inti) · label kesiapan: ' + as.status;
-    }
+    if (as.core) return 'aktif nyata (inti) · label kesiapan: ' + as.status;
     if (as.status === 'aktif') return 'aktif kesiapan — belum aktivasi nyata';
     if (as.status === 'bayangan') return 'bayangan (kesiapan)';
     if (as.status === 'rollback') return 'rollback (kesiapan)';
@@ -1661,55 +2079,38 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
   }
 
   function renderRollout(d) {
+    updateRolloutLabels(d);
     let summary = el('rollout-summary');
     summary.className = 'banner blue sm';
-    summary.textContent = 'Rollout jujur: ' + d.core_active + ' agen inti aktif nyata · ' +
+    summary.textContent = 'Rollout jujur: ' + d.core_active + ' agen inti sudah aktif nyata · ' +
       d.pending_real_rollout + ' agen menunggu rollout nyata · ' + d.readiness_active +
       ' status kesiapan "aktif". Bukan klaim 12 aktif.';
 
     let groups = el('rollout-groups');
-    groups.innerHTML = '';
-    (d.q6_groups || []).forEach(g => {
-      let card = document.createElement('div');
-      card.className = 'card mt';
-      let b = document.createElement('b');
-      b.className = 'sm';
-      b.textContent = g.name;
-      card.appendChild(b);
-      let p = document.createElement('div');
-      p.className = 'sm mut mt';
-      p.textContent = 'Urutan Q6 terkunci: ' + (g.order || []).join(' → ');
-      card.appendChild(p);
+    clear(groups);
+    (d.q6_groups || []).forEach(function(g) {
+      let card = make('div', 'card mt');
+      append(card, make('b', 'sm', g.name), make('div', 'sm mut mt', 'Urutan Q6 terkunci: ' + (g.order || []).join(' → ')));
       groups.appendChild(card);
     });
 
     let host = el('rollout-agents');
-    host.innerHTML = '';
-    let table = document.createElement('table');
-    let thead = document.createElement('thead');
-    let hr = document.createElement('tr');
-    ['Agen', 'Peran', 'Kelompok', 'Status kesiapan', 'Aktif nyata', 'Diubah'].forEach(t => {
-      let th = document.createElement('th');
-      th.textContent = t;
-      hr.appendChild(th);
+    clear(host);
+    let table = make('table');
+    let thead = make('thead');
+    let hr = make('tr');
+    ['Agen','Peran','Kelompok','Status kesiapan','Aktif nyata','Diubah'].forEach(function(t) {
+      hr.appendChild(make('th', null, t));
     });
     thead.appendChild(hr);
     table.appendChild(thead);
-    let tbody = document.createElement('tbody');
-    (d.agents || []).forEach(as => {
-      let tr = document.createElement('tr');
-      let cells = [
-        as.name + ' (' + as.agent_id + ')',
-        as.role,
-        as.core ? 'Inti' : (as.group_name || ('Kelompok ' + as.group)),
-        rolloutStatusText(as),
-        as.real_active ? 'ya (inti)' : 'tidak — menunggu rollout nyata',
-        as.updated_at ? fmtTime(as.updated_at) : '—'
-      ];
-      cells.forEach(v => {
-        let td = document.createElement('td');
-        td.textContent = String(v);
-        tr.appendChild(td);
+    let tbody = make('tbody');
+    (d.agents || []).forEach(function(as) {
+      let tr = make('tr');
+      [as.name + ' (' + as.agent_id + ')', as.role, as.core ? 'Inti' : (as.group_name || ('Kelompok ' + as.group)),
+        rolloutStatusText(as), as.real_active ? 'ya (inti)' : 'tidak — menunggu rollout nyata',
+        as.updated_at ? fmtTime(as.updated_at) : '—'].forEach(function(v) {
+        tr.appendChild(make('td', null, String(v)));
       });
       tbody.appendChild(tr);
     });
@@ -1718,8 +2119,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
 
     let sel = el('rollout-agent-select');
     if (sel && sel.options.length !== (d.agents || []).length) {
-      sel.innerHTML = '';
-      (d.agents || []).forEach(as => {
+      clear(sel);
+      (d.agents || []).forEach(function(as) {
         let opt = document.createElement('option');
         opt.value = as.agent_id;
         opt.textContent = as.name + ' — ' + (as.core ? 'inti' : 'menunggu rollout');
@@ -1727,17 +2128,17 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       });
     }
     if (sel) {
-      let current = (d.agents || []).find(as => as.agent_id === sel.value);
+      let current = (d.agents || []).find(function(as) { return as.agent_id === sel.value; });
       if (current) el('rollout-status-select').value = current.status;
     }
   }
 
   el('btn-refresh-rollout').addEventListener('click', loadRollout);
-  el('rollout-agent-select').addEventListener('change', () => {
-    let as = (cachedRollout && cachedRollout.agents || []).find(a => a.agent_id === el('rollout-agent-select').value);
+  el('rollout-agent-select').addEventListener('change', function() {
+    let as = (cachedRollout && cachedRollout.agents || []).find(function(a) { return a.agent_id === el('rollout-agent-select').value; });
     if (as) el('rollout-status-select').value = as.status;
   });
-  el('btn-set-rollout').addEventListener('click', async () => {
+  el('btn-set-rollout').addEventListener('click', async function() {
     let body = {
       agent_id: el('rollout-agent-select').value,
       status: el('rollout-status-select').value,
@@ -1756,18 +2157,18 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('rollout-feedback', data.error ? data.error.message : 'Gagal menyimpan status', 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('rollout-feedback', 'Gagal menyimpan status kesiapan', 'red');
     }
   });
 
-  // ---------- V2.6: Warm-keeping readiness (default off, 40/day WIB) ----------
+  // ---------- warm-keeping ----------
   async function loadWarmKeeping() {
     try {
       let res = await fetch('/api/v2/web/warm-keeping');
       let data = await res.json();
       if (data.ok && data.data) renderWarmKeeping(data.data);
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function renderWarmKeeping(d) {
@@ -1777,43 +2178,33 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       ' · rem ' + d.limit_per_agent_per_day + ' bangun/agen/hari (WIB) · tidak membangunkan agen.';
 
     let counts = el('warm-counts');
-    counts.innerHTML = '';
-    let card = document.createElement('div');
-    card.className = 'card';
-    let lines = [
+    clear(counts);
+    let card = make('div', 'card');
+    [
       'Tanggal WIB: ' + d.date_wib,
-      'Total bangun hari ini: ' + d.total_wakes_today,
+      'Total bangun hari ini: ' + d.total_wakes_today + ' / ' + d.limit_per_agent_per_day,
       'Estimasi biaya: ' + d.estimated_cost_idr + ' IDR (tarif ' + d.cost_per_wake_idr + ' IDR/bangun)',
       'Catatan biaya: ' + d.cost_note
-    ];
-    lines.forEach(t => {
-      let p = document.createElement('div');
-      p.className = 'sm mut';
-      p.textContent = t;
-      card.appendChild(p);
+    ].forEach(function(t) {
+      card.appendChild(make('div', 'sm mut', t));
     });
     counts.appendChild(card);
 
     let host = el('warm-agents');
-    host.innerHTML = '';
-    let table = document.createElement('table');
-    let thead = document.createElement('thead');
-    let hr = document.createElement('tr');
-    ['Agen', 'Bangun hari ini', 'Sisa kuota', 'Estimasi biaya IDR'].forEach(t => {
-      let th = document.createElement('th');
-      th.textContent = t;
-      hr.appendChild(th);
+    clear(host);
+    let table = make('table');
+    let thead = make('thead');
+    let hr = make('tr');
+    ['Agen','Bangun hari ini','Sisa kuota','Estimasi biaya IDR'].forEach(function(t) {
+      hr.appendChild(make('th', null, t));
     });
     thead.appendChild(hr);
     table.appendChild(thead);
-    let tbody = document.createElement('tbody');
-    (d.agents || []).forEach(a => {
-      let tr = document.createElement('tr');
-      [a.name + ' (' + a.agent_id + ')', a.wakes_today + ' / ' + a.limit_per_day,
-        String(a.remaining), String(a.estimated_cost_idr)].forEach(v => {
-        let td = document.createElement('td');
-        td.textContent = v;
-        tr.appendChild(td);
+    let tbody = make('tbody');
+    (d.agents || []).forEach(function(a) {
+      let tr = make('tr');
+      [a.name + ' (' + a.agent_id + ')', a.wakes_today + ' / ' + a.limit_per_day, String(a.remaining), String(a.estimated_cost_idr)].forEach(function(v) {
+        tr.appendChild(make('td', null, String(v)));
       });
       tbody.appendChild(tr);
     });
@@ -1835,16 +2226,16 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('warm-feedback', data.error ? data.error.message : 'Gagal mengubah warm-keeping', 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('warm-feedback', 'Gagal mengubah warm-keeping', 'red');
     }
   }
 
   el('btn-refresh-warm').addEventListener('click', loadWarmKeeping);
-  el('btn-warm-on').addEventListener('click', () => setWarmKeeping(true));
-  el('btn-warm-off').addEventListener('click', () => setWarmKeeping(false));
+  el('btn-warm-on').addEventListener('click', function() { setWarmKeeping(true); });
+  el('btn-warm-off').addEventListener('click', function() { setWarmKeeping(false); });
 
-  // ---------- V2.6: Backup / restore ----------
+  // ---------- backup / restore ----------
   async function exportBackup() {
     try {
       let res = await fetch('/api/v2/web/backup/export');
@@ -1862,25 +2253,25 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
         (d.counts ? d.counts.approvals : 0) + ' · kalender=' +
         (d.counts ? d.counts.calendar_events : 0) + ' · tanpa token/rahasia.';
       showBanner('backup-feedback', 'Cadangan diekspor. Simpan payload dan hash SHA-256 bersama.', 'green');
-    } catch(e) {
+    } catch (e) {
       showBanner('backup-feedback', 'Gagal mengekspor cadangan', 'red');
     }
   }
 
   el('btn-export-backup').addEventListener('click', exportBackup);
-  el('btn-copy-backup').addEventListener('click', async () => {
+  el('btn-copy-backup').addEventListener('click', async function() {
     let txt = el('backup-payload').value;
     if (!txt) return;
     try {
       await navigator.clipboard.writeText(txt);
       showBanner('backup-feedback', 'Payload cadangan disalin.', 'blue');
-    } catch(e) {
+    } catch (e) {
       el('backup-payload').select();
       showBanner('backup-feedback', 'Salin manual: payload sudah dipilih.', 'amber');
     }
   });
 
-  el('btn-restore-backup').addEventListener('click', async () => {
+  el('btn-restore-backup').addEventListener('click', async function() {
     if (!el('backup-confirm').checked) {
       showBanner('backup-feedback', 'Centang konfirmasi sebelum restore.', 'red');
       return;
@@ -1910,7 +2301,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
           return;
         }
         let parsed;
-        try { parsed = JSON.parse(payloadText); } catch(e) {
+        try { parsed = JSON.parse(payloadText); } catch (e) {
           showBanner('backup-feedback', 'Payload bukan JSON yang sah.', 'red');
           return;
         }
@@ -1928,19 +2319,19 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
       } else {
         showBanner('backup-feedback', data.error ? data.error.message : 'Restore ditolak', 'red');
       }
-    } catch(e) {
+    } catch (e) {
       showBanner('backup-feedback', 'Restore gagal', 'red');
     }
   });
 
-  // ---------- V2.6: Audit hash-chain export ----------
+  // ---------- audit hash-chain export ----------
   async function loadAuditExport() {
     try {
       let res = await fetch('/api/v2/web/audit/export');
       let data = await res.json();
       if (!data.ok || !data.data) return;
       renderAuditExport(data.data);
-    } catch(e) {}
+    } catch (e) {}
   }
 
   function renderAuditExport(d) {
@@ -1948,34 +2339,28 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
     box.classList.remove('hidden');
     if (d.chain_verified) {
       box.className = 'banner green sm';
-      box.textContent = 'Rantai hash UTUH · ' + d.count + ' event · head ' + (d.head_hash || '—').slice(0, 16) +
-        '… · ekspor SHA-256 ' + (d.export_sha256 || '—').slice(0, 16) + '…';
+      box.textContent = 'Rantai hash UTUH · ' + d.count + ' event · head ' + shortHash(d.head_hash, 16) +
+        ' · ekspor SHA-256 ' + shortHash(d.export_sha256, 16);
     } else {
       box.className = 'banner red sm';
-      box.textContent = 'Rantai hash GAGAL diverifikasi: ' + (d.chain_error || 'ubahan terdeteksi') +
-        '. Jangan anggap audit ini sah.';
+      box.textContent = 'Rantai hash GAGAL diverifikasi: ' + (d.chain_error || 'ubahan terdeteksi') + '. Jangan anggap audit ini sah.';
     }
     let host = el('audit-export-list');
-    host.innerHTML = '';
+    clear(host);
     let list = (d.events || []).slice().reverse().slice(0, 50);
-    let table = document.createElement('table');
-    let thead = document.createElement('thead');
-    let hr = document.createElement('tr');
-    ['Waktu', 'Aktor', 'Aksi', 'Target', 'Hash'].forEach(t => {
-      let th = document.createElement('th');
-      th.textContent = t;
-      hr.appendChild(th);
+    let table = make('table');
+    let thead = make('thead');
+    let hr = make('tr');
+    ['Waktu','Aktor','Aksi','Target','Hash'].forEach(function(t) {
+      hr.appendChild(make('th', null, t));
     });
     thead.appendChild(hr);
     table.appendChild(thead);
-    let tbody = document.createElement('tbody');
-    list.forEach(ev => {
-      let tr = document.createElement('tr');
-      [fmtTime(ev.created_at), (ev.actor_type || '') + ':' + (ev.actor_id || ''),
-        ev.action, ev.target, (ev.hash || '').slice(0, 16) + '…'].forEach(v => {
-        let td = document.createElement('td');
-        td.textContent = String(v);
-        tr.appendChild(td);
+    let tbody = make('tbody');
+    list.forEach(function(ev) {
+      let tr = make('tr');
+      [fmtTime(ev.created_at), (ev.actor_type || '') + ':' + (ev.actor_id || ''), ev.action, ev.target, shortHash(ev.hash, 16)].forEach(function(v) {
+        tr.appendChild(make('td', null, String(v)));
       });
       tbody.appendChild(tr);
     });
@@ -1984,131 +2369,184 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;bor
   }
 
   el('btn-refresh-audit-export').addEventListener('click', loadAuditExport);
+  el('btn-refresh-status').addEventListener('click', function() { loadPresence(); loadQueues(); });
 
-  // --- SSE Stabil (biarkan reconnect bawaan EventSource, jangan buat EventSource baru di onerror) ---
+  // ---------- SSE (native reconnect; never create a second EventSource in onerror) ----------
+  function setConnectivity(ok, text, cls) {
+    let chip = el('sse-status');
+    if (chip) { chip.textContent = text; chip.className = 'chip ' + cls; }
+    let side = el('side-live');
+    if (side) { side.textContent = ok ? '● Live · SSE' : '○ Basi'; side.className = ok ? 'live' : 'warn'; }
+  }
+
+  function renderUptime() {
+    let host = el('uptime-bars');
+    if (!host) return;
+    Array.prototype.forEach.call(host.children, function(bar, i) {
+      let v = uptimeState[i];
+      bar.className = v === true ? 'on' : v === false ? 'down' : '';
+    });
+  }
+
+  function markUptime(ok) {
+    uptimeState.push(ok);
+    while (uptimeState.length > 24) uptimeState.shift();
+    renderUptime();
+  }
+
+  function initUptime() {
+    let host = el('uptime-bars');
+    if (!host) return;
+    clear(host);
+    for (let i = 0; i < 24; i++) host.appendChild(make('i'));
+    renderUptime();
+  }
+
   function startSSE() {
-    if (sseSource && sseSource.readyState !== EventSource.CLOSED) {
-      return;
-    }
+    if (sseSource && sseSource.readyState !== EventSource.CLOSED) return;
     let url = '/api/v2/web/events/stream';
-    if (lastEventID > 0) {
-      url += '?last_event_id=' + lastEventID;
-    }
+    if (lastEventID > 0) url += '?last_event_id=' + lastEventID;
     sseSource = new EventSource(url);
-    sseSource.onopen = () => {
-      el('sse-status').textContent = '● Live · SSE';
-      el('sse-banner').classList.add('hidden');
+    sseSource.onopen = function() {
+      lastSseOk = true;
+      setConnectivity(true, '● Live · SSE', 'cyan');
+      let banner = el('sse-banner');
+      if (banner) banner.classList.add('hidden');
+      markUptime(true);
+      loadPresence();
+      loadQueues();
       loadThreadMessages(currentThreadID, threadOffset);
       loadBoard();
       loadInbox();
       loadApprovals();
     };
-    sseSource.onerror = () => {
-      el('sse-status').textContent = '○ Terputus (menyambung ulang…)';
+    sseSource.onerror = function() {
+      lastSseOk = false;
+      setConnectivity(false, '○ Basi', 'amber');
       let banner = el('sse-banner');
-      banner.textContent = 'Keadaan putus: Basi sejak ' + new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' — menyambung ulang otomatis dengan Last-Event-ID…';
-      banner.classList.remove('hidden');
-    };
-    sseSource.onmessage = (event) => {
-      if (event.lastEventId) {
-        lastEventID = parseInt(event.lastEventId, 10);
+      if (banner) {
+        banner.textContent = 'Keadaan putus: Basi sejak ' + clockNow() + ' — menyambung ulang dengan kursor terakhir (Last-Event-ID)…';
+        banner.classList.remove('hidden');
       }
+      markUptime(false);
+    };
+    sseSource.onmessage = function(event) {
+      if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
       try {
         let ev = JSON.parse(event.data);
         if (ev.type === 'message' || ev.type === 'chat_captain') {
           loadThreadMessages(currentThreadID, threadOffset);
           loadBoard();
         }
-      } catch(e) {}
+      } catch (e) {}
     };
-    sseSource.addEventListener('message.created', (event) => {
-      if (event.lastEventId) {
-        lastEventID = parseInt(event.lastEventId, 10);
-      }
+    sseSource.addEventListener('message.created', function(event) {
+      if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
       loadThreadMessages(currentThreadID, threadOffset);
       loadBoard();
       loadInbox();
     });
-    sseSource.addEventListener('delivery.state', (event) => {
-      if (event.lastEventId) {
-        lastEventID = parseInt(event.lastEventId, 10);
-      }
+    sseSource.addEventListener('delivery.state', function(event) {
+      if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
       loadBoard();
       loadInbox();
       loadPresence();
+      loadQueues();
     });
-    sseSource.addEventListener('approval.changed', (event) => {
-      if (event.lastEventId) {
-        lastEventID = parseInt(event.lastEventId, 10);
-      }
+    sseSource.addEventListener('approval.changed', function(event) {
+      if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
       loadApprovals();
     });
-    sseSource.addEventListener('calendar.changed', (event) => {
-      if (event.lastEventId) {
-        lastEventID = parseInt(event.lastEventId, 10);
-      }
+    sseSource.addEventListener('calendar.changed', function(event) {
+      if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
       loadCalendar();
     });
-    ['agent.presence', 'agent.path_mode', 'agent.pause'].forEach(evName => {
-      sseSource.addEventListener(evName, (event) => {
-        if (event.lastEventId) {
-          lastEventID = parseInt(event.lastEventId, 10);
-        }
+    ['agent.presence','agent.path_mode','agent.pause'].forEach(function(evName) {
+      sseSource.addEventListener(evName, function(event) {
+        if (event.lastEventId) lastEventID = parseInt(event.lastEventId, 10);
         loadPresence();
         loadInbox();
       });
     });
   }
 
-  // Send message
+  // ---------- composer ----------
+  function extractMentions(txt) {
+    let matches = txt.match(/@([a-zA-Z0-9_-]+)/g);
+    if (!matches) return [];
+    return matches.map(function(m) { return m.substring(1).toLowerCase(); });
+  }
+
   async function sendMessage() {
     let inp = el('chat-input');
     let text = inp.value.trim();
     if (!text) return;
     try {
-      let isDM = currentThreadID.startsWith('dm_');
+      let isDM = currentThreadID.indexOf('dm_') === 0;
       let endpoint = isDM ? '/api/v2/web/dm/send' : '/api/v2/web/captain/send';
       let body = isDM ? {agent_id: currentThreadID.substring(3), body: text} : {body: text, mentions: extractMentions(text)};
-
       let res = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AgentOps-CSRF': '1'
-        },
+        headers: {'Content-Type': 'application/json', 'X-AgentOps-CSRF': '1'},
         body: JSON.stringify(body)
       });
       let data = await res.json();
       if (data.ok) {
         inp.value = '';
-        if (data.thread_id) {
-          currentThreadID = data.thread_id;
-        }
+        if (data.thread_id) currentThreadID = data.thread_id;
         loadThreadMessages(currentThreadID, 0);
         loadBoard();
         loadInbox();
+        loadQueues();
       } else {
         alert('Gagal kirim: ' + (data.error ? data.error.message : 'error'));
       }
-    } catch(e) {
+    } catch (e) {
       alert('Gagal kirim pesan');
     }
   }
 
   el('btn-send').addEventListener('click', sendMessage);
-  el('chat-input').addEventListener('keydown', (e) => {
+  el('chat-input').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
       sendMessage();
     }
   });
 
-  function extractMentions(txt) {
-    let matches = txt.match(/@([a-zA-Z0-9_-]+)/g);
-    if (!matches) return [];
-    return matches.map(m => m.substring(1).toLowerCase());
+  // ---------- init ----------
+  function initApp() {
+    if (el('lbl-now')) el('lbl-now').textContent = clockNow();
+    initUptime();
+    loadPresence();
+    loadQueues();
+    loadThreadMessages(currentThreadID, 0);
+    loadBoard();
+    loadInbox();
+    loadApprovals();
+    loadFiles();
+    loadCalendar();
+    if (el('report-date') && !el('report-date').value) el('report-date').value = todayWIB();
+    loadDailyReport();
+    loadRollout();
+    loadWarmKeeping();
+    loadAuditExport();
+    startSSE();
+    if (!appInitialized) {
+      appInitialized = true;
+      presenceTimer = setInterval(function() {
+        if (!document.hidden) loadPresence();
+      }, 10000);
+      uptimeTimer = setInterval(function() {
+        if (!document.hidden) markUptime(lastSseOk);
+      }, 60000);
+    }
   }
 
+  applyAgentsPref();
+  initUptime();
+  setInterval(updateCountdowns, 1000);
+  updateCountdowns();
   checkSession();
 })();
 </script>
